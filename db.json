@@ -1,0 +1,1204 @@
+{
+  "workspaces": [
+    {
+      "id": "ws-1",
+      "name": "Marmara Teknoloji & Tasarım Hub",
+      "slug": "marmara-tech-hub",
+      "ownerId": "u-1",
+      "plan": "enterprise",
+      "createdAt": "2026-01-10T08:30:00Z",
+      "settings": {
+        "theme": "pastel",
+        "allowedDomains": [
+          "marmara.tech",
+          "design.com",
+          "client.com"
+        ]
+      }
+    }
+  ],
+  "users": [
+    {
+      "id": "u-1",
+      "name": "Ahsen Dinler",
+      "email": "ahsen.dinler@marmara.tech.hub",
+      "avatar": "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=120&auto=format&fit=crop&q=80",
+      "status": "active",
+      "role": "admin",
+      "title": "Genel Müdür & Kurucu",
+      "password": "admin"
+    },
+    {
+      "id": "u-2",
+      "name": "Furkan Demir",
+      "email": "furkan.demir@marmara.tech.hub",
+      "avatar": "https://images.unsplash.com/photo-1560250097-0b93528c311a?w=120&auto=format&fit=crop&q=80",
+      "status": "active",
+      "role": "manager",
+      "title": "Kreatif & Proje Direktörü",
+      "password": "projey"
+    },
+    {
+      "id": "u-3",
+      "name": "Ayşe Yılmaz",
+      "email": "ayse.yilmaz@marmara.tech.hub",
+      "avatar": "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=120&auto=format&fit=crop&q=80",
+      "status": "active",
+      "role": "member",
+      "title": "Kıdemli Grafik Tasarımcı",
+      "password": "user"
+    },
+    {
+      "id": "u-4",
+      "name": "Mehmet Kaya",
+      "email": "mehmet.kaya@marmara.tech.hub",
+      "avatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80",
+      "status": "active",
+      "role": "member",
+      "title": "Kıdemli Yazılım Mühendisi",
+      "password": "password123"
+    },
+    {
+      "id": "u-5",
+      "name": "Zeynep Çelik",
+      "email": "zeynep.celik@marmara.tech.hub",
+      "avatar": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=120&auto=format&fit=crop&q=80",
+      "status": "active",
+      "role": "member",
+      "title": "Dijital Pazarlama & Sosyal Medya Uzmanı",
+      "password": "password123"
+    },
+    {
+      "id": "u-6",
+      "name": "Can Özkan",
+      "email": "can.ozkan@marmara.tech.hub",
+      "avatar": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=120&auto=format&fit=crop&q=80",
+      "status": "active",
+      "role": "member",
+      "title": "Yapay Zeka & Geliştirici",
+      "password": "password123"
+    },
+    {
+      "id": "u-7",
+      "name": "Selin Aksoy",
+      "email": "selin.aksoy@marmara.tech.hub",
+      "avatar": "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=120&auto=format&fit=crop&q=80",
+      "status": "active",
+      "role": "member",
+      "title": "İç Mimar & Mekan Tasarımcısı",
+      "password": "password123"
+    },
+    {
+      "id": "u-8",
+      "name": "Ali Yurt",
+      "email": "ali.yurt@marmara.tech.hub",
+      "avatar": "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=120&auto=format&fit=crop&q=80",
+      "status": "active",
+      "role": "member",
+      "title": "UI/UX Tasarımcısı",
+      "password": "password123"
+    },
+    {
+      "id": "u-9",
+      "name": "Natura Gıda Müşteri Temsilcisi",
+      "email": "guest@marmara.tech.hub",
+      "avatar": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=120&auto=format&fit=crop&q=80",
+      "status": "active",
+      "role": "guest",
+      "title": "Marka Yöneticisi (Müşteri)",
+      "password": "guest"
+    },
+    {
+      "id": "u-10",
+      "name": "GreenPact Ekoloji Temsilcisi",
+      "email": "greenpact.client@client.com",
+      "avatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=120&auto=format&fit=crop&q=80",
+      "status": "active",
+      "role": "guest",
+      "title": "Sürdürülebilirlik Direktörü (Müşteri)",
+      "password": "password123"
+    },
+    {
+      "id": "u-11",
+      "name": "Esra Sağın",
+      "email": "esra.sagin@marmara.tech",
+      "avatar": "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=120&auto=format&fit=crop&q=80",
+      "status": "active",
+      "role": "member",
+      "title": "Metin Yazarı & İçerik Stratejisti",
+      "password": "esra11"
+    },
+    {
+      "id": "u-12",
+      "name": "Burak Yılmaz",
+      "email": "burak.yilmaz@marmara.tech",
+      "avatar": "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=120&auto=format&fit=crop&q=80",
+      "status": "active",
+      "role": "manager",
+      "title": "İç Mimarlık Bölüm Yöneticisi",
+      "password": "password123"
+    }
+  ],
+  "workspaceMembers": [
+    {
+      "workspaceId": "ws-1",
+      "userId": "u-1",
+      "role": "admin",
+      "joinedAt": "2026-01-12T10:00:00Z",
+      "id": "wm-1"
+    },
+    {
+      "workspaceId": "ws-1",
+      "userId": "u-2",
+      "role": "manager",
+      "joinedAt": "2026-01-12T10:00:00Z",
+      "id": "wm-2"
+    },
+    {
+      "workspaceId": "ws-1",
+      "userId": "u-3",
+      "role": "member",
+      "joinedAt": "2026-01-12T10:00:00Z",
+      "id": "wm-3"
+    },
+    {
+      "workspaceId": "ws-1",
+      "userId": "u-4",
+      "role": "member",
+      "joinedAt": "2026-01-12T10:00:00Z",
+      "id": "wm-4"
+    },
+    {
+      "workspaceId": "ws-1",
+      "userId": "u-5",
+      "role": "member",
+      "joinedAt": "2026-01-12T10:00:00Z",
+      "id": "wm-5"
+    },
+    {
+      "workspaceId": "ws-1",
+      "userId": "u-6",
+      "role": "member",
+      "joinedAt": "2026-01-12T10:00:00Z",
+      "id": "wm-6"
+    },
+    {
+      "workspaceId": "ws-1",
+      "userId": "u-7",
+      "role": "member",
+      "joinedAt": "2026-01-12T10:00:00Z",
+      "id": "wm-7"
+    },
+    {
+      "workspaceId": "ws-1",
+      "userId": "u-8",
+      "role": "member",
+      "joinedAt": "2026-01-12T10:00:00Z",
+      "id": "wm-8"
+    },
+    {
+      "workspaceId": "ws-1",
+      "userId": "u-9",
+      "role": "guest",
+      "joinedAt": "2026-01-12T10:00:00Z",
+      "id": "wm-9"
+    },
+    {
+      "workspaceId": "ws-1",
+      "userId": "u-10",
+      "role": "guest",
+      "joinedAt": "2026-01-12T10:00:00Z",
+      "id": "wm-10"
+    },
+    {
+      "workspaceId": "ws-1",
+      "userId": "u-11",
+      "role": "member",
+      "joinedAt": "2026-01-12T10:00:00Z",
+      "id": "wm-11"
+    },
+    {
+      "workspaceId": "ws-1",
+      "userId": "u-12",
+      "role": "manager",
+      "joinedAt": "2026-01-12T10:00:00Z",
+      "id": "wm-12"
+    }
+  ],
+  "projectMembers": [
+    {
+      "id": "pm-1",
+      "projectId": "p-1",
+      "userId": "u-1",
+      "role": "owner"
+    },
+    {
+      "id": "pm-2",
+      "projectId": "p-1",
+      "userId": "u-2",
+      "role": "manager"
+    },
+    {
+      "id": "pm-3",
+      "projectId": "p-1",
+      "userId": "u-3",
+      "role": "developer"
+    },
+    {
+      "id": "pm-4",
+      "projectId": "p-2",
+      "userId": "u-4",
+      "role": "developer"
+    },
+    {
+      "id": "pm-5",
+      "projectId": "p-2",
+      "userId": "u-6",
+      "role": "developer"
+    },
+    {
+      "id": "pm-6",
+      "projectId": "p-3",
+      "userId": "u-8",
+      "role": "developer"
+    },
+    {
+      "id": "pm-7",
+      "projectId": "p-4",
+      "userId": "u-5",
+      "role": "developer"
+    },
+    {
+      "id": "pm-8",
+      "projectId": "p-5",
+      "userId": "u-7",
+      "role": "developer"
+    }
+  ],
+  "comments": [
+    {
+      "id": "cm-1",
+      "workItemId": "wi-101",
+      "authorId": "u-2",
+      "body": "Bıçak izi paftaları hazırlandı, matbaa basım provasını bekliyoruz.",
+      "createdAt": "2026-07-22T10:00:00Z"
+    },
+    {
+      "id": "cm-2",
+      "workItemId": "wi-101",
+      "authorId": "u-3",
+      "body": "Renk doğruluğu çok önemli, matbaa makinesi kalibrasyonunu teyit edin.",
+      "createdAt": "2026-07-22T11:30:00Z"
+    },
+    {
+      "id": "cm-3",
+      "workItemId": "wi-201",
+      "authorId": "u-4",
+      "body": "Reselect uygulandıktan sonra re-render sayısı %80 oranında azaldı. Performans şu an çok iyi.",
+      "createdAt": "2026-07-23T09:00:00Z"
+    },
+    {
+      "id": "cm-4",
+      "workItemId": "wi-201",
+      "authorId": "u-1",
+      "body": "Harika haber, elinize sağlık Mehmet Bey. Test raporlarını da PR'a ekleyebilir misiniz?",
+      "createdAt": "2026-07-23T09:45:00Z"
+    },
+    {
+      "id": "cm-5",
+      "workItemId": "wi-602",
+      "authorId": "u-4",
+      "body": "Debouncing süresini 300ms olarak ayarlıyorum. Arama deneyimini yavaşlatmayacak en ideal süre bu.",
+      "createdAt": "2026-07-23T11:00:00Z"
+    },
+    {
+      "id": "cm-6",
+      "workItemId": "wi-102",
+      "authorId": "u-9",
+      "body": "Bu işin backlogda kalması sorun yaratabilir, en kısa sürede Todo aşamasına çekelim lütfen.",
+      "createdAt": "2026-07-23T12:00:00Z"
+    }
+  ],
+  "projects": [
+    {
+      "id": "p-1",
+      "workspaceId": "ws-1",
+      "key": "NATURA",
+      "name": "Natura Organik Gıda Kurumsal Kimlik & Ambalaj Tasarımı",
+      "description": "Organik gıda markasının logo tasarımı, renk paleti, tipografi, ambalaj çizimleri ve kurumsal marka rehberinin hazırlanması.",
+      "ownerId": "u-2",
+      "color": "#ec4899",
+      "status": "active",
+      "health": "on-track",
+      "startDate": "2026-06-01",
+      "dueDate": "2026-10-15",
+      "members": [
+        "u-1",
+        "u-2",
+        "u-3",
+        "u-8",
+        "u-9",
+        "u-11"
+      ]
+    },
+    {
+      "id": "p-2",
+      "workspaceId": "ws-1",
+      "key": "AIP",
+      "name": "Yapay Zeka Destekli Proje Yönetim Çekirdeği",
+      "description": "Doğal dil işleme yeteneklerine sahip, otomasyon kuralları barındıran ve 4 farklı rol segmentasyonu sunan yazılım modülü.",
+      "ownerId": "u-2",
+      "color": "#6366f1",
+      "status": "active",
+      "health": "on-track",
+      "startDate": "2026-06-01",
+      "dueDate": "2026-12-15",
+      "members": [
+        "u-1",
+        "u-2",
+        "u-4",
+        "u-6",
+        "u-8"
+      ]
+    },
+    {
+      "id": "p-3",
+      "workspaceId": "ws-1",
+      "key": "PACT",
+      "name": "GreenPact Sürdürülebilir Eşya Takas Platformu",
+      "description": "Kullanılmayan eşyaların takas mantığıyla döngüsel ekonomiye kazandırılması projesinin mobil uygulama ve UI/UX tasarımı.",
+      "ownerId": "u-1",
+      "color": "#10b981",
+      "status": "planning",
+      "health": "on-track",
+      "startDate": "2026-08-01",
+      "dueDate": "2027-03-01",
+      "members": [
+        "u-1",
+        "u-3",
+        "u-4",
+        "u-8",
+        "u-10"
+      ]
+    },
+    {
+      "id": "p-4",
+      "workspaceId": "ws-1",
+      "key": "APEX",
+      "name": "Apex Dijital Pazarlama ve Lansman Kampanyası",
+      "description": "Yeni nesil teknoloji ürününün sosyal medya görselleri, reklam filmi storyboard'ları ve lansman iletişim stratejisi.",
+      "ownerId": "u-2",
+      "color": "#f59e0b",
+      "status": "active",
+      "health": "at-risk",
+      "startDate": "2026-05-15",
+      "dueDate": "2026-09-30",
+      "members": [
+        "u-1",
+        "u-2",
+        "u-3",
+        "u-5",
+        "u-11"
+      ]
+    },
+    {
+      "id": "p-5",
+      "workspaceId": "ws-1",
+      "key": "DESK",
+      "name": "Marmara Co-Working Ofis İç Mimari Tasarımı",
+      "description": "1.200 m² mülk alanının 3D görselleştirilmesi, malzeme seçimi, mobilya yerleşim planları ve aydınlatma tasarımı.",
+      "ownerId": "u-12",
+      "color": "#0ea5e9",
+      "status": "active",
+      "health": "on-track",
+      "startDate": "2026-04-01",
+      "dueDate": "2026-11-20",
+      "members": [
+        "u-1",
+        "u-7",
+        "u-12"
+      ]
+    }
+  ],
+  "cycles": [
+    {
+      "id": "c-1",
+      "projectId": "p-1",
+      "name": "Faz 01 - Logo & Marka Konsepti",
+      "goal": "Logo varyasyonlarının hazırlanması ve müşteri onayına sunulması",
+      "startDate": "2026-06-01",
+      "endDate": "2026-06-25",
+      "status": "completed"
+    },
+    {
+      "id": "c-2",
+      "projectId": "p-1",
+      "name": "Faz 02 - Ambalaj Çizimleri & Bıçak İzi Tasarımı",
+      "goal": "Organik kavanoz ve kutu ambalajlarının 3D konseptlerinin hazırlanması",
+      "startDate": "2026-07-01",
+      "endDate": "2026-07-30",
+      "status": "active"
+    },
+    {
+      "id": "c-3",
+      "projectId": "p-1",
+      "name": "Faz 03 - Kurumsal Kimlik Rehberi",
+      "goal": "Tipografi, kartvizit ve kurumsal materyallerin basım dosyalarının derlenmesi",
+      "startDate": "2026-08-01",
+      "endDate": "2026-08-25",
+      "status": "planned"
+    },
+    {
+      "id": "c-4",
+      "projectId": "p-2",
+      "name": "Sprint 01 - Keşif ve Mimari İskelet",
+      "goal": "Projenin ana wireframe ve dizin yapısının kurulması",
+      "startDate": "2026-06-01",
+      "endDate": "2026-06-20",
+      "status": "completed"
+    },
+    {
+      "id": "c-5",
+      "projectId": "p-2",
+      "name": "Sprint 02 - Core UI & State Integration",
+      "goal": "Redux Toolkit entegrasyonu ve responsive ekran bileşenlerinin bağlanması",
+      "startDate": "2026-07-01",
+      "endDate": "2026-07-20",
+      "status": "active"
+    },
+    {
+      "id": "c-6",
+      "projectId": "p-2",
+      "name": "Sprint 03 - AI Motoru & Bildirimler",
+      "goal": "Otomatik özetleme ve anlık bildirim mekanizmalarının entegrasyonu",
+      "startDate": "2026-08-01",
+      "endDate": "2026-08-20",
+      "status": "planned"
+    },
+    {
+      "id": "c-7",
+      "projectId": "p-3",
+      "name": "Sprint 01 - Wireframe ve İlan Akışı",
+      "goal": "Kullanıcı eşya takas adımlarının ekran prototiplerinin çıkarılması",
+      "startDate": "2026-08-01",
+      "endDate": "2026-08-30",
+      "status": "planned"
+    },
+    {
+      "id": "c-8",
+      "projectId": "p-4",
+      "name": "Faz 01 - Sosyal Medya İletişim Stratejisi",
+      "goal": "Kampanya sloganları, hedef kitle kırılımları ve içerik takviminin hazırlanması",
+      "startDate": "2026-05-15",
+      "endDate": "2026-06-15",
+      "status": "completed"
+    },
+    {
+      "id": "c-9",
+      "projectId": "p-4",
+      "name": "Faz 02 - Reklam Filmi Storyboard & Prodüksiyon",
+      "goal": "Tanıtım filminin görsel karelerinin çizimi ve seslendirme senaryosu",
+      "startDate": "2026-07-01",
+      "endDate": "2026-08-10",
+      "status": "active"
+    },
+    {
+      "id": "c-10",
+      "projectId": "p-5",
+      "name": "Faz 01 - Moodboard & Saha Rölövesi",
+      "goal": "Ofis alanının ölçülendirilmesi ve tasarım konsept moodboard'larının sunumu",
+      "startDate": "2026-04-01",
+      "endDate": "2026-05-01",
+      "status": "completed"
+    },
+    {
+      "id": "c-11",
+      "projectId": "p-5",
+      "name": "Faz 02 - 3D Render & Malzeme Seçimi",
+      "goal": "Aydınlatma planları, mobilya paftaları ve 3D görsellerin hazırlanması",
+      "startDate": "2026-06-01",
+      "endDate": "2026-08-15",
+      "status": "active"
+    }
+  ],
+  "modules": [
+    {
+      "id": "m-1",
+      "projectId": "p-1",
+      "name": "Logo & Marka Çekirdeği",
+      "description": "Amblem, vektörel çizimler ve tipografi kuralları.",
+      "color": "#ec4899",
+      "status": "in-progress"
+    },
+    {
+      "id": "m-2",
+      "projectId": "p-1",
+      "name": "Ambalaj & Etiket Tasarımları",
+      "description": "Organik bal, cam kavanoz ve zeytinyağı etiket paftaları.",
+      "color": "#f43f5e"
+    },
+    {
+      "id": "m-3",
+      "projectId": "p-2",
+      "name": "Kimlik Doğrulama & Rol Yetkilendirme",
+      "description": "JWT, RBAC ve rol bazlı erişim filtreleme altyapısı.",
+      "color": "#6366f1"
+    },
+    {
+      "id": "m-4",
+      "projectId": "p-2",
+      "name": "Kanban & Görev Yönetimi",
+      "description": "Sürükle bırak görev kartları ve filtreleme motoru.",
+      "color": "#8b5cf6"
+    },
+    {
+      "id": "m-5",
+      "projectId": "p-3",
+      "name": "Eşya Eşleştirme Motoru",
+      "description": "Kullanıcıların konum bazlı eşya takas algoritmaları.",
+      "color": "#10b981"
+    },
+    {
+      "id": "m-6",
+      "projectId": "p-4",
+      "name": "Sosyal Medya Görsel Seti",
+      "description": "Instagram, LinkedIn ve billboard grafik tasarımları.",
+      "color": "#f59e0b"
+    },
+    {
+      "id": "m-7",
+      "projectId": "p-4",
+      "name": "Video Prodüksiyon & Storyboard",
+      "description": "Tanıtım filmi çizimleri ve kurgu şablonları.",
+      "color": "#ef4444"
+    },
+    {
+      "id": "m-8",
+      "projectId": "p-5",
+      "name": "Aydınlatma & Akustik Paftaları",
+      "description": "Çalışma alanları ses yalıtımı ve sarkıt aydınlatma planları.",
+      "color": "#0ea5e9"
+    },
+    {
+      "id": "m-9",
+      "projectId": "p-5",
+      "name": "Özel Mobilya Çizimleri",
+      "description": "Karşılama bankosu ve toplantı masası detay imalat detayları.",
+      "color": "#14b8a6"
+    }
+  ],
+  "workItems": [
+    {
+      "id": "wi-101",
+      "projectId": "p-1",
+      "cycleId": "c-2",
+      "moduleId": "m-2",
+      "title": "Natura Organik Zeytinyağı Şişe Etiketi Vektörel Çizimi",
+      "description": "250ml ve 500ml cam zeytinyağı şişeleri için altın yaldız baskı detaylı etiket vektörlerinin hazırlanması.",
+      "status": "in_progress",
+      "priority": "HIGH",
+      "type": "feature",
+      "assigneeId": "u-3",
+      "reporterId": "u-2",
+      "dueDate": "2026-07-28",
+      "createdAt": "2026-07-02T09:00:00Z"
+    },
+    {
+      "id": "wi-102",
+      "projectId": "p-1",
+      "moduleId": "m-2",
+      "title": "Organik Bal Kavanozu Bıçak İzi ve Renk Ayrımı",
+      "description": "Matbaa baskısına uygun CMYK + Panton 354C renk ayrımının yapılması ve bıçak izi paftasının üretimi.",
+      "status": "backlog",
+      "priority": "MEDIUM",
+      "type": "task",
+      "assigneeId": "u-3",
+      "reporterId": "u-9",
+      "dueDate": "2026-08-05",
+      "createdAt": "2026-07-05T11:30:00Z"
+    },
+    {
+      "id": "wi-103",
+      "projectId": "p-1",
+      "cycleId": "c-1",
+      "moduleId": "m-1",
+      "title": "Natura Amblem ve Vektörel Logo Varyasyonları Sunumu",
+      "description": "Yatay, dikey ve simge amblem logo alternatiflerinin tipografi rehberiyle birlikte müşteri onayına sunulması.",
+      "status": "done",
+      "priority": "HIGH",
+      "type": "feature",
+      "assigneeId": "u-3",
+      "reporterId": "u-2",
+      "dueDate": "2026-06-20",
+      "createdAt": "2026-06-03T10:00:00Z"
+    },
+    {
+      "id": "wi-104",
+      "projectId": "p-1",
+      "cycleId": "c-3",
+      "moduleId": "m-1",
+      "title": "Kurumsal Tipografi ve Renk Paleti Kullanım Kılavuzu",
+      "description": "Yazı tipleri (Plus Jakarta Sans & Outfit), minimum kullanım boyutları ve kurumsal renk kodlarının PDF dökümantasyonu.",
+      "status": "todo",
+      "priority": "LOW",
+      "type": "improvement",
+      "assigneeId": "u-11",
+      "reporterId": "u-3",
+      "dueDate": "2026-08-20",
+      "createdAt": "2026-07-10T14:15:00Z"
+    },
+    {
+      "id": "wi-201",
+      "projectId": "p-2",
+      "cycleId": "c-5",
+      "moduleId": "m-3",
+      "title": "Redux Store State Güncellenirken Gecikme Önleme",
+      "description": "Büyük iş öğesi listelerinde gereksiz re-render'ların önüne geçilmesi için reselect memoization tekniklerinin uygulanması.",
+      "status": "in_progress",
+      "priority": "HIGH",
+      "type": "bug",
+      "assigneeId": "u-4",
+      "reporterId": "u-1",
+      "dueDate": "2026-07-27",
+      "createdAt": "2026-07-04T08:30:00Z"
+    },
+    {
+      "id": "wi-202",
+      "projectId": "p-2",
+      "cycleId": "c-5",
+      "moduleId": "m-4",
+      "title": "Kanban Tahtasına Sürükle Bırak Dokunmatik Ekran Desteği",
+      "description": "Mobil ve tablet cihazlarda dnd-kit kütüphanesi sensör ayarlarının optimize edilmesi.",
+      "status": "todo",
+      "priority": "MEDIUM",
+      "type": "feature",
+      "assigneeId": "u-8",
+      "reporterId": "u-2",
+      "dueDate": "2026-08-02",
+      "createdAt": "2026-07-08T13:45:00Z"
+    },
+    {
+      "id": "wi-203",
+      "projectId": "p-2",
+      "cycleId": "c-4",
+      "moduleId": "m-3",
+      "title": "JWT Rol Tabanlı Yetkilendirme (RBAC) Katmanı",
+      "description": "Admin, Proje Yöneticisi, Takım Üyesi ve Müşteri rolleri için rota koruma (Protected Route) yapısının kurulması.",
+      "status": "done",
+      "priority": "HIGH",
+      "type": "feature",
+      "assigneeId": "u-6",
+      "reporterId": "u-1",
+      "dueDate": "2026-06-18",
+      "createdAt": "2026-06-02T09:15:00Z"
+    },
+    {
+      "id": "wi-204",
+      "projectId": "p-2",
+      "cycleId": "c-5",
+      "moduleId": "m-4",
+      "title": "Veri Tabanı Şeması ve Test Senaryoları (#64)",
+      "description": "Mock veri yapısının normalize edilmesi ve Redux Toolkit async thunk bileşenlerinin birim testleri.",
+      "status": "in_progress",
+      "priority": "MEDIUM",
+      "type": "task",
+      "assigneeId": "u-4",
+      "reporterId": "u-6",
+      "dueDate": "2026-07-30",
+      "createdAt": "2026-07-06T10:00:00Z"
+    },
+    {
+      "id": "wi-301",
+      "projectId": "p-3",
+      "cycleId": "c-7",
+      "moduleId": "m-5",
+      "title": "GreenPact Kullanıcı Profil ve Eşya Listeleme Ekranı",
+      "description": "Kullanıcıların takasa çıkaracakları eşyaların fotoğraflarını yükleyebilecekleri mobil UI tasarımı.",
+      "status": "todo",
+      "priority": "HIGH",
+      "type": "feature",
+      "assigneeId": "u-8",
+      "reporterId": "u-10",
+      "dueDate": "2026-08-15",
+      "createdAt": "2026-07-12T16:00:00Z"
+    },
+    {
+      "id": "wi-302",
+      "projectId": "p-3",
+      "cycleId": "c-7",
+      "moduleId": "m-5",
+      "title": "Eşleştirme Motoru Algoritması Takas Eşleşme Mantığı",
+      "description": "Aynı şehirdeki kullanıcıların aradıkları ve verdikleri ürün kategorilerine göre % oranlı eşleşme puanı hesaplanması.",
+      "status": "todo",
+      "priority": "MEDIUM",
+      "type": "task",
+      "assigneeId": "u-4",
+      "reporterId": "u-1",
+      "dueDate": "2026-08-25",
+      "createdAt": "2026-07-14T09:30:00Z"
+    },
+    {
+      "id": "wi-401",
+      "projectId": "p-4",
+      "cycleId": "c-9",
+      "moduleId": "m-7",
+      "title": "Apex Reklam Filmi 30 Saniyelik Storyboard Çizimleri",
+      "description": "Ürünün ana faydasını anlatan 8 karelik görsel hikaye akışının dijital tablet ortamında çizimi.",
+      "status": "in_progress",
+      "priority": "HIGH",
+      "type": "feature",
+      "assigneeId": "u-3",
+      "reporterId": "u-2",
+      "dueDate": "2026-07-29",
+      "createdAt": "2026-07-03T11:00:00Z"
+    },
+    {
+      "id": "wi-402",
+      "projectId": "p-4",
+      "cycleId": "c-9",
+      "moduleId": "m-6",
+      "title": "Instagram Reels & Banner Reklam Şablon Seti",
+      "description": "9:16 ve 1:1 formatlarında 12 adet hareketli ve statik sosyal medya reklam görseli üretimi.",
+      "status": "in_progress",
+      "priority": "HIGH",
+      "type": "feature",
+      "assigneeId": "u-5",
+      "reporterId": "u-2",
+      "dueDate": "2026-08-04",
+      "createdAt": "2026-07-07T14:00:00Z"
+    },
+    {
+      "id": "wi-403",
+      "projectId": "p-4",
+      "cycleId": "c-8",
+      "moduleId": "m-6",
+      "title": "Müşteri Geri Bildirim Analizi ve Metin Düzenlemeleri",
+      "description": "Lansman sloganlarının odak grup test sonuçlarına göre revize edilmesi.",
+      "status": "done",
+      "priority": "MEDIUM",
+      "type": "improvement",
+      "assigneeId": "u-11",
+      "reporterId": "u-5",
+      "dueDate": "2026-06-12",
+      "createdAt": "2026-05-20T10:00:00Z"
+    },
+    {
+      "id": "wi-501",
+      "projectId": "p-5",
+      "cycleId": "c-11",
+      "moduleId": "m-8",
+      "title": "Co-Working Açık Ofis Sarkıt Aydınlatma Hesaplamaları",
+      "description": "Çalışma masaları üzerindeki Lux değerlerinin 500 Lux standartına getirilmesi için aydınlatma paftası.",
+      "status": "in_progress",
+      "priority": "HIGH",
+      "type": "task",
+      "assigneeId": "u-7",
+      "reporterId": "u-12",
+      "dueDate": "2026-08-01",
+      "createdAt": "2026-06-28T09:00:00Z"
+    },
+    {
+      "id": "wi-502",
+      "projectId": "p-5",
+      "cycleId": "c-11",
+      "moduleId": "m-9",
+      "title": "Ahşap Resepsiyon Bankosu İmalat Detay Çizimleri",
+      "description": "Ceviz kaplama ve gizli LED kanallı karşılama bankosunun 1/10 ölçekli imalat paftası.",
+      "status": "done",
+      "priority": "MEDIUM",
+      "type": "feature",
+      "assigneeId": "u-7",
+      "reporterId": "u-12",
+      "dueDate": "2026-07-15",
+      "createdAt": "2026-06-10T13:00:00Z"
+    },
+    {
+      "id": "wi-503",
+      "projectId": "p-5",
+      "cycleId": "c-10",
+      "moduleId": "m-8",
+      "title": "Toplantı Odaları Akustik Panel Ve Halı Seçim Moodboard'u",
+      "description": "Ses yalıtımlı kumaş panel renk örnekleri ve karo halı doku kombinasyonlarının müşteriye sunumu.",
+      "status": "done",
+      "priority": "LOW",
+      "type": "task",
+      "assigneeId": "u-7",
+      "reporterId": "u-12",
+      "dueDate": "2026-04-28",
+      "createdAt": "2026-04-05T15:00:00Z"
+    },
+    {
+      "id": "wi-601",
+      "projectId": "p-2",
+      "cycleId": "",
+      "moduleId": "m-3",
+      "title": "Kullanıcı Kayıt Arayüzü Şifre Zorluk Kontrolü",
+      "description": "Kullanıcıların en az 8 karakter, harf ve rakam içeren şifre girmesini sağlayan regex validasyonunun eklenmesi.",
+      "status": "backlog",
+      "priority": "MEDIUM",
+      "type": "improvement",
+      "assigneeId": "u-6",
+      "reporterId": "u-1",
+      "dueDate": "2026-07-29",
+      "createdAt": "2026-07-23T10:00:00Z"
+    },
+    {
+      "id": "wi-602",
+      "projectId": "p-2",
+      "cycleId": "c-5",
+      "moduleId": "m-4",
+      "title": "Kanban Filtreleme Panelindeki Arama Gecikmesi (Debounce)",
+      "description": "Kullanıcı arama yaparken performans sorunu olmaması için arama girdisine 300ms debounce mekanizması eklenmesi.",
+      "status": "in_progress",
+      "priority": "HIGH",
+      "type": "bug",
+      "assigneeId": "u-4",
+      "reporterId": "u-2",
+      "dueDate": "2026-07-26",
+      "createdAt": "2026-07-22T09:15:00Z"
+    },
+    {
+      "id": "wi-603",
+      "projectId": "p-1",
+      "cycleId": "c-2",
+      "moduleId": "m-2",
+      "title": "Natura Broşür & Katalog Sayfa Düzeni Tasarımı",
+      "description": "Müşterilere dağıtılacak olan 8 sayfalık A5 broşürün grafik mizanpajı ve içerik yerleşimi.",
+      "status": "todo",
+      "priority": "MEDIUM",
+      "type": "task",
+      "assigneeId": "u-3",
+      "reporterId": "u-9",
+      "dueDate": "2026-08-10",
+      "createdAt": "2026-07-21T11:00:00Z"
+    },
+    {
+      "id": "wi-604",
+      "projectId": "p-4",
+      "cycleId": "c-9",
+      "moduleId": "m-6",
+      "title": "Lansman Web Sayfası Tasarımı & Kodlaması",
+      "description": "Apex lansman kampanyası için tek sayfalık responsive React landing page tasarımı ve yayına alınması.",
+      "status": "todo",
+      "priority": "HIGH",
+      "type": "feature",
+      "assigneeId": "u-8",
+      "reporterId": "u-2",
+      "dueDate": "2026-08-20",
+      "createdAt": "2026-07-20T14:30:00Z"
+    },
+    {
+      "id": "wi-605",
+      "projectId": "p-5",
+      "cycleId": "c-11",
+      "moduleId": "m-9",
+      "title": "Açık Ofis Çalışma Masaları Yerleşim Planı",
+      "description": "50 kişilik paylaşımlı masaların sosyal mesafe kurallarına uygun olarak CAD ortamında yerleşim planının çizimi.",
+      "status": "in_progress",
+      "priority": "HIGH",
+      "type": "task",
+      "assigneeId": "u-7",
+      "reporterId": "u-12",
+      "dueDate": "2026-08-12",
+      "createdAt": "2026-07-18T16:00:00Z"
+    },
+    {
+      "id": "wi-606",
+      "projectId": "p-3",
+      "cycleId": "c-7",
+      "moduleId": "m-5",
+      "title": "Eşya Detay Ekranı ve Teklif Gönderme Arayüzü",
+      "description": "Kullanıcıların beğendikleri eşya için takas teklifi oluşturabilecekleri modal kutusunun tasarlanması.",
+      "status": "todo",
+      "priority": "MEDIUM",
+      "type": "feature",
+      "assigneeId": "u-8",
+      "reporterId": "u-10",
+      "dueDate": "2026-09-05",
+      "createdAt": "2026-07-19T10:15:00Z"
+    },
+    {
+      "id": "wi-607",
+      "projectId": "p-2",
+      "cycleId": "c-5",
+      "moduleId": "m-3",
+      "title": "Dark Mode Uyumlu Görev Detay Modalı Tasarımı",
+      "description": "Görev detaylarının incelendiği modal bileşeninin karanlık mod için renk paletinin normalize edilmesi.",
+      "status": "done",
+      "priority": "LOW",
+      "type": "improvement",
+      "assigneeId": "u-8",
+      "reporterId": "u-4",
+      "dueDate": "2026-07-20",
+      "createdAt": "2026-07-15T09:00:00Z"
+    },
+    {
+      "id": "wi-608",
+      "projectId": "p-1",
+      "cycleId": "c-2",
+      "moduleId": "m-2",
+      "title": "Natura Logo Marka Tescili Evraklarının Derlenmesi",
+      "description": "Patent enstitüsüne gönderilecek logo vektörleri ve resmi marka tescil başvuru dosyalarının hazırlanması.",
+      "status": "done",
+      "priority": "LOW",
+      "type": "task",
+      "assigneeId": "u-11",
+      "reporterId": "u-1",
+      "dueDate": "2026-07-18",
+      "createdAt": "2026-07-10T15:30:00Z"
+    },
+    {
+      "id": "wi-609",
+      "projectId": "p-4",
+      "cycleId": "c-9",
+      "moduleId": "m-7",
+      "title": "Apex Tanıtım Videosu Seslendirme Kayıtları",
+      "description": "Profesyonel seslendirme sanatçısı ile anlaşılarak 30 saniyelik senaryo ses kaydının stüdyoda tamamlanması.",
+      "status": "in_progress",
+      "priority": "HIGH",
+      "type": "task",
+      "assigneeId": "u-5",
+      "reporterId": "u-2",
+      "dueDate": "2026-08-08",
+      "createdAt": "2026-07-22T13:00:00Z"
+    },
+    {
+      "id": "wi-610",
+      "projectId": "p-5",
+      "cycleId": "c-11",
+      "moduleId": "m-8",
+      "title": "Ofis Giriş Lobisi Aydınlatma Konsepti",
+      "description": "Karşılama alanı için modern dekoratif avize ve spot aydınlatma armatürlerinin marka model seçimi.",
+      "status": "todo",
+      "priority": "MEDIUM",
+      "type": "task",
+      "assigneeId": "u-7",
+      "reporterId": "u-12",
+      "dueDate": "2026-08-14",
+      "createdAt": "2026-07-20T11:20:00Z"
+    },
+    {
+      "id": "wi-611",
+      "projectId": "p-3",
+      "cycleId": "c-7",
+      "moduleId": "m-5",
+      "title": "GreenPact Konum Bazlı Harita Filtreleme Arayüzü",
+      "description": "Kullanıcıların yakınlarındaki takaslık eşyaları harita üzerinde görebilmesini sağlayan Leaflet map tasarımı.",
+      "status": "todo",
+      "priority": "HIGH",
+      "type": "feature",
+      "assigneeId": "u-4",
+      "reporterId": "u-10",
+      "dueDate": "2026-09-12",
+      "createdAt": "2026-07-21T09:40:00Z"
+    },
+    {
+      "id": "wi-612",
+      "projectId": "p-2",
+      "cycleId": "c-5",
+      "moduleId": "m-4",
+      "title": "AI Rapor Oluşturma Sırasında Spinner Animasyonu",
+      "description": "Yapay zeka asistanı analiz raporunu oluştururken ekranda beliren pürüzsüz yükleniyor animasyonu tasarımı.",
+      "status": "done",
+      "priority": "MEDIUM",
+      "type": "improvement",
+      "assigneeId": "u-8",
+      "reporterId": "u-6",
+      "dueDate": "2026-07-22",
+      "createdAt": "2026-07-19T14:00:00Z"
+    },
+    {
+      "id": "wi-613",
+      "projectId": "p-1",
+      "cycleId": "c-2",
+      "moduleId": "m-2",
+      "title": "Natura Web Sitesi Ürün Görselleri Dekupesi",
+      "description": "Fotoğraf çekimi tamamlanan 15 organik bal ve zeytinyağı kavanozunun arka planlarının temizlenmesi.",
+      "status": "todo",
+      "priority": "LOW",
+      "type": "task",
+      "assigneeId": "u-3",
+      "reporterId": "u-9",
+      "dueDate": "2026-08-15",
+      "createdAt": "2026-07-22T10:00:00Z"
+    },
+    {
+      "id": "wi-614",
+      "projectId": "p-4",
+      "cycleId": "c-9",
+      "moduleId": "m-6",
+      "title": "Apex Sosyal Medya Kampanyası İletişim Metinleri",
+      "description": "Instagram paylaşımlarında kullanılacak 6 adet dikkat çekici lansman metninin yazılması.",
+      "status": "in_progress",
+      "priority": "MEDIUM",
+      "type": "task",
+      "assigneeId": "u-11",
+      "reporterId": "u-5",
+      "dueDate": "2026-08-05",
+      "createdAt": "2026-07-23T08:30:00Z"
+    },
+    {
+      "id": "wi-615",
+      "projectId": "p-5",
+      "cycleId": "c-11",
+      "moduleId": "m-9",
+      "title": "Yönetici Odaları Ofis Masaları Malzeme Siparişi",
+      "description": "Yönetici odaları için seçilen doğal meşe masaların imalat atölyesine sipariş fişinin gönderilmesi.",
+      "status": "done",
+      "priority": "HIGH",
+      "type": "task",
+      "assigneeId": "u-12",
+      "reporterId": "u-7",
+      "dueDate": "2026-07-24",
+      "createdAt": "2026-07-16T13:40:00Z"
+    }
+  ],
+  "docs": [
+    {
+      "id": "doc-1",
+      "projectId": "p-1",
+      "title": "Natura Organik Gıda Kurumsal Marka Kılavuzu",
+      "content": "# Natura Organik Gıda - Kurumsal Marka Kılavuzu\n\nBu doküman Natura markasının amblem, tipografi, renk paleti ve ambalaj standartlarını içerir.\n\n## 1. Ana Marka Renkleri\n* **Natura Yeşil**: `#10B981` (Tazelik ve Doğallık)\n* **Organik Pembe**: `#EC4899` (Toprak ve Meyve Dokusu)\n* **Koyu Slate**: `#0F172A` (Tipografi Metinleri)\n\n## 2. Tipografi\nBaşlıklarda **Outfit**, gövde metinlerinde ise **Plus Jakarta Sans** kullanılmalıdır.\n\n- [x] Logo vektörel çizimleri tamamlandı\n- [ ] Ambalaj bıçak izi paftaları kontrol edilecek\n- [ ] Matbaa baskı provası alınacak",
+      "isFile": false,
+      "sharedWithGuest": true,
+      "linkedWorkItemIds": [
+        "wi-101",
+        "wi-103"
+      ],
+      "updatedAt": "2026-07-22T14:30:00Z",
+      "comments": [
+        {
+          "id": "comm-1",
+          "userId": "u-9",
+          "userName": "Natura Gıda Müşteri Temsilcisi",
+          "avatar": "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&auto=format&fit=crop&q=80",
+          "text": "Pembe renk tonu ambalajda çok canlı duruyor, altın yaldız detaylar harika görünmüş!",
+          "timestamp": "2026-07-22T15:10:00Z"
+        }
+      ]
+    },
+    {
+      "id": "doc-2",
+      "projectId": "p-2",
+      "title": "Yapay Zeka Destekli Proje Yönetim Çekirdek Mimarisi",
+      "content": "# Yapay Zeka Yönetim Çekirdeği Mimari Notları\n\nBu doküman Glide v2.0 sisteminin Redux state yapısını ve rol yetkilendirmelerini tanımlar.\n\n## Mimari Detaylar\n* **State Manager**: Redux Toolkit\n* **UI Components**: React 18 & TailwindCSS\n* **Role Management**: Custom RBAC (Admin, Manager, Member, Guest)\n\n- [x] Redux Slice entegrasyonları yapıldı\n- [/] Sürükle bırak Kanban performans iyileştirmesi devam ediyor",
+      "isFile": false,
+      "sharedWithGuest": false,
+      "linkedWorkItemIds": [
+        "wi-201",
+        "wi-203"
+      ],
+      "updatedAt": "2026-07-23T09:15:00Z",
+      "comments": []
+    },
+    {
+      "id": "doc-3",
+      "projectId": "p-4",
+      "title": "Apex Sosyal Medya Lansman Stratejisi",
+      "content": "# Apex Lansman Kampanyası İletişim Stratejisi\n\nKampanyanın 3 ana ayağı:\n1. **Teaser Videosu**: Instagram ve TikTok reklamları.\n2. **KOL & Influencer İşbirlikleri**: Teknoloji ve tasarım kanalları.\n3. **Lansman Günü**: Canlı yayın ve web sitesi lansman teklifi.",
+      "isFile": false,
+      "sharedWithGuest": true,
+      "linkedWorkItemIds": [
+        "wi-401",
+        "wi-402"
+      ],
+      "updatedAt": "2026-07-21T11:00:00Z",
+      "comments": []
+    },
+    {
+      "id": "doc-4",
+      "projectId": "p-5",
+      "title": "Marmara Co-Working Ofis İç Mimari Malzeme Şartnamesi",
+      "content": "# Marmara Co-Working İç Mimarlık Pafta & Şartname\n\n## Kullanılacak Malzemeler\n* **Zemin**: 60x60 Akustik Karo Halı (Gri & Antrasit)\n* **Aydınlatma**: 3000K Sıcak Beyaz Lineer Sarkıt LED\n* **Mobilya**: Doğal Meşe Kaplama Çalışma Masaları",
+      "isFile": false,
+      "sharedWithGuest": false,
+      "linkedWorkItemIds": [
+        "wi-501",
+        "wi-502"
+      ],
+      "updatedAt": "2026-07-19T16:20:00Z",
+      "comments": []
+    }
+  ],
+  "activities": [
+    {
+      "id": "act-1",
+      "projectId": "p-1",
+      "userId": "u-3",
+      "userName": "Ayşe Yılmaz",
+      "userAvatar": "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=100&auto=format&fit=crop&q=80",
+      "action": "görev durumunu güncelledi",
+      "targetTitle": "Natura Organik Zeytinyağı Şişe Etiketi Vektörel Çizimi",
+      "timestamp": "2026-07-23T11:45:00Z",
+      "details": "Durum 'Devam Ediyor' olarak işaretlendi."
+    },
+    {
+      "id": "act-2",
+      "projectId": "p-2",
+      "userId": "u-4",
+      "userName": "Mehmet Kaya",
+      "userAvatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80",
+      "action": "dokümanı güncelledi",
+      "targetTitle": "Yapay Zeka Destekli Proje Yönetim Çekirdek Mimarisi",
+      "timestamp": "2026-07-23T09:15:00Z",
+      "details": "Redux performance notları eklendi."
+    },
+    {
+      "id": "act-3",
+      "projectId": "p-4",
+      "userId": "u-5",
+      "userName": "Zeynep Çelik",
+      "userAvatar": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80",
+      "action": "yeni görev oluşturdu",
+      "targetTitle": "Instagram Reels & Banner Reklam Şablon Seti",
+      "timestamp": "2026-07-22T14:00:00Z",
+      "details": "Yüksek öncelikli pazarlama görevi atandı."
+    },
+    {
+      "id": "act-4",
+      "projectId": "p-5",
+      "userId": "u-7",
+      "userName": "Selin Aksoy",
+      "userAvatar": "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&auto=format&fit=crop&q=80",
+      "action": "görevi tamamladı",
+      "targetTitle": "Ahşap Resepsiyon Bankosu İmalat Detay Çizimleri",
+      "timestamp": "2026-07-20T16:30:00Z",
+      "details": "İmalat paftası müşteri onayından geçti."
+    }
+  ],
+  "customerRequests": [
+    {
+      "id": "req-1",
+      "projectId": "p-1",
+      "title": "Zeytinyağı Şişesinde Altın Yaldız Baskı Örneği",
+      "description": "Ambalaj üretiminde matbaa için yaldız filmi hazırlanması ricası.",
+      "status": "in_review",
+      "priority": "HIGH",
+      "requesterName": "Natura Gıda Müşteri Temsilcisi",
+      "createdAt": "2026-07-21T10:00:00Z"
+    },
+    {
+      "id": "req-2",
+      "projectId": "p-4",
+      "title": "Reklam Filmi Seslendirme Metni Alternatifi",
+      "description": "Daha enerjik bir dış ses metni revizyonu talebi.",
+      "status": "approved",
+      "priority": "MEDIUM",
+      "requesterName": "Apex Pazarlama Ekibi",
+      "createdAt": "2026-07-18T15:20:00Z"
+    }
+  ],
+  "settings": {
+    "orgName": "Marmara Teknoloji & Tasarım Hub",
+    "theme": "dark",
+    "language": "tr",
+    "notificationsEnabled": true,
+    "states": [
+      { "id": "todo", "name": "Yapılacak", "color": "bg-blue-100 text-blue-800" },
+      { "id": "in_progress", "name": "Devam Ediyor", "color": "bg-amber-100 text-amber-800" },
+      { "id": "done", "name": "Tamamlandı", "color": "bg-emerald-100 text-emerald-800" }
+    ]
+  },
+  "reports": [],
+  "$schema": "./node_modules/json-server/schema.json"
+}
