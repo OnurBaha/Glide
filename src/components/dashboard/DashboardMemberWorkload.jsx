@@ -5,39 +5,13 @@ import { ArrowRight } from 'lucide-react';
 export default function DashboardMemberWorkload({ people = [], memberWorkloads = [] }) {
   const navigate = useNavigate();
 
-  const mockTeam = [
-    {
-      id: '1',
-      name: 'Marcus Thorne',
-      role: 'Lead Architect',
-      load: 90,
-      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80'
-    },
-    {
-      id: '2',
-      name: 'Elena Vance',
-      role: 'UX Design',
-      load: 45,
-      avatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=100&q=80'
-    },
-    {
-      id: '3',
-      name: 'Ahsen Dinler',
-      role: 'Product Manager',
-      load: 65,
-      avatar: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=100&q=80'
-    }
-  ];
-
-  const team = memberWorkloads.length > 0
-    ? memberWorkloads.slice(0, 3).map(m => ({
-        id: m.id,
-        name: m.name,
-        role: m.role || 'Yazılım Uzmanı',
-        load: Math.min((m.activeCount / 5) * 100, 100) || 60,
-        avatar: m.avatar
-      }))
-    : mockTeam;
+  const team = memberWorkloads.slice(0, 3).map(m => ({
+    id: m.id,
+    name: m.name,
+    role: m.role || 'Yazılım Uzmanı',
+    load: Math.min((m.activeCount / 5) * 100, 100) || 60,
+    avatar: m.avatar
+  }));
 
   return (
     <div className="world-card w-full text-left">
@@ -52,7 +26,10 @@ export default function DashboardMemberWorkload({ people = [], memberWorkloads =
       </div>
 
       <div className="space-y-5">
-        {team.map((member) => (
+        {team.length === 0 ? (
+          <div className="text-xs text-slate-400 py-6 italic text-center border border-slate-100 dark:border-slate-800 border-dashed rounded-xl">Ekip verisi bulunmuyor.</div>
+        ) : (
+          team.map((member) => (
           <div key={member.id} className="flex items-center justify-between gap-6">
             <div className="flex items-center gap-3.5 min-w-0 w-1/3">
               {member.avatar ? (
@@ -75,7 +52,7 @@ export default function DashboardMemberWorkload({ people = [], memberWorkloads =
               <span className="text-xs font-black text-slate-700 dark:text-slate-300 w-10 text-right">%{member.load}</span>
             </div>
           </div>
-        ))}
+        )))}
       </div>
     </div>
   );

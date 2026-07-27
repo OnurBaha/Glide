@@ -42,9 +42,9 @@ export default function AutomationList({
               if (parsedAction === 'send_slack_notification') {
                 actionDetail = rule.action.params?.channel || '#yazilim-ekibi';
               } else if (parsedAction === 'assign_to_pm') {
-                actionDetail = rule.action.params?.pmName || 'Ahsen Dinler';
+                actionDetail = rule.action.params?.pmName || 'PM (Belirtilmedi)';
               } else if (parsedAction === 'update_fields' && rule.action.params?.assigneeId === 'u-1') {
-                actionDetail = 'Ahsen Dinler';
+                actionDetail = 'Atanan Kullanıcı';
                 parsedAction = 'assign_to_pm';
               } else if (parsedAction === 'change_state') {
                 actionDetail = rule.action.params?.status === 'review' ? 'Durumu İncelemede' : rule.action.params?.status;

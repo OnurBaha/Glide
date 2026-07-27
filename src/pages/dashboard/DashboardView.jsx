@@ -84,7 +84,7 @@ export default function DashboardView() {
       {/* 1. Executive Header & Subtitle */}
       <div>
         <h1 className="glide-title">
-          Hoş Geldiniz, {currentUser?.name || 'Ahsen Dinler'} <span className="text-2xl animate-bounce">👋</span>
+          Hoş Geldiniz, {currentUser?.name || 'Onur Baha Koç'} <span className="text-2xl animate-bounce">👋</span>
         </h1>
         <p className="glide-subtitle">
           Çalışma alanınız sağlıklı. Tüm {activeProjectsCount || 3} aktif proje yolunda ve ekibinizin sprint hızı bu hafta %12 arttı.

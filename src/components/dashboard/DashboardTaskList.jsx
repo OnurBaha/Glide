@@ -5,13 +5,7 @@ import { CheckCircle2, Circle } from 'lucide-react';
 export default function DashboardTaskList({ tasks = [] }) {
   const navigate = useNavigate();
 
-  const mockTasks = [
-    { id: '1', title: 'Review design system docs', due: 'Bugün', priority: 'High', done: false },
-    { id: '2', title: 'Sprint Planning: Beta', due: 'Yarın', priority: 'Medium', done: false },
-    { id: '3', title: 'Onboarding Ahsen Dinler', due: 'Tamamlandı', priority: 'Normal', done: true }
-  ];
-
-  const displayedTasks = tasks.length > 0 ? tasks.slice(0, 4) : mockTasks;
+  const displayedTasks = tasks.slice(0, 4);
 
   return (
     <div className="world-card h-full flex flex-col justify-between text-left">
@@ -27,7 +21,10 @@ export default function DashboardTaskList({ tasks = [] }) {
         </div>
 
         <div className="space-y-3">
-          {displayedTasks.map((t, idx) => {
+          {displayedTasks.length === 0 ? (
+            <div className="text-xs text-slate-400 py-4 italic text-center border border-slate-100 dark:border-slate-800 border-dashed rounded-xl">Aktif görev bulunmuyor.</div>
+          ) : (
+            displayedTasks.map((t, idx) => {
             const isDone = t.done || t.status === 'done';
 
             return (
@@ -60,7 +57,7 @@ export default function DashboardTaskList({ tasks = [] }) {
                 </div>
               </div>
             );
-          })}
+          }))}
         </div>
       </div>
     </div>

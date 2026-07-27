@@ -5,43 +5,7 @@ import { ArrowRight, Activity, CheckCircle2, AlertCircle, Clock } from 'lucide-r
 export default function DashboardRecentUpdates({ recentUpdates = [] }) {
   const navigate = useNavigate();
 
-  const mockFeed = [
-    {
-      id: 'mock-1',
-      userName: 'Caner Dinçer',
-      userAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80',
-      action: 'görevini tamamladı',
-      text: 'Caner "Project Alpha" mimari tasarım dökümanını onayladı ve tamamladı.',
-      time: '10 dakika önce',
-      dot: 'bg-emerald-500',
-      badge: 'Tamamlandı',
-      badgeColor: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
-    },
-    {
-      id: 'mock-2',
-      userName: 'Deniz Kaya',
-      userAvatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&q=80',
-      action: 'commit gönderdi',
-      text: 'Deniz 12 commit gönderdi: main-ui-refactor & API entegrasyonu',
-      time: '2 saat önce',
-      dot: 'bg-indigo-500',
-      badge: 'Commit',
-      badgeColor: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20'
-    },
-    {
-      id: 'mock-3',
-      userName: 'Ahsen Yılmaz',
-      userAvatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=100&q=80',
-      action: 'spesifikasyon ekledi',
-      text: 'Ahsen "Glide Core V2" için kritik test senaryolarını ekledi.',
-      time: '4 saat önce',
-      dot: 'bg-purple-500',
-      badge: 'Kritik Test',
-      badgeColor: 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20'
-    }
-  ];
-
-  const items = recentUpdates.length > 0 ? recentUpdates.slice(0, 4) : mockFeed;
+  const items = recentUpdates.slice(0, 4);
 
   return (
     <div className="world-card h-full flex flex-col justify-between text-left">
@@ -60,8 +24,11 @@ export default function DashboardRecentUpdates({ recentUpdates = [] }) {
 
         {/* Timeline List */}
         <div className="relative pl-6 space-y-5 before:content-[''] before:absolute before:left-2 before:top-2 before:bottom-2 before:w-[2px] before:bg-slate-100 dark:before:bg-slate-800">
-          {items.map((item, idx) => {
-            const timeLabel = item.time || item.timeLabel || 'Şimdi';
+          {items.length === 0 ? (
+            <div className="text-xs text-slate-400 py-4 italic -ml-6 text-center">Henüz yeni bir aktivite bulunmuyor.</div>
+          ) : (
+            items.map((item, idx) => {
+              const timeLabel = item.time || item.timeLabel || 'Şimdi';
             const avatar = item.userAvatar || item.user?.avatar;
             const userName = item.userName || item.user?.name || 'Ekip Üyesi';
 
@@ -98,7 +65,8 @@ export default function DashboardRecentUpdates({ recentUpdates = [] }) {
                 </div>
               </div>
             );
-          })}
+          }))}
+          {items.length > 0 && <div className="absolute -left-[23px] bottom-0 w-3 h-3 rounded-full bg-slate-200 dark:bg-slate-700"></div>}
         </div>
       </div>
 

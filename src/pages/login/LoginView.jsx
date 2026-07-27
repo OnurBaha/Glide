@@ -55,64 +55,41 @@ export default function LoginView() {
   }, []);
 
   const rolesData = useMemo(() => {
-    const defaultAccounts = [
-      {
-        role: 'Admin',
-        trName: 'Yönetici',
-        icon: Shield,
-        email: 'ahsen.dinler@marmara.tech.hub',
-        password: 'admin',
-        badgeColor: 'bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/30',
-        name: 'Ahsen Dinler',
-        avatar: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR_koR4eSeLHzyjfUzBt-6CYTxsSIRo4vCG70rYp8WaG4pM-0VlpqqnqPI&s=10'
-      },
-      {
-        role: 'Project Manager',
-        trName: 'Proje Yöneticisi',
-        icon: Briefcase,
-        email: 'furkan.demir@marmara.tech.hub',
-        password: 'projey',
-        badgeColor: 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30',
-        name: 'Furkan Demir',
-        avatar: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTUGaIHlkqyzvpXcB2mC4dwyKGdAeyc_kIpoUzHXrGp9Q&s=10'
-      },
-      {
-        role: 'Member',
-        trName: 'Ekip Üyesi',
-        icon: Users,
-        email: 'ayse.yilmaz@marmara.tech.hub',
-        password: 'user',
-        badgeColor: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30',
-        name: 'Ayşe Yılmaz',
-        avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100'
-      },
-      {
-        role: 'Guest',
-        trName: 'Misafir',
-        icon: User,
-        email: 'guest@marmara.tech.hub',
-        password: 'guest',
-        badgeColor: 'bg-slate-500/10 text-slate-700 dark:text-slate-400 border-slate-500/30',
-        name: 'Misafir Kullanıcı',
-        avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100'
+    return users.slice(0, 4).map(user => {
+      let icon = User;
+      let badgeColor = 'bg-slate-500/10 text-slate-700 dark:text-slate-400 border-slate-500/30';
+      let trName = 'Ekip Üyesi';
+
+      if (user.role === 'admin') {
+        icon = Shield;
+        badgeColor = 'bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/30';
+        trName = 'Yönetici';
+      } else if (user.role === 'manager') {
+        icon = Briefcase;
+        badgeColor = 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30';
+        trName = 'Proje Yöneticisi';
+      } else if (user.role === 'guest') {
+        icon = User;
+        badgeColor = 'bg-slate-500/10 text-slate-700 dark:text-slate-400 border-slate-500/30';
+        trName = 'Misafir';
+      } else {
+        icon = Users;
+        badgeColor = 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30';
+        trName = 'Ekip Üyesi';
       }
-    ];
 
-    if (systemRoles.length === 0) return defaultAccounts;
-
-    return defaultAccounts.map(def => {
-      const matchedRole = systemRoles.find(r => r.role === def.role);
-      if (!matchedRole) return def;
-      const dbUser = users.find(u => u.id === matchedRole.userId);
       return {
-        ...def,
-        name: dbUser ? dbUser.name : def.name,
-        email: dbUser ? dbUser.email : def.email,
-        password: dbUser ? dbUser.password : def.password,
-        avatar: dbUser?.avatar ? dbUser.avatar : def.avatar
+        role: user.role,
+        trName,
+        icon,
+        email: user.email,
+        password: user.password,
+        badgeColor,
+        name: user.name,
+        avatar: user.avatar
       };
     });
-  }, [systemRoles, users]);
+  }, [users]);
 
   useEffect(() => {
     if (isAuthenticated) {
