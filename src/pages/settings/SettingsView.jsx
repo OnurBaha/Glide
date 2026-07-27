@@ -7,8 +7,8 @@ import {
   FolderKanban,
   Cpu,
   CheckCircle2,
-  Building
-} from 'lucide-react';
+  Building } from
+'lucide-react';
 import {
   addWorkflowState,
   removeWorkflowState,
@@ -17,8 +17,8 @@ import {
   updateApiKey,
   updateWorkspaceSettings,
   updateMockSettings,
-  fetchSettings
-} from '../../store/slices/settingsSlice';
+  fetchSettings } from
+'../../store/slices/settingsSlice';
 import { updateProject, fetchProjects, deleteProject } from '../../store/slices/projectsSlice';
 
 import WorkspaceSettingsTab from '../../components/settings/WorkspaceSettingsTab';
@@ -43,7 +43,7 @@ export default function SettingsView() {
 
   const rawProjects = useSelector((state) => state.projects.list);
   const projects = useMemo(() => {
-    return rawProjects.filter(p => {
+    return rawProjects.filter((p) => {
       if (activeRole === 'Admin') return true;
       return p.members?.includes(currentUser?.id) || p.ownerId === currentUser?.id;
     });
@@ -100,14 +100,14 @@ export default function SettingsView() {
 
   const [newStateName, setNewStateName] = useState('');
   const stateColors = [
-    { name: 'Gri', class: 'bg-slate-100 text-slate-800 border-slate-200' },
-    { name: 'Mavi', class: 'bg-blue-100 text-blue-800 border-blue-200' },
-    { name: 'Yeşil', class: 'bg-emerald-100 text-emerald-800 border-emerald-200' },
-    { name: 'Sarı', class: 'bg-amber-100 text-amber-800 border-amber-200' },
-    { name: 'Kırmızı', class: 'bg-rose-100 text-rose-800 border-rose-200' },
-    { name: 'Mor', class: 'bg-purple-100 text-purple-800 border-purple-200' },
-    { name: 'Turkuaz', class: 'bg-cyan-100 text-cyan-800 border-cyan-200' }
-  ];
+  { name: 'Gri', class: 'bg-slate-100 text-slate-800 border-slate-200' },
+  { name: 'Mavi', class: 'bg-blue-100 text-blue-800 border-blue-200' },
+  { name: 'Yeşil', class: 'bg-emerald-100 text-emerald-800 border-emerald-200' },
+  { name: 'Sarı', class: 'bg-amber-100 text-amber-800 border-amber-200' },
+  { name: 'Kırmızı', class: 'bg-rose-100 text-rose-800 border-rose-200' },
+  { name: 'Mor', class: 'bg-purple-100 text-purple-800 border-purple-200' },
+  { name: 'Turkuaz', class: 'bg-cyan-100 text-cyan-800 border-cyan-200' }];
+
   const [selectedStateColor, setSelectedStateColor] = useState(stateColors[0].class);
 
   const [newLabelName, setNewLabelName] = useState('');
@@ -168,7 +168,7 @@ export default function SettingsView() {
       onConfirm: () => {
         dispatch(updateProject({ id, status: 'Paused', archived: true }));
         setSelectedProjectId('');
-        setConfirmModal(prev => ({ ...prev, isOpen: false }));
+        setConfirmModal((prev) => ({ ...prev, isOpen: false }));
         triggerToast('Proje başarıyla arşivlendi.', 'info');
       }
     });
@@ -184,7 +184,7 @@ export default function SettingsView() {
       onConfirm: () => {
         dispatch(deleteProject(id));
         setSelectedProjectId('');
-        setConfirmModal(prev => ({ ...prev, isOpen: false }));
+        setConfirmModal((prev) => ({ ...prev, isOpen: false }));
         triggerToast('Proje başarıyla silindi.', 'info');
       }
     });
@@ -212,7 +212,7 @@ export default function SettingsView() {
       type: 'danger',
       onConfirm: () => {
         dispatch(removeWorkflowState(id));
-        setConfirmModal(prev => ({ ...prev, isOpen: false }));
+        setConfirmModal((prev) => ({ ...prev, isOpen: false }));
         triggerToast('Durum kolonu kaldırıldı.', 'info');
       }
     });
@@ -241,7 +241,7 @@ export default function SettingsView() {
       type: 'danger',
       onConfirm: () => {
         dispatch(removeLabel(labelName));
-        setConfirmModal(prev => ({ ...prev, isOpen: false }));
+        setConfirmModal((prev) => ({ ...prev, isOpen: false }));
         triggerToast('Etiket silindi.', 'info');
       }
     });
@@ -283,119 +283,119 @@ export default function SettingsView() {
         <div className="lg:col-span-3 flex flex-col gap-2 bg-slate-50 p-2.5 rounded-2xl border border-slate-100 text-left">
           <button
             onClick={() => setActiveTab('workspace')}
-            className={`w-full px-4 py-3 text-xs font-bold rounded-xl flex items-center gap-2.5 transition-all cursor-pointer border-none bg-transparent ${activeTab === 'workspace'
-                ? 'bg-white text-brand-teal shadow-xs font-extrabold'
-                : 'text-slate-500 hover:bg-slate-100 hover:text-slate-800'
-              }`}
-          >
+            className={`w-full px-4 py-3 text-xs font-bold rounded-xl flex items-center gap-2.5 transition-all cursor-pointer border-none bg-transparent ${activeTab === 'workspace' ?
+            'bg-white text-brand-teal shadow-xs font-extrabold' :
+            'text-slate-500 hover:bg-slate-100 hover:text-slate-800'}`
+            }>
+            
             <Building size={14} />
             <span>Çalışma Alanı Bilgileri</span>
           </button>
 
           <button
             onClick={() => setActiveTab('projects')}
-            className={`w-full px-4 py-3 text-xs font-bold rounded-xl flex items-center gap-2.5 transition-all cursor-pointer border-none bg-transparent ${activeTab === 'projects'
-                ? 'bg-white text-brand-teal shadow-xs font-extrabold'
-                : 'text-slate-500 hover:bg-slate-100 hover:text-slate-800'
-              }`}
-          >
+            className={`w-full px-4 py-3 text-xs font-bold rounded-xl flex items-center gap-2.5 transition-all cursor-pointer border-none bg-transparent ${activeTab === 'projects' ?
+            'bg-white text-brand-teal shadow-xs font-extrabold' :
+            'text-slate-500 hover:bg-slate-100 hover:text-slate-800'}`
+            }>
+            
             <FolderKanban size={14} />
             <span>Proje Detayları</span>
           </button>
 
           <button
             onClick={() => setActiveTab('workflow')}
-            className={`w-full px-4 py-3 text-xs font-bold rounded-xl flex items-center gap-2.5 transition-all cursor-pointer border-none bg-transparent ${activeTab === 'workflow'
-                ? 'bg-white text-brand-teal shadow-xs font-extrabold'
-                : 'text-slate-500 hover:bg-slate-100 hover:text-slate-800'
-              }`}
-          >
+            className={`w-full px-4 py-3 text-xs font-bold rounded-xl flex items-center gap-2.5 transition-all cursor-pointer border-none bg-transparent ${activeTab === 'workflow' ?
+            'bg-white text-brand-teal shadow-xs font-extrabold' :
+            'text-slate-500 hover:bg-slate-100 hover:text-slate-800'}`
+            }>
+            
             <GitPullRequest size={14} />
             <span>İş Akışı Durumları</span>
           </button>
 
           <button
             onClick={() => setActiveTab('labels')}
-            className={`w-full px-4 py-3 text-xs font-bold rounded-xl flex items-center gap-2.5 transition-all cursor-pointer border-none bg-transparent ${activeTab === 'labels'
-                ? 'bg-white text-brand-teal shadow-xs font-extrabold'
-                : 'text-slate-500 hover:bg-slate-100 hover:text-slate-800'
-              }`}
-          >
+            className={`w-full px-4 py-3 text-xs font-bold rounded-xl flex items-center gap-2.5 transition-all cursor-pointer border-none bg-transparent ${activeTab === 'labels' ?
+            'bg-white text-brand-teal shadow-xs font-extrabold' :
+            'text-slate-500 hover:bg-slate-100 hover:text-slate-800'}`
+            }>
+            
             <Tag size={14} />
             <span>Görev Etiketleri</span>
           </button>
 
           <button
             onClick={() => setActiveTab('api_mock')}
-            className={`w-full px-4 py-3 text-xs font-bold rounded-xl flex items-center gap-2.5 transition-all cursor-pointer border-none bg-transparent ${activeTab === 'api_mock'
-                ? 'bg-white text-brand-teal shadow-xs font-extrabold'
-                : 'text-slate-500 hover:bg-slate-100 hover:text-slate-800'
-              }`}
-          >
+            className={`w-full px-4 py-3 text-xs font-bold rounded-xl flex items-center gap-2.5 transition-all cursor-pointer border-none bg-transparent ${activeTab === 'api_mock' ?
+            'bg-white text-brand-teal shadow-xs font-extrabold' :
+            'text-slate-500 hover:bg-slate-100 hover:text-slate-800'}`
+            }>
+            
             <Cpu size={14} />
             <span>API & Entegrasyonlar</span>
           </button>
         </div>
 
         <div className="lg:col-span-9 premium-card p-6 md:p-8 min-h-[420px]">
-          {activeTab === 'workspace' && (
-            <WorkspaceSettingsTab
-              workspaceForm={workspaceForm}
-              setWorkspaceForm={setWorkspaceForm}
-              onSubmit={handleWorkspaceSubmit}
-            />
-          )}
+          {activeTab === 'workspace' &&
+          <WorkspaceSettingsTab
+            workspaceForm={workspaceForm}
+            setWorkspaceForm={setWorkspaceForm}
+            onSubmit={handleWorkspaceSubmit} />
 
-          {activeTab === 'projects' && (
-            <ProjectSettingsTab
-              projects={projects}
-              selectedProjectId={selectedProjectId}
-              setSelectedProjectId={setSelectedProjectId}
-              projectForm={projectForm}
-              setProjectForm={setProjectForm}
-              onSubmit={handleProjectSubmit}
-              onArchiveProject={handleArchiveProject}
-              onDeleteProject={handleDeleteProject}
-            />
-          )}
+          }
 
-          {activeTab === 'workflow' && (
-            <WorkflowStatesTab
-              states={settings.states || []}
-              newStateName={newStateName}
-              setNewStateName={setNewStateName}
-              selectedStateColor={selectedStateColor}
-              setSelectedStateColor={setSelectedStateColor}
-              stateColors={stateColors}
-              onAddState={handleAddState}
-              onRemoveState={handleRemoveState}
-            />
-          )}
+          {activeTab === 'projects' &&
+          <ProjectSettingsTab
+            projects={projects}
+            selectedProjectId={selectedProjectId}
+            setSelectedProjectId={setSelectedProjectId}
+            projectForm={projectForm}
+            setProjectForm={setProjectForm}
+            onSubmit={handleProjectSubmit}
+            onArchiveProject={handleArchiveProject}
+            onDeleteProject={handleDeleteProject} />
 
-          {activeTab === 'labels' && (
-            <LabelsTab
-              labels={settings.labels || []}
-              newLabelName={newLabelName}
-              setNewLabelName={setNewLabelName}
-              onAddLabel={handleAddLabel}
-              onRemoveLabel={handleRemoveLabel}
-            />
-          )}
+          }
 
-          {activeTab === 'api_mock' && (
-            <ApiMockSettingsTab
-              apiKeyInput={apiKeyInput}
-              setApiKeyInput={setApiKeyInput}
-              showApiKey={showApiKey}
-              setShowApiKey={setShowApiKey}
-              mockForm={mockForm}
-              setMockForm={setMockForm}
-              isTestingConnection={isTestingConnection}
-              onApiKeySubmit={handleApiKeySubmit}
-              onMockSubmit={handleMockSubmit}
-              onTestConnection={testMockConnection}
-            />
-          )}
+          {activeTab === 'workflow' &&
+          <WorkflowStatesTab
+            states={settings.states || []}
+            newStateName={newStateName}
+            setNewStateName={setNewStateName}
+            selectedStateColor={selectedStateColor}
+            setSelectedStateColor={setSelectedStateColor}
+            stateColors={stateColors}
+            onAddState={handleAddState}
+            onRemoveState={handleRemoveState} />
+
+          }
+
+          {activeTab === 'labels' &&
+          <LabelsTab
+            labels={settings.labels || []}
+            newLabelName={newLabelName}
+            setNewLabelName={setNewLabelName}
+            onAddLabel={handleAddLabel}
+            onRemoveLabel={handleRemoveLabel} />
+
+          }
+
+          {activeTab === 'api_mock' &&
+          <ApiMockSettingsTab
+            apiKeyInput={apiKeyInput}
+            setApiKeyInput={setApiKeyInput}
+            showApiKey={showApiKey}
+            setShowApiKey={setShowApiKey}
+            mockForm={mockForm}
+            setMockForm={setMockForm}
+            isTestingConnection={isTestingConnection}
+            onApiKeySubmit={handleApiKeySubmit}
+            onMockSubmit={handleMockSubmit}
+            onTestConnection={testMockConnection} />
+
+          }
         </div>
       </div>
 
@@ -406,8 +406,8 @@ export default function SettingsView() {
         confirmText={confirmModal.confirmText}
         type={confirmModal.type}
         onConfirm={confirmModal.onConfirm}
-        onCancel={() => setConfirmModal(prev => ({ ...prev, isOpen: false }))}
-      />
-    </div>
-  );
+        onCancel={() => setConfirmModal((prev) => ({ ...prev, isOpen: false }))} />
+      
+    </div>);
+
 }

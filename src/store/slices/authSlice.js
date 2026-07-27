@@ -2,11 +2,11 @@ import { createSlice, createAsyncThunk, current } from '@reduxjs/toolkit';
 import { apiFetch } from '../../services/api';
 import db from '../../../db.json';
 
-const mappedPeople = (db.users || []).map(u => ({
+const mappedPeople = (db.users || []).map((u) => ({
   id: u.id,
   name: u.name,
   email: u.email,
-  avatar: (u.avatar && u.avatar.startsWith('http')) ? u.avatar : '',
+  avatar: u.avatar && u.avatar.startsWith('http') ? u.avatar : '',
   role: u.role === 'admin' ? 'Admin' : u.role === 'manager' ? 'Project Manager' : u.role === 'member' ? 'Member' : 'Guest',
   password: u.password
 }));
@@ -24,7 +24,7 @@ const getInitialState = () => {
         isAuthenticated: parsed.isAuthenticated !== undefined ? parsed.isAuthenticated : true,
         error: parsed.error || null
       };
-    } catch (e) { }
+    } catch (e) {}
   }
   return {
     currentUser: null,
@@ -61,7 +61,7 @@ export const changeRole = createAsyncThunk(
           id: user.id,
           name: user.name,
           email: user.email,
-          avatar: (user.avatar && user.avatar.startsWith('http')) ? user.avatar : '',
+          avatar: user.avatar && user.avatar.startsWith('http') ? user.avatar : '',
           role: roleMapping[user.role] || 'Guest',
           password: user.password
         }
@@ -110,7 +110,7 @@ export const login = createAsyncThunk(
           id: user.id,
           name: user.name,
           email: user.email,
-          avatar: (user.avatar && user.avatar.startsWith('http')) ? user.avatar : '',
+          avatar: user.avatar && user.avatar.startsWith('http') ? user.avatar : '',
           role: roleMapping[user.role] || 'Member',
           password: user.password
         }
@@ -140,7 +140,7 @@ const authSlice = createSlice({
         'Guest': 'u-9'
       };
       const userId = mapping[action.payload] || 'u-1';
-      const user = mappedPeople.find(p => p.id === userId);
+      const user = mappedPeople.find((p) => p.id === userId);
       state.currentUser = user || mappedPeople[0];
       if (state.isAuthenticated) {
         localStorage.setItem('plane_auth', JSON.stringify(current(state)));

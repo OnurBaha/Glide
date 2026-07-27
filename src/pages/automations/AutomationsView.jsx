@@ -21,14 +21,14 @@ import {
   Search,
   X,
   FileText,
-  Download
-} from 'lucide-react';
+  Download } from
+'lucide-react';
 import {
   fetchAutomations,
   addAutomation,
   toggleAutomationActive,
-  deleteAutomationRule
-} from '../../store/slices/automationsSlice';
+  deleteAutomationRule } from
+'../../store/slices/automationsSlice';
 import { updateWorkItem, fetchWorkItems } from '../../store/slices/workItemsSlice';
 import { fetchProjects } from '../../store/slices/projectsSlice';
 import { fetchPeople } from '../../store/slices/peopleSlice';
@@ -59,7 +59,7 @@ export default function AutomationsView() {
   const currentUser = useSelector((state) => state.auth.currentUser);
 
   const projects = useMemo(() => {
-    return rawProjects.filter(p => {
+    return rawProjects.filter((p) => {
       if (activeRole === 'Admin') return true;
       return p.members?.includes(currentUser?.id) || p.ownerId === currentUser?.id;
     });
@@ -96,7 +96,7 @@ export default function AutomationsView() {
 
   const consoleEndRef = useRef(null);
 
-  const filteredAutomations = automations.filter(a => a.projectId === selectedProjectId);
+  const filteredAutomations = automations.filter((a) => a.projectId === selectedProjectId);
 
   useEffect(() => {
     dispatch(fetchAutomations());
@@ -117,7 +117,7 @@ export default function AutomationsView() {
   }, [projects, selectedProjectId]);
 
   useEffect(() => {
-    const projectRules = automations.filter(a => a.projectId === selectedProjectId);
+    const projectRules = automations.filter((a) => a.projectId === selectedProjectId);
     if (projectRules.length > 0) {
       setSelectedRuleForTest(projectRules[0]);
     } else {
@@ -126,7 +126,7 @@ export default function AutomationsView() {
   }, [selectedProjectId, automations]);
 
   useEffect(() => {
-    const projectTasks = workItems.filter(w => w.projectId === selectedProjectId);
+    const projectTasks = workItems.filter((w) => w.projectId === selectedProjectId);
     if (projectTasks.length > 0) {
       setSelectedWorkItem(projectTasks[0]);
     } else {
@@ -149,76 +149,76 @@ export default function AutomationsView() {
 
   useEffect(() => {
     if (people && people.length > 0) {
-      const pm = people.find(p => p.role === 'Project Manager') || people[0];
+      const pm = people.find((p) => p.role === 'Project Manager') || people[0];
       setAssignedPmId(pm.id);
     }
   }, [people]);
 
   const getTriggerLabel = (id) => {
     switch (id) {
-      case 'request_created': return 'Yeni talep oluşturulduğunda';
-      case 'work_item_created': return 'Yeni iş öğesi oluşturulduğunda';
-      case 'state_changed': return 'İş durumu değiştiğinde';
-      case 'due_date_approaching': return 'Bitiş tarihi yaklaştığında';
-      case 'scheduled_check': return 'Zamanlanmış kontrol tetiklendiğinde';
-      case 'work_item_updated': return 'İş öğesi güncellendiğinde';
-      case 'item_stale': return 'Görev hareketsiz kaldığında (Stale)';
-      default: return id;
+      case 'request_created':return 'Yeni talep oluşturulduğunda';
+      case 'work_item_created':return 'Yeni iş öğesi oluşturulduğunda';
+      case 'state_changed':return 'İş durumu değiştiğinde';
+      case 'due_date_approaching':return 'Bitiş tarihi yaklaştığında';
+      case 'scheduled_check':return 'Zamanlanmış kontrol tetiklendiğinde';
+      case 'work_item_updated':return 'İş öğesi güncellendiğinde';
+      case 'item_stale':return 'Görev hareketsiz kaldığında (Stale)';
+      default:return id;
     }
   };
 
   const getConditionLabel = (id, rule) => {
     const ruleId = rule?.id || id;
     switch (ruleId) {
-      case 'auto-p2-1': return 'Öncelik Yüksek, Tamamlanmadı ve Kalan Gün <= 2 ise';
-      case 'auto-p2-2': return 'Durum Devam Ediyor ve Son Güncelleme > 5 Gün ise';
-      case 'auto-p2-3': return 'Durum Tamamlandı ise';
-      case 'auto-p3-1': return 'Öncelik Yüksek, Yapılacak ve Kalan Gün <= 2 ise';
-      case 'auto-p3-2': return 'Durum Devam Ediyor ve Son Güncelleme > 5 Gün ise';
-      case 'auto-p3-3': return 'Başlık Tasarım içeriyor ve Durum Tamamlandı ise';
-      case 'auto-p4-1': return 'Durum Tamamlandı ve Öncelik Yüksek ise';
-      case 'auto-p4-2': return 'Başlık Ödeme içeriyor ve Durum Tamamlandı ise';
-      case 'auto-p4-3': return 'Başlık Müşteri Paneli içeriyor ve Durum Tamamlandı ise';
-      default: {
-        switch (id) {
-          case 'requester_role_is_guest': return 'Talep eden MİSAFİR ise';
-          case 'request_priority_is_urgent': return 'Talep önceliği ACİL ise';
-          case 'item_priority_is_high': return 'İş öğesi önceliği YÜKSEK ise';
-          case 'has_unresolved_dependencies': return 'Çözülmemiş bağımlılıklar varsa';
-          case 'changed_to_urgent': return 'Öncelik ACİL olarak değiştiyse';
-          case 'days_remaining_less_than_3': return 'Kalan gün sayısı 3\'ten az ise';
-          default: return id;
+      case 'auto-p2-1':return 'Öncelik Yüksek, Tamamlanmadı ve Kalan Gün <= 2 ise';
+      case 'auto-p2-2':return 'Durum Devam Ediyor ve Son Güncelleme > 5 Gün ise';
+      case 'auto-p2-3':return 'Durum Tamamlandı ise';
+      case 'auto-p3-1':return 'Öncelik Yüksek, Yapılacak ve Kalan Gün <= 2 ise';
+      case 'auto-p3-2':return 'Durum Devam Ediyor ve Son Güncelleme > 5 Gün ise';
+      case 'auto-p3-3':return 'Başlık Tasarım içeriyor ve Durum Tamamlandı ise';
+      case 'auto-p4-1':return 'Durum Tamamlandı ve Öncelik Yüksek ise';
+      case 'auto-p4-2':return 'Başlık Ödeme içeriyor ve Durum Tamamlandı ise';
+      case 'auto-p4-3':return 'Başlık Müşteri Paneli içeriyor ve Durum Tamamlandı ise';
+      default:{
+          switch (id) {
+            case 'requester_role_is_guest':return 'Talep eden MİSAFİR ise';
+            case 'request_priority_is_urgent':return 'Talep önceliği ACİL ise';
+            case 'item_priority_is_high':return 'İş öğesi önceliği YÜKSEK ise';
+            case 'has_unresolved_dependencies':return 'Çözülmemiş bağımlılıklar varsa';
+            case 'changed_to_urgent':return 'Öncelik ACİL olarak değiştiyse';
+            case 'days_remaining_less_than_3':return 'Kalan gün sayısı 3\'ten az ise';
+            default:return id;
+          }
         }
-      }
     }
   };
 
   const getActionLabel = (id, rule) => {
     const actionId = rule?.id || id;
     switch (actionId) {
-      case 'auto-p2-1': return 'PM Bildirimi Gönder';
-      case 'auto-p2-2': return 'STALE Etiketi Ekle ve PM\'e Bildir';
-      case 'auto-p2-3': return 'İnceleme Ata & Yorum Ekle';
-      case 'auto-p3-1': return 'Sorumluya ve PM\'e Bildir';
-      case 'auto-p3-2': return 'STALE Etiketi Ekle, Yorum Yaz ve PM\'e Bildir';
-      case 'auto-p3-3': return 'Review Etiketi Ekle & Yorum Ekle';
-      case 'auto-p4-1': return 'QA Review Etiketi Ekle, PM\'e Bildir ve Yorum Ekle';
-      case 'auto-p4-2': return 'Release Ready Etiketi Ekle ve PM\'e Bildir';
-      case 'auto-p4-3': return 'Documentation Required Etiketi Ekle & Yorum Ekle';
-      default: {
-        switch (id) {
-          case 'send_slack_notification': return 'Slack bildirimi gönder';
-          case 'assign_to_pm': return 'Proje yöneticisini ata';
-          case 'move_to_next_cycle': return 'Bir sonraki sprint\'e taşı';
-          case 'add_label_urgent': return '\'Acil\' etiketi ekle';
-          case 'change_state_to_review': return 'Durumu \'İncelemede\' yap';
-          case 'update_fields': return 'Alanları güncelle';
-          case 'change_state': return 'Durumu değiştir';
-          case 'add_labels': return 'Etiketleri ekle';
-          case 'convert_to_work_item': return 'İş öğesine dönüştür';
-          default: return id;
+      case 'auto-p2-1':return 'PM Bildirimi Gönder';
+      case 'auto-p2-2':return 'STALE Etiketi Ekle ve PM\'e Bildir';
+      case 'auto-p2-3':return 'İnceleme Ata & Yorum Ekle';
+      case 'auto-p3-1':return 'Sorumluya ve PM\'e Bildir';
+      case 'auto-p3-2':return 'STALE Etiketi Ekle, Yorum Yaz ve PM\'e Bildir';
+      case 'auto-p3-3':return 'Review Etiketi Ekle & Yorum Ekle';
+      case 'auto-p4-1':return 'QA Review Etiketi Ekle, PM\'e Bildir ve Yorum Ekle';
+      case 'auto-p4-2':return 'Release Ready Etiketi Ekle ve PM\'e Bildir';
+      case 'auto-p4-3':return 'Documentation Required Etiketi Ekle & Yorum Ekle';
+      default:{
+          switch (id) {
+            case 'send_slack_notification':return 'Slack bildirimi gönder';
+            case 'assign_to_pm':return 'Proje yöneticisini ata';
+            case 'move_to_next_cycle':return 'Bir sonraki sprint\'e taşı';
+            case 'add_label_urgent':return '\'Acil\' etiketi ekle';
+            case 'change_state_to_review':return 'Durumu \'İncelemede\' yap';
+            case 'update_fields':return 'Alanları güncelle';
+            case 'change_state':return 'Durumu değiştir';
+            case 'add_labels':return 'Etiketleri ekle';
+            case 'convert_to_work_item':return 'İş öğesine dönüştür';
+            default:return id;
+          }
         }
-      }
     }
   };
 
@@ -236,25 +236,25 @@ export default function AutomationsView() {
       case 'assign_review_comment':
       case 'label_comment':
         return <UserPlus className="text-teal-500" size={14} />;
-      default: {
-        switch (id) {
-          case 'send_slack_notification': return <Send className="text-cyan-500" size={14} />;
-          case 'assign_to_pm': return <UserPlus className="text-teal-500" size={14} />;
-          case 'move_to_next_cycle': return <Repeat className="text-indigo-500" size={14} />;
-          case 'add_label_urgent': return <Tag className="text-amber-500" size={14} />;
-          case 'change_state_to_review': return <Sliders className="text-purple-500" size={14} />;
-          case 'update_fields': return <Sliders className="text-blue-500" size={14} />;
-          case 'change_state': return <Sliders className="text-rose-500" size={14} />;
-          case 'add_labels': return <Tag className="text-emerald-500" size={14} />;
-          case 'convert_to_work_item': return <CheckSquare className="text-indigo-500" size={14} />;
-          default: return <Zap className="text-brand-teal" size={14} />;
+      default:{
+          switch (id) {
+            case 'send_slack_notification':return <Send className="text-cyan-500" size={14} />;
+            case 'assign_to_pm':return <UserPlus className="text-teal-500" size={14} />;
+            case 'move_to_next_cycle':return <Repeat className="text-indigo-500" size={14} />;
+            case 'add_label_urgent':return <Tag className="text-amber-500" size={14} />;
+            case 'change_state_to_review':return <Sliders className="text-purple-500" size={14} />;
+            case 'update_fields':return <Sliders className="text-blue-500" size={14} />;
+            case 'change_state':return <Sliders className="text-rose-500" size={14} />;
+            case 'add_labels':return <Tag className="text-emerald-500" size={14} />;
+            case 'convert_to_work_item':return <CheckSquare className="text-indigo-500" size={14} />;
+            default:return <Zap className="text-brand-teal" size={14} />;
+          }
         }
-      }
     }
   };
 
   const handleToggleActive = (id) => {
-    const rule = automations.find(a => a.id === id);
+    const rule = automations.find((a) => a.id === id);
     if (rule) {
       const nextActiveState = !rule.active;
       dispatch(toggleAutomationActive({ id, active: nextActiveState }));
@@ -264,13 +264,13 @@ export default function AutomationsView() {
       );
 
       if (selectedRuleForTest && selectedRuleForTest.id === id) {
-        setSelectedRuleForTest(prev => ({ ...prev, active: nextActiveState }));
+        setSelectedRuleForTest((prev) => ({ ...prev, active: nextActiveState }));
       }
     }
   };
 
   const handleDeleteRule = (id) => {
-    const rule = automations.find(a => a.id === id);
+    const rule = automations.find((a) => a.id === id);
     dispatch(deleteAutomationRule(id));
     if (selectedRuleForTest && selectedRuleForTest.id === id) {
       setSelectedRuleForTest(null);
@@ -295,7 +295,7 @@ export default function AutomationsView() {
     if (selectedAction === 'send_slack_notification') {
       finalActionParams = { channel: slackChannel };
     } else if (selectedAction === 'assign_to_pm') {
-      const pm = people.find(p => p.id === assignedPmId) || people[0];
+      const pm = people.find((p) => p.id === assignedPmId) || people[0];
       finalActionParams = { pmId: assignedPmId, pmName: pm?.name };
     }
 
@@ -327,16 +327,16 @@ export default function AutomationsView() {
 
   const handleFreezeOverdue = () => {
     const today = new Date('2026-07-10');
-    const overdueTasks = workItems.filter(item => {
+    const overdueTasks = workItems.filter((item) => {
       if (item.projectId !== selectedProjectId) return false;
       if (item.status === 'done') return false;
       if (!item.dueDate) return false;
 
       let taskDateStr = item.dueDate;
-      if (taskDateStr.includes('Tem')) taskDateStr = '2026-07-05';
-      else if (taskDateStr.includes('Haz')) taskDateStr = '2026-06-24';
-      else if (taskDateStr.includes('Eyl')) taskDateStr = '2026-09-06';
-      else if (taskDateStr.includes('Ağu')) taskDateStr = '2026-08-20';
+      if (taskDateStr.includes('Tem')) taskDateStr = '2026-07-05';else
+      if (taskDateStr.includes('Haz')) taskDateStr = '2026-06-24';else
+      if (taskDateStr.includes('Eyl')) taskDateStr = '2026-09-06';else
+      if (taskDateStr.includes('Ağu')) taskDateStr = '2026-08-20';
 
       const taskDate = new Date(taskDateStr);
       return taskDate < today;
@@ -347,7 +347,7 @@ export default function AutomationsView() {
       return;
     }
 
-    overdueTasks.forEach(task => {
+    overdueTasks.forEach((task) => {
       const newTitle = task.title.includes('donduruldu (admin)') ? task.title : `${task.title} - donduruldu (admin)`;
       dispatch(updateWorkItem({ id: task.id, title: newTitle, status: 'todo', isRunning: false }));
     });
@@ -356,19 +356,19 @@ export default function AutomationsView() {
   };
 
   const handleGenerateAIReport = () => {
-    const activeProject = projects.find(p => p.id === selectedProjectId);
+    const activeProject = projects.find((p) => p.id === selectedProjectId);
     const today = new Date('2026-07-10');
 
-    const projectTasks = workItems.filter(w => w.projectId === selectedProjectId);
-    const overdueTasks = projectTasks.filter(item => {
+    const projectTasks = workItems.filter((w) => w.projectId === selectedProjectId);
+    const overdueTasks = projectTasks.filter((item) => {
       if (item.status === 'done') return false;
       if (!item.dueDate) return false;
 
       let taskDateStr = item.dueDate;
-      if (taskDateStr.includes('Tem')) taskDateStr = '2026-07-05';
-      else if (taskDateStr.includes('Haz')) taskDateStr = '2026-06-24';
-      else if (taskDateStr.includes('Eyl')) taskDateStr = '2026-09-06';
-      else if (taskDateStr.includes('Ağu')) taskDateStr = '2026-08-20';
+      if (taskDateStr.includes('Tem')) taskDateStr = '2026-07-05';else
+      if (taskDateStr.includes('Haz')) taskDateStr = '2026-06-24';else
+      if (taskDateStr.includes('Eyl')) taskDateStr = '2026-09-06';else
+      if (taskDateStr.includes('Ağu')) taskDateStr = '2026-08-20';
 
       const taskDate = new Date(taskDateStr);
       return taskDate < today;
@@ -382,7 +382,7 @@ Bu rapor AI Otomasyonu tarafından projedeki gecikmeleri izlemek amacıyla otoma
 [GECİKME ANALİZİ]
 Projeye ait toplam ${projectTasks.length} iş öğesi taranmıştır. Bu görevlerden ${overdueTasks.length} adedi gecikmiştir:
 
-${overdueTasks.map((t, i) => `${i + 1}) #${t.key || t.id}: ${t.title} (Teslim: ${t.dueDate}, Sorumlu: ${people.find(p => p.id === t.assigneeId)?.name || 'Atanmamış'})`).join('\n') || 'Gecikmiş aktif görev bulunmamaktadır.'}
+${overdueTasks.map((t, i) => `${i + 1}) #${t.key || t.id}: ${t.title} (Teslim: ${t.dueDate}, Sorumlu: ${people.find((p) => p.id === t.assigneeId)?.name || 'Atanmamış'})`).join('\n') || 'Gecikmiş aktif görev bulunmamaktadır.'}
 
 [ÖNERİLEN EYLEMLER]
 1. PM Kuralı kapsamında teslim tarihi geçen aktif işler otomatik incelemeye sevk edilmelidir.
@@ -398,7 +398,7 @@ ${overdueTasks.map((t, i) => `${i + 1}) #${t.key || t.id}: ${t.title} (Teslim: $
         'ö': 'o', 'Ö': 'O',
         'ü': 'u', 'Ü': 'U'
       };
-      return text.replace(/[ışğçöüİŞĞÇÖÜ]/g, match => mapping[match] || match);
+      return text.replace(/[ışğçöüİŞĞÇÖÜ]/g, (match) => mapping[match] || match);
     };
 
     const loadJsPDF = () => {
@@ -444,7 +444,7 @@ ${overdueTasks.map((t, i) => `${i + 1}) #${t.key || t.id}: ${t.title} (Teslim: $
         y += 8;
         doc.setFont("helvetica", "normal");
         overdueTasks.forEach((t, index) => {
-          const assignee = people.find(p => p.id === t.assigneeId)?.name || 'Atanmamis';
+          const assignee = people.find((p) => p.id === t.assigneeId)?.name || 'Atanmamis';
           const line = `${index + 1}) #${t.key || t.id}: ${t.title} (Teslim: ${t.dueDate}, Sorumlu: ${assignee})`;
           doc.text(toAscii(line), 25, y);
           y += 6;
@@ -455,7 +455,7 @@ ${overdueTasks.map((t, i) => `${i + 1}) #${t.key || t.id}: ${t.title} (Teslim: $
       }
 
       y += 6;
-      
+
       doc.setFont("helvetica", "bold");
       doc.setFontSize(12);
       doc.text(toAscii("2. ONERILEN EYLEMLER"), 20, y);
@@ -498,7 +498,7 @@ ${overdueTasks.map((t, i) => `${i + 1}) #${t.key || t.id}: ${t.title} (Teslim: $
 
   const addLog = (message, type = 'info') => {
     const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    setSimulationLogs(prev => [...prev, { time, message, type }]);
+    setSimulationLogs((prev) => [...prev, { time, message, type }]);
   };
 
   const runTestSimulation = () => {
@@ -675,7 +675,7 @@ ${overdueTasks.map((t, i) => `${i + 1}) #${t.key || t.id}: ${t.title} (Teslim: $
           reasons.push("Genel kural koşulları sağlandı.");
         }
 
-        reasons.forEach(r => addLog(`[KOŞUL DEĞERLENDİRME] ${r}`, 'info'));
+        reasons.forEach((r) => addLog(`[KOŞUL DEĞERLENDİRME] ${r}`, 'info'));
 
         if (conditionOk) {
           setConditionResult('✔ Koşul Sağlandı');
@@ -742,27 +742,27 @@ ${overdueTasks.map((t, i) => `${i + 1}) #${t.key || t.id}: ${t.title} (Teslim: $
             <span>Süreç Otomasyon Motoru</span>
           </h2>
           <p className="text-xs text-slate-400">
-            Seçili Proje: <span className="font-bold text-brand-teal">{projects.find(p => p.id === selectedProjectId)?.name || 'Proje Seçilmedi'}</span>
+            Seçili Proje: <span className="font-bold text-brand-teal">{projects.find((p) => p.id === selectedProjectId)?.name || 'Proje Seçilmedi'}</span>
           </p>
         </div>
 
-        {!isCreating && (
-          <button
-            onClick={() => {
-              setIsCreating(true);
-              setCurrentStep(1);
-            }}
-            className="premium-btn text-xs py-2 shadow-sm"
-          >
+        {!isCreating &&
+        <button
+          onClick={() => {
+            setIsCreating(true);
+            setCurrentStep(1);
+          }}
+          className="premium-btn text-xs py-2 shadow-sm">
+          
             <Plus size={14} />
             <span>Yeni Kural Oluştur</span>
           </button>
-        )}
+        }
       </div>
 
-      {!isCreating ? (
-        
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      {!isCreating ?
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           
           <div className="lg:col-span-3 flex flex-col gap-4">
             
@@ -774,24 +774,24 @@ ${overdueTasks.map((t, i) => `${i + 1}) #${t.key || t.id}: ${t.title} (Teslim: $
 
               <div className="flex flex-col gap-2">
                 {projects.map((proj) => {
-                  const isSelected = selectedProjectId === proj.id;
-                  const projectRulesCount = automations.filter(a => a.projectId === proj.id).length;
+                const isSelected = selectedProjectId === proj.id;
+                const projectRulesCount = automations.filter((a) => a.projectId === proj.id).length;
 
-                  return (
-                    <div
-                      key={proj.id}
-                      onClick={() => setSelectedProjectId(proj.id)}
-                      className={`p-4 rounded-xl border transition-all duration-200 cursor-pointer text-left relative flex flex-col gap-1.5 ${isSelected
-                        ? 'bg-slate-50 border-brand-teal shadow-xs'
-                        : 'bg-white border-slate-100 hover:border-slate-200'
-                        }`}
-                    >
+                return (
+                  <div
+                    key={proj.id}
+                    onClick={() => setSelectedProjectId(proj.id)}
+                    className={`p-4 rounded-xl border transition-all duration-200 cursor-pointer text-left relative flex flex-col gap-1.5 ${isSelected ?
+                    'bg-slate-50 border-brand-teal shadow-xs' :
+                    'bg-white border-slate-100 hover:border-slate-200'}`
+                    }>
+                    
                       <div className="flex justify-between items-center">
                         <div className="flex items-center gap-2">
                           <div
-                            className="w-5 h-5 rounded-md flex items-center justify-center text-[10px] font-bold text-white"
-                            style={{ backgroundColor: proj.color || '#3b82f6' }}
-                          >
+                          className="w-5 h-5 rounded-md flex items-center justify-center text-[10px] font-bold text-white"
+                          style={{ backgroundColor: proj.color || '#3b82f6' }}>
+                          
                             {proj.name.charAt(0).toUpperCase()}
                           </div>
                           <span className="text-xs font-bold text-slate-700 truncate max-w-[120px]">{proj.name}</span>
@@ -800,9 +800,9 @@ ${overdueTasks.map((t, i) => `${i + 1}) #${t.key || t.id}: ${t.title} (Teslim: $
                           {projectRulesCount} Kural
                         </span>
                       </div>
-                    </div>
-                  );
-                })}
+                    </div>);
+
+              })}
               </div>
             </div>
 
@@ -817,25 +817,25 @@ ${overdueTasks.map((t, i) => `${i + 1}) #${t.key || t.id}: ${t.title} (Teslim: $
 
               <div className="flex flex-col gap-2">
                 <button
-                  onClick={handleFreezeOverdue}
-                  className="w-full text-left py-2 px-3 rounded-xl border border-rose-100 hover:border-rose-300 text-rose-600 bg-rose-50/20 text-[10.5px] font-medium transition-all flex items-center gap-1.5 cursor-pointer"
-                >
+                onClick={handleFreezeOverdue}
+                className="w-full text-left py-2 px-3 rounded-xl border border-rose-100 hover:border-rose-300 text-rose-600 bg-rose-50/20 text-[10.5px] font-medium transition-all flex items-center gap-1.5 cursor-pointer">
+                
                   <Calendar size={13} />
                   <span>[Admin] Geciken İşleri Dondur</span>
                 </button>
 
                 <button
-                  onClick={handleGenerateAIReport}
-                  className="w-full text-left py-2 px-3 rounded-xl border border-amber-100 hover:border-amber-300 text-amber-600 bg-amber-50/20 text-[10.5px] font-medium transition-all flex items-center gap-1.5 cursor-pointer"
-                >
+                onClick={handleGenerateAIReport}
+                className="w-full text-left py-2 px-3 rounded-xl border border-amber-100 hover:border-amber-300 text-amber-600 bg-amber-50/20 text-[10.5px] font-medium transition-all flex items-center gap-1.5 cursor-pointer">
+                
                   <Sparkles size={13} />
                   <span>[PM] AI Durum Raporu Üret</span>
                 </button>
 
                 <button
-                  onClick={handleMyTasksToday}
-                  className="w-full text-left py-2 px-3 rounded-xl border border-blue-100 hover:border-blue-300 text-blue-600 bg-blue-50/20 text-[10.5px] font-medium transition-all flex items-center gap-1.5 cursor-pointer"
-                >
+                onClick={handleMyTasksToday}
+                className="w-full text-left py-2 px-3 rounded-xl border border-blue-100 hover:border-blue-300 text-blue-600 bg-blue-50/20 text-[10.5px] font-medium transition-all flex items-center gap-1.5 cursor-pointer">
+                
                   <Search size={13} />
                   <span>[Member] Bugün Ne İşim Var?</span>
                 </button>
@@ -845,72 +845,70 @@ ${overdueTasks.map((t, i) => `${i + 1}) #${t.key || t.id}: ${t.title} (Teslim: $
 
           <div className="lg:col-span-5">
             <AutomationList
-              automations={filteredAutomations}
-              selectedRuleForTest={selectedRuleForTest}
-              onSelectRuleForTest={setSelectedRuleForTest}
-              onToggleActive={handleToggleActive}
-              onDeleteRule={handleDeleteRule}
-              getTriggerLabel={getTriggerLabel}
-              getConditionLabel={getConditionLabel}
-              getActionLabel={getActionLabel}
-              getActionIcon={getActionIcon}
-            />
+            automations={filteredAutomations}
+            selectedRuleForTest={selectedRuleForTest}
+            onSelectRuleForTest={setSelectedRuleForTest}
+            onToggleActive={handleToggleActive}
+            onDeleteRule={handleDeleteRule}
+            getTriggerLabel={getTriggerLabel}
+            getConditionLabel={getConditionLabel}
+            getActionLabel={getActionLabel}
+            getActionIcon={getActionIcon} />
+          
           </div>
 
           <div className="lg:col-span-4">
             <AutomationSimulator
-              selectedRuleForTest={selectedRuleForTest}
-              selectedWorkItem={selectedWorkItem}
-              setSelectedWorkItem={setSelectedWorkItem}
-              projectTasks={workItems.filter(w => w.projectId === selectedProjectId)}
-              triggerResult={triggerResult}
-              conditionResult={conditionResult}
-              actionResult={actionResult}
-              executionStatus={executionStatus}
-              isSimulating={isSimulating}
-              simulationLogs={simulationLogs}
-              consoleEndRef={consoleEndRef}
-              onClearConsole={() => setSimulationLogs([])}
-              onRunSimulation={runTestSimulation}
-              getTriggerLabel={getTriggerLabel}
-              workItems={workItems.filter(w => w.projectId === selectedProjectId)}
-              requests={requests.filter(r => r.projectId === selectedProjectId)}
-              selectedTargetItemId={selectedTargetItemId}
-              setSelectedTargetItemId={setSelectedTargetItemId}
-            />
+            selectedRuleForTest={selectedRuleForTest}
+            selectedWorkItem={selectedWorkItem}
+            setSelectedWorkItem={setSelectedWorkItem}
+            projectTasks={workItems.filter((w) => w.projectId === selectedProjectId)}
+            triggerResult={triggerResult}
+            conditionResult={conditionResult}
+            actionResult={actionResult}
+            executionStatus={executionStatus}
+            isSimulating={isSimulating}
+            simulationLogs={simulationLogs}
+            consoleEndRef={consoleEndRef}
+            onClearConsole={() => setSimulationLogs([])}
+            onRunSimulation={runTestSimulation}
+            getTriggerLabel={getTriggerLabel}
+            workItems={workItems.filter((w) => w.projectId === selectedProjectId)}
+            requests={requests.filter((r) => r.projectId === selectedProjectId)}
+            selectedTargetItemId={selectedTargetItemId}
+            setSelectedTargetItemId={setSelectedTargetItemId} />
+          
           </div>
-        </div>
-      ) : (
-        
-        <CreateAutomationForm
-          currentStep={currentStep}
-          setCurrentStep={setCurrentStep}
-          setIsCreating={setIsCreating}
-          selectedTrigger={selectedTrigger}
-          setSelectedTrigger={setSelectedTrigger}
-          selectedCondition={selectedCondition}
-          setSelectedCondition={setSelectedCondition}
-          selectedAction={selectedAction}
-          setSelectedAction={setSelectedAction}
-          ruleTitle={ruleTitle}
-          setRuleTitle={setRuleTitle}
-          slackChannel={slackChannel}
-          setSlackChannel={setSlackChannel}
-          assignedPmId={assignedPmId}
-          setAssignedPmId={setAssignedPmId}
-          people={people}
-          formErrors={formErrors}
-          setFormErrors={setFormErrors}
-          triggersList={triggersList}
-          actionsList={actionsList}
-          getConditionsForTrigger={getConditionsForTrigger}
-          onSaveRule={handleSaveRule}
-        />
-      )}
+        </div> :
 
-      
-      {showPdfModal && pdfBlobUrl && (
-        <>
+      <CreateAutomationForm
+        currentStep={currentStep}
+        setCurrentStep={setCurrentStep}
+        setIsCreating={setIsCreating}
+        selectedTrigger={selectedTrigger}
+        setSelectedTrigger={setSelectedTrigger}
+        selectedCondition={selectedCondition}
+        setSelectedCondition={setSelectedCondition}
+        selectedAction={selectedAction}
+        setSelectedAction={setSelectedAction}
+        ruleTitle={ruleTitle}
+        setRuleTitle={setRuleTitle}
+        slackChannel={slackChannel}
+        setSlackChannel={setSlackChannel}
+        assignedPmId={assignedPmId}
+        setAssignedPmId={setAssignedPmId}
+        people={people}
+        formErrors={formErrors}
+        setFormErrors={setFormErrors}
+        triggersList={triggersList}
+        actionsList={actionsList}
+        getConditionsForTrigger={getConditionsForTrigger}
+        onSaveRule={handleSaveRule} />
+
+      }
+
+      {showPdfModal && pdfBlobUrl &&
+      <>
           <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[100] transition-opacity duration-300" onClick={() => setShowPdfModal(false)} />
           <div className="fixed inset-x-4 top-[10%] bottom-[10%] md:inset-x-20 md:top-[8%] md:bottom-[8%] lg:inset-x-40 bg-white rounded-3xl shadow-2xl z-[101] flex flex-col justify-between overflow-hidden animate-in zoom-in-95 duration-200">
             
@@ -923,40 +921,40 @@ ${overdueTasks.map((t, i) => `${i + 1}) #${t.key || t.id}: ${t.title} (Teslim: $
                 <p className="text-[10px] text-slate-400 font-light">Proje durum analizi ve geciken işler listesi.</p>
               </div>
               <button
-                onClick={() => setShowPdfModal(false)}
-                className="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-400 hover:text-slate-600 transition-colors cursor-pointer border-none"
-              >
+              onClick={() => setShowPdfModal(false)}
+              className="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-400 hover:text-slate-600 transition-colors cursor-pointer border-none">
+              
                 <X size={16} />
               </button>
             </div>
 
             <div className="flex-1 bg-slate-100 p-4">
               <iframe
-                src={pdfBlobUrl}
-                className="w-full h-full border-none rounded-2xl shadow-sm"
-                title="AI Rapor PDF"
-              />
+              src={pdfBlobUrl}
+              className="w-full h-full border-none rounded-2xl shadow-sm"
+              title="AI Rapor PDF" />
+            
             </div>
 
             <div className="px-6 py-4 border-t border-slate-100 flex justify-end gap-3 bg-slate-50/50">
               <button
-                onClick={() => setShowPdfModal(false)}
-                className="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-bold transition-all cursor-pointer bg-white"
-              >
+              onClick={() => setShowPdfModal(false)}
+              className="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-bold transition-all cursor-pointer bg-white">
+              
                 Kapat
               </button>
               <a
-                href={pdfBlobUrl}
-                download="ai-durum-raporu.pdf"
-                className="px-4 py-2 rounded-xl bg-brand-teal hover:bg-brand-teal/95 text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm"
-              >
+              href={pdfBlobUrl}
+              download="ai-durum-raporu.pdf"
+              className="px-4 py-2 rounded-xl bg-brand-teal hover:bg-brand-teal/95 text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm">
+              
                 <Download size={13} />
                 <span>PDF İndir</span>
               </a>
             </div>
           </div>
         </>
-      )}
-    </div>
-  );
+      }
+    </div>);
+
 }

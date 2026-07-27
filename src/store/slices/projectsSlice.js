@@ -6,7 +6,7 @@ export const fetchProjects = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       const projects = await apiFetch('/projects');
-      return projects.map(p => {
+      return projects.map((p) => {
         const membersList = Array.isArray(p.members) && p.members.length > 0 ? p.members : [p.ownerId || 'u-1'];
         return {
           id: p.id,
@@ -149,7 +149,7 @@ export const removeProjectMember = createAsyncThunk(
   async ({ projectId, userId }, { rejectWithValue }) => {
     try {
       const allPMs = await apiFetch('/projectMembers');
-      const pm = allPMs.find(m => m.projectId === projectId && m.userId === userId);
+      const pm = allPMs.find((m) => m.projectId === projectId && m.userId === userId);
       if (pm) {
         await apiFetch(`/projectMembers/${pm.id}`, {
           method: 'DELETE'
@@ -166,24 +166,24 @@ export const deleteProject = createAsyncThunk(
   'projects/deleteProject',
   async (id, { rejectWithValue }) => {
     try {
-      
+
       await apiFetch(`/projects/${id}`, { method: 'DELETE' });
 
       try {
         const allPMs = await apiFetch('/projectMembers');
-        const projectPMs = allPMs.filter(m => m.projectId === id);
+        const projectPMs = allPMs.filter((m) => m.projectId === id);
         for (const pm of projectPMs) {
           await apiFetch(`/projectMembers/${pm.id}`, { method: 'DELETE' });
         }
-      } catch {  }
+      } catch {}
 
       try {
         const allWikis = await apiFetch('/docs');
-        const projectWikis = allWikis.filter(w => w.projectId === id);
+        const projectWikis = allWikis.filter((w) => w.projectId === id);
         for (const wiki of projectWikis) {
           await apiFetch(`/docs/${wiki.id}`, { method: 'DELETE' });
         }
-      } catch {  }
+      } catch {}
 
       return id;
     } catch (error) {
@@ -201,50 +201,50 @@ const projectsSlice = createSlice({
   },
   reducers: {},
   extraReducers: (builder) => {
-    builder
-      .addCase(fetchProjects.pending, (state) => {
-        state.status = 'loading';
-        state.error = null;
-      })
-      .addCase(fetchProjects.fulfilled, (state, action) => {
-        state.status = 'succeeded';
-        state.list = action.payload;
-      })
-      .addCase(fetchProjects.rejected, (state, action) => {
-        state.status = 'failed';
-        state.error = action.payload;
-      })
-      .addCase(createProject.fulfilled, (state, action) => {
-        state.list.push(action.payload);
-      })
-      .addCase(updateProject.fulfilled, (state, action) => {
-        const idx = state.list.findIndex(p => p.id === action.payload.id);
-        if (idx !== -1) {
-          state.list[idx] = { ...state.list[idx], ...action.payload };
+    builder.
+    addCase(fetchProjects.pending, (state) => {
+      state.status = 'loading';
+      state.error = null;
+    }).
+    addCase(fetchProjects.fulfilled, (state, action) => {
+      state.status = 'succeeded';
+      state.list = action.payload;
+    }).
+    addCase(fetchProjects.rejected, (state, action) => {
+      state.status = 'failed';
+      state.error = action.payload;
+    }).
+    addCase(createProject.fulfilled, (state, action) => {
+      state.list.push(action.payload);
+    }).
+    addCase(updateProject.fulfilled, (state, action) => {
+      const idx = state.list.findIndex((p) => p.id === action.payload.id);
+      if (idx !== -1) {
+        state.list[idx] = { ...state.list[idx], ...action.payload };
+      }
+    }).
+    addCase(addProjectMember.fulfilled, (state, action) => {
+      const { projectId, userId } = action.payload;
+      const proj = state.list.find((p) => p.id === projectId);
+      if (proj) {
+        if (!proj.members) proj.members = [];
+        if (!proj.members.includes(userId)) {
+          proj.members.push(userId);
         }
-      })
-      .addCase(addProjectMember.fulfilled, (state, action) => {
-        const { projectId, userId } = action.payload;
-        const proj = state.list.find(p => p.id === projectId);
-        if (proj) {
-          if (!proj.members) proj.members = [];
-          if (!proj.members.includes(userId)) {
-            proj.members.push(userId);
-          }
+      }
+    }).
+    addCase(removeProjectMember.fulfilled, (state, action) => {
+      const { projectId, userId } = action.payload;
+      const proj = state.list.find((p) => p.id === projectId);
+      if (proj) {
+        if (proj.members) {
+          proj.members = proj.members.filter((id) => id !== userId);
         }
-      })
-      .addCase(removeProjectMember.fulfilled, (state, action) => {
-        const { projectId, userId } = action.payload;
-        const proj = state.list.find(p => p.id === projectId);
-        if (proj) {
-          if (proj.members) {
-            proj.members = proj.members.filter(id => id !== userId);
-          }
-        }
-      })
-      .addCase(deleteProject.fulfilled, (state, action) => {
-        state.list = state.list.filter(p => p.id !== action.payload);
-      });
+      }
+    }).
+    addCase(deleteProject.fulfilled, (state, action) => {
+      state.list = state.list.filter((p) => p.id !== action.payload);
+    });
   }
 });
 

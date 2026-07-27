@@ -14,7 +14,7 @@ export default function ReportsOverviewHeader({
   return (
     <div className="flex flex-col gap-6 text-left">
       
-      {/* 4 Metric Cards Header */}
+      {}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
         
         <div className="world-card p-4 flex items-center gap-3.5 hover:translate-y-[-2px] transition-all">
@@ -70,7 +70,7 @@ export default function ReportsOverviewHeader({
         </div>
       </div>
 
-      {/* World-Class Executive Summary Banner (Futuristic Obsidian / Indigo Gradient Card) */}
+      {}
       <div className="p-6 bg-gradient-to-r from-slate-900 via-indigo-950 to-purple-950 text-white rounded-3xl shadow-xl border border-indigo-500/30 relative overflow-hidden flex flex-col md:flex-row justify-between items-start md:items-center gap-4 text-left">
         <div className="absolute top-0 right-0 w-64 h-64 bg-sky-500/10 rounded-full blur-3xl pointer-events-none translate-x-16 -translate-y-16"></div>
         <div className="absolute bottom-0 left-1/3 w-48 h-48 bg-purple-500/10 rounded-full blur-2xl pointer-events-none"></div>
@@ -93,6 +93,6 @@ export default function ReportsOverviewHeader({
         </div>
       </div>
 
-    </div>
-  );
+    </div>);
+
 }

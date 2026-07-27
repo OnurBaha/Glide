@@ -26,23 +26,23 @@ export default function WorkflowStatesTab({
             return (
               <div
                 key={state.id}
-                className={`p-3.5 rounded-xl border flex justify-between items-center group transition-all bg-white hover:shadow-2xs ${borderClass}`}
-              >
+                className={`p-3.5 rounded-xl border flex justify-between items-center group transition-all bg-white hover:shadow-2xs ${borderClass}`}>
+                
                 <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${state.color}`}>
                   {state.name}
                 </span>
-                {state.key !== 'todo' && state.key !== 'in_progress' && state.key !== 'done' && state.id !== 'todo' && state.id !== 'in_progress' && state.id !== 'done' && (
-                  <button
-                    type="button"
-                    onClick={() => onRemoveState(state.id)}
-                    className="text-slate-350 hover:text-rose-500 p-1 hover:bg-slate-50 rounded-lg transition-colors border-none bg-transparent cursor-pointer"
-                    title="Durumu Kaldır"
-                  >
+                {state.key !== 'todo' && state.key !== 'in_progress' && state.key !== 'done' && state.id !== 'todo' && state.id !== 'in_progress' && state.id !== 'done' &&
+                <button
+                  type="button"
+                  onClick={() => onRemoveState(state.id)}
+                  className="text-slate-350 hover:text-rose-500 p-1 hover:bg-slate-50 rounded-lg transition-colors border-none bg-transparent cursor-pointer"
+                  title="Durumu Kaldır">
+                  
                     <Trash2 size={12} />
                   </button>
-                )}
-              </div>
-            );
+                }
+              </div>);
+
           })}
         </div>
       </div>
@@ -59,8 +59,8 @@ export default function WorkflowStatesTab({
               value={newStateName}
               onChange={(e) => setNewStateName(e.target.value)}
               className="w-full px-3.5 py-2 text-xs bg-white border border-slate-200 rounded-xl outline-none focus:border-[#0f4c5c] text-slate-700"
-              required
-            />
+              required />
+            
           </div>
 
           <div className="flex flex-col gap-1.5">
@@ -68,11 +68,11 @@ export default function WorkflowStatesTab({
             <select
               value={selectedStateColor}
               onChange={(e) => setSelectedStateColor(e.target.value)}
-              className="px-3.5 py-2 text-xs bg-white border border-slate-200 rounded-xl outline-none focus:border-[#0f4c5c] cursor-pointer text-slate-700 font-medium"
-            >
-              {stateColors.map((sc, i) => (
-                <option key={i} value={sc.class}>{sc.name}</option>
-              ))}
+              className="px-3.5 py-2 text-xs bg-white border border-slate-200 rounded-xl outline-none focus:border-[#0f4c5c] cursor-pointer text-slate-700 font-medium">
+              
+              {stateColors.map((sc, i) =>
+              <option key={i} value={sc.class}>{sc.name}</option>
+              )}
             </select>
           </div>
         </div>
@@ -80,19 +80,19 @@ export default function WorkflowStatesTab({
         <div className="flex items-center justify-between mt-2">
           <div className="flex items-center gap-2">
             <span className="text-[10px] text-slate-400">Önizleme:</span>
-            {newStateName ? (
-              <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full ${selectedStateColor}`}>
+            {newStateName ?
+            <span className={`text-[10px] font-bold px-2.5 py-1 rounded-full ${selectedStateColor}`}>
                 {newStateName}
-              </span>
-            ) : (
-              <span className="text-[10px] text-slate-300 italic">Lütfen durum adı yazın</span>
-            )}
+              </span> :
+
+            <span className="text-[10px] text-slate-300 italic">Lütfen durum adı yazın</span>
+            }
           </div>
           <button type="submit" className="premium-btn text-xs px-4 py-1.5 border-none">
             <Plus size={14} /> Ekle
           </button>
         </div>
       </form>
-    </div>
-  );
+    </div>);
+
 }

@@ -15,12 +15,12 @@ export default function ProfileStats({
         Görev İstatistikleri
       </h3>
 
-      {assignedItems.length === 0 ? (
-        <div className="text-center py-6">
+      {assignedItems.length === 0 ?
+      <div className="text-center py-6">
           <span className="text-xs text-slate-400 font-medium">Atanmış herhangi bir görev bulunmuyor.</span>
-        </div>
-      ) : (
-        <div className="flex flex-col gap-4">
+        </div> :
+
+      <div className="flex flex-col gap-4">
           
           <div className="flex items-center gap-4 bg-slate-50/50 p-3 rounded-2xl border border-white/40">
             <div className="relative w-14 h-14 flex items-center justify-center font-bold text-brand-teal text-sm bg-white rounded-full shadow-inner border border-brand-teal/10">
@@ -49,7 +49,7 @@ export default function ProfileStats({
             </div>
           </div>
         </div>
-      )}
-    </div>
-  );
+      }
+    </div>);
+
 }

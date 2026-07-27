@@ -24,7 +24,7 @@ export default function ProfileView() {
   const activeRole = useSelector((state) => state.auth.activeRole);
   const allWorkItems = useSelector((state) => state.workItems.list) || [];
   const allProjects = useSelector((state) => state.projects.list) || [];
-  
+
   const [name, setName] = useState(currentUser?.name || '');
   const [email, setEmail] = useState(currentUser?.email || '');
   const [avatar, setAvatar] = useState(currentUser?.avatar || '');
@@ -43,16 +43,16 @@ export default function ProfileView() {
 
   if (!currentUser) return null;
 
-  const assignedItems = allWorkItems.filter(item => item.assigneeId === currentUser.id);
-  const todoItems = assignedItems.filter(item => item.status === 'todo');
-  const inProgressItems = assignedItems.filter(item => item.status === 'in_progress');
-  const doneItems = assignedItems.filter(item => item.status === 'done');
+  const assignedItems = allWorkItems.filter((item) => item.assigneeId === currentUser.id);
+  const todoItems = assignedItems.filter((item) => item.status === 'todo');
+  const inProgressItems = assignedItems.filter((item) => item.status === 'in_progress');
+  const doneItems = assignedItems.filter((item) => item.status === 'done');
 
-  const completionRate = assignedItems.length > 0
-    ? Math.round((doneItems.length / assignedItems.length) * 100)
-    : 0;
+  const completionRate = assignedItems.length > 0 ?
+  Math.round(doneItems.length / assignedItems.length * 100) :
+  0;
 
-  const userProjects = allProjects.filter(proj => proj.members && proj.members.includes(currentUser.id));
+  const userProjects = allProjects.filter((proj) => proj.members && proj.members.includes(currentUser.id));
 
   const handleUpdate = (e) => {
     e.preventDefault();
@@ -75,7 +75,7 @@ export default function ProfileView() {
     }
 
     dispatch(updateProfile(updatePayload));
-    
+
     dispatch(updateMember({ id: currentUser.id, ...updatePayload }));
 
     setPassword('');
@@ -96,8 +96,7 @@ export default function ProfileView() {
       <ProfileHeader
         currentUser={currentUser}
         activeRole={activeRole}
-        onLogout={handleLogout}
-      />
+        onLogout={handleLogout} />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
 
@@ -115,16 +114,15 @@ export default function ProfileView() {
             setConfirmPassword={setConfirmPassword}
             error={error}
             isSuccess={isSuccess}
-            onUpdate={handleUpdate}
-          />
+            onUpdate={handleUpdate} />
 
           <ProfileStats
             assignedItems={assignedItems}
             todoItems={todoItems}
             inProgressItems={inProgressItems}
             doneItems={doneItems}
-            completionRate={completionRate}
-          />
+            completionRate={completionRate} />
+          
         </div>
 
         <div className="lg:col-span-2 flex flex-col gap-6">
@@ -134,6 +132,6 @@ export default function ProfileView() {
         </div>
 
       </div>
-    </div>
-  );
+    </div>);
+
 }

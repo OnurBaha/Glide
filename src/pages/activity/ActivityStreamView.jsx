@@ -9,8 +9,8 @@ import {
   FileText,
   MessageSquare,
   Sparkles,
-  User
-} from 'lucide-react';
+  User } from
+'lucide-react';
 import { fetchWorkItems } from '../../store/slices/workItemsSlice';
 import { fetchProjects } from '../../store/slices/projectsSlice';
 import { fetchPeople } from '../../store/slices/peopleSlice';
@@ -33,7 +33,6 @@ export default function ActivityStreamView() {
     dispatch(fetchPeople());
   }, [dispatch]);
 
-  // Build live activity items from workspace state
   const activities = useMemo(() => {
     const list = [];
 
@@ -74,7 +73,7 @@ export default function ActivityStreamView() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 text-left space-y-6">
       
-      {/* Page Header */}
+      {}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
@@ -84,7 +83,7 @@ export default function ActivityStreamView() {
         </div>
       </div>
 
-      {/* Filter Bar */}
+      {}
       <div className="world-card p-4 flex flex-col sm:flex-row justify-between items-center gap-4">
         <div className="relative w-full sm:w-80">
           <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -93,65 +92,65 @@ export default function ActivityStreamView() {
             placeholder="Aktivite veya kişi ara..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-slate-50 dark:bg-slate-800 text-xs border border-slate-200 dark:border-slate-700 pl-10 pr-4 py-2.5 rounded-xl outline-none focus:border-indigo-500 transition-all text-slate-700 dark:text-slate-200 font-semibold"
-          />
+            className="w-full bg-slate-50 dark:bg-slate-800 text-xs border border-slate-200 dark:border-slate-700 pl-10 pr-4 py-2.5 rounded-xl outline-none focus:border-indigo-500 transition-all text-slate-700 dark:text-slate-200 font-semibold" />
+          
         </div>
 
         <div className="flex items-center gap-3 w-full sm:w-auto">
           <select
             value={projectFilter}
             onChange={(e) => setProjectFilter(e.target.value)}
-            className="bg-slate-50 dark:bg-slate-800 text-xs border border-slate-200 dark:border-slate-700 px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 outline-none font-bold"
-          >
+            className="bg-slate-50 dark:bg-slate-800 text-xs border border-slate-200 dark:border-slate-700 px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 outline-none font-bold">
+            
             <option value="">Tüm Projeler</option>
-            {projects.map((p) => (
-              <option key={p.id} value={p.id}>{p.name}</option>
-            ))}
+            {projects.map((p) =>
+            <option key={p.id} value={p.id}>{p.name}</option>
+            )}
           </select>
 
           <select
             value={userFilter}
             onChange={(e) => setUserFilter(e.target.value)}
-            className="bg-slate-50 dark:bg-slate-800 text-xs border border-slate-200 dark:border-slate-700 px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 outline-none font-bold"
-          >
+            className="bg-slate-50 dark:bg-slate-800 text-xs border border-slate-200 dark:border-slate-700 px-3 py-2 rounded-xl text-slate-700 dark:text-slate-200 outline-none font-bold">
+            
             <option value="">Tüm Kişiler</option>
-            {people.map((p) => (
-              <option key={p.id} value={p.id}>{p.name}</option>
-            ))}
+            {people.map((p) =>
+            <option key={p.id} value={p.id}>{p.name}</option>
+            )}
           </select>
         </div>
       </div>
 
-      {/* Activity Timeline List */}
+      {}
       <div className="world-card p-6 sm:p-8">
-        {filteredActivities.length === 0 ? (
-          <div className="py-16 text-center text-slate-400 font-semibold">
+        {filteredActivities.length === 0 ?
+        <div className="py-16 text-center text-slate-400 font-semibold">
             <Clock size={40} className="mx-auto opacity-30 mb-2" />
             <p>Seçilen kriterlere eşleşen aktivite kaydı bulunamadı.</p>
-          </div>
-        ) : (
-          <div className="relative pl-6 space-y-8 before:absolute before:left-3 before:top-3 before:bottom-3 before:w-0.5 before:bg-slate-200 dark:before:bg-slate-800">
-            {filteredActivities.map((act) => {
-              const Icon = act.icon;
+          </div> :
 
-              return (
-                <div key={act.id} className="relative flex items-start gap-4 group">
-                  {/* Timeline Dot Icon */}
+        <div className="relative pl-6 space-y-8 before:absolute before:left-3 before:top-3 before:bottom-3 before:w-0.5 before:bg-slate-200 dark:before:bg-slate-800">
+            {filteredActivities.map((act) => {
+            const Icon = act.icon;
+
+            return (
+              <div key={act.id} className="relative flex items-start gap-4 group">
+                  {}
                   <div className={`absolute -left-6 top-0 w-6 h-6 rounded-full flex items-center justify-center border-2 border-white dark:border-slate-900 shadow-md ${act.iconColor}`}>
                     <Icon size={12} />
                   </div>
 
-                  {/* Activity Item Card */}
+                  {}
                   <div className="flex-1 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200/60 dark:border-slate-700/60 hover:border-indigo-500/50 transition-all">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        {act.user?.avatar ? (
-                          <img src={act.user.avatar} alt={act.user.name} className="w-5 h-5 rounded-full object-cover" />
-                        ) : (
-                          <div className="w-5 h-5 rounded-full bg-indigo-500/20 text-indigo-500 flex items-center justify-center text-[9px] font-black">
+                        {act.user?.avatar ?
+                      <img src={act.user.avatar} alt={act.user.name} className="w-5 h-5 rounded-full object-cover" /> :
+
+                      <div className="w-5 h-5 rounded-full bg-indigo-500/20 text-indigo-500 flex items-center justify-center text-[9px] font-black">
                             {act.user?.name?.charAt(0) || 'U'}
                           </div>
-                        )}
+                      }
                         <span className="font-extrabold text-xs text-slate-900 dark:text-white">{act.user?.name}</span>
                         <span className="text-xs text-slate-400 font-semibold">{act.actionText}</span>
                       </div>
@@ -165,19 +164,19 @@ export default function ActivityStreamView() {
                       "{act.title}"
                     </div>
 
-                    {act.project && (
-                      <div className="mt-2 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[9px] font-black text-white" style={{ backgroundColor: act.project.color || '#6366f1' }}>
+                    {act.project &&
+                  <div className="mt-2 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[9px] font-black text-white" style={{ backgroundColor: act.project.color || '#6366f1' }}>
                         {act.project.name}
                       </div>
-                    )}
+                  }
                   </div>
-                </div>
-              );
-            })}
+                </div>);
+
+          })}
           </div>
-        )}
+        }
       </div>
 
-    </div>
-  );
+    </div>);
+
 }

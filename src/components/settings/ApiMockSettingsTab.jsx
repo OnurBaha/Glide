@@ -34,13 +34,13 @@ export default function ApiMockSettingsTab({
                 type={showApiKey ? 'text' : 'password'}
                 value={apiKeyInput}
                 onChange={(e) => setApiKeyInput(e.target.value)}
-                className="w-full px-4 py-2 text-xs bg-white border border-slate-200 rounded-xl outline-none font-mono text-slate-600 pr-10 focus:border-[#0f4c5c]"
-              />
+                className="w-full px-4 py-2 text-xs bg-white border border-slate-200 rounded-xl outline-none font-mono text-slate-600 pr-10 focus:border-[#0f4c5c]" />
+              
               <button
                 type="button"
                 onClick={() => setShowApiKey(!showApiKey)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer border-none bg-transparent"
-              >
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5 cursor-pointer border-none bg-transparent">
+                
                 {showApiKey ? <EyeOff size={14} /> : <Eye size={14} />}
               </button>
             </div>
@@ -62,8 +62,8 @@ export default function ApiMockSettingsTab({
               type="checkbox"
               checked={mockForm.mockEnabled}
               onChange={(e) => setMockForm({ ...mockForm, mockEnabled: e.target.checked })}
-              className="sr-only peer"
-            />
+              className="sr-only peer" />
+            
             <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#0f4c5c]"></div>
             <span className="ml-2 text-[10px] font-bold text-slate-500 uppercase">AKTİF</span>
           </label>
@@ -85,8 +85,8 @@ export default function ApiMockSettingsTab({
               step="50"
               value={mockForm.mockDelay}
               onChange={(e) => setMockForm({ ...mockForm, mockDelay: parseInt(e.target.value) })}
-              className="w-full accent-[#0f4c5c] cursor-pointer h-1 bg-slate-200 rounded-lg appearance-none"
-            />
+              className="w-full accent-[#0f4c5c] cursor-pointer h-1 bg-slate-200 rounded-lg appearance-none" />
+            
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -98,8 +98,8 @@ export default function ApiMockSettingsTab({
                 onChange={(e) => setMockForm({ ...mockForm, mockUrl: e.target.value })}
                 className="w-full px-4 py-2 text-xs bg-white border border-slate-200 rounded-xl outline-none focus:border-[#0f4c5c] font-mono text-slate-500"
                 required
-                disabled={!mockForm.mockEnabled}
-              />
+                disabled={!mockForm.mockEnabled} />
+              
             </div>
 
             <div className="flex flex-col gap-1.5">
@@ -110,8 +110,8 @@ export default function ApiMockSettingsTab({
                 onChange={(e) => setMockForm({ ...mockForm, mockWebhookUrl: e.target.value })}
                 className="w-full px-4 py-2 text-xs bg-white border border-slate-200 rounded-xl outline-none focus:border-[#0f4c5c] font-mono text-slate-500"
                 required
-                disabled={!mockForm.mockEnabled}
-              />
+                disabled={!mockForm.mockEnabled} />
+              
             </div>
           </div>
 
@@ -120,17 +120,17 @@ export default function ApiMockSettingsTab({
               type="button"
               onClick={onTestConnection}
               disabled={!mockForm.mockEnabled || isTestingConnection}
-              className="px-4 py-2 text-xs font-semibold rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-[#0f4c5c] transition-all flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer bg-transparent"
-            >
-              {isTestingConnection ? (
-                <>
+              className="px-4 py-2 text-xs font-semibold rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-[#0f4c5c] transition-all flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer bg-transparent">
+              
+              {isTestingConnection ?
+              <>
                   <Loader2 size={13} className="animate-spin" /> Test Ediliyor...
-                </>
-              ) : (
-                <>
+                </> :
+
+              <>
                   <RefreshCw size={13} /> Bağlantıyı Test Et
                 </>
-              )}
+              }
             </button>
             <button type="submit" className="premium-btn text-xs px-5 py-2 border-none">
               Ayarları Kaydet
@@ -148,6 +148,6 @@ export default function ApiMockSettingsTab({
           </p>
         </div>
       </div>
-    </div>
-  );
+    </div>);
+
 }

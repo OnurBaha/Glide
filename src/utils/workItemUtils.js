@@ -7,7 +7,6 @@ export const priorityColors = {
 };
 
 export const statuses = [
-  { id: 'todo', name: 'Yapılacak', color: 'bg-cyan-500', bgLight: 'bg-cyan-50/50' },
-  { id: 'in_progress', name: 'Devam Ediyor', color: 'bg-amber-500', bgLight: 'bg-amber-50/50' },
-  { id: 'done', name: 'Tamamlandı', color: 'bg-emerald-500', bgLight: 'bg-emerald-50/50' }
-];
+{ id: 'todo', name: 'Yapılacak', color: 'bg-cyan-500', bgLight: 'bg-cyan-50/50' },
+{ id: 'in_progress', name: 'Devam Ediyor', color: 'bg-amber-500', bgLight: 'bg-amber-50/50' },
+{ id: 'done', name: 'Tamamlandı', color: 'bg-emerald-500', bgLight: 'bg-emerald-50/50' }];

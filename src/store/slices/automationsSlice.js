@@ -47,23 +47,23 @@ const automationsSlice = createSlice({
   },
   reducers: {},
   extraReducers: (builder) => {
-    builder
-      .addCase(fetchAutomations.fulfilled, (state, action) => {
-        state.list = action.payload;
-        state.status = 'succeeded';
-      })
-      .addCase(addAutomation.fulfilled, (state, action) => {
-        state.list.push(action.payload);
-      })
-      .addCase(toggleAutomationActive.fulfilled, (state, action) => {
-        const idx = state.list.findIndex(a => a.id === action.payload.id);
-        if (idx !== -1) {
-          state.list[idx].active = action.payload.active;
-        }
-      })
-      .addCase(deleteAutomationRule.fulfilled, (state, action) => {
-        state.list = state.list.filter(a => a.id !== action.payload);
-      });
+    builder.
+    addCase(fetchAutomations.fulfilled, (state, action) => {
+      state.list = action.payload;
+      state.status = 'succeeded';
+    }).
+    addCase(addAutomation.fulfilled, (state, action) => {
+      state.list.push(action.payload);
+    }).
+    addCase(toggleAutomationActive.fulfilled, (state, action) => {
+      const idx = state.list.findIndex((a) => a.id === action.payload.id);
+      if (idx !== -1) {
+        state.list[idx].active = action.payload.active;
+      }
+    }).
+    addCase(deleteAutomationRule.fulfilled, (state, action) => {
+      state.list = state.list.filter((a) => a.id !== action.payload);
+    });
   }
 });
 

@@ -1,7 +1,7 @@
 export function getAutomationConditionKey(rule) {
   if (!rule) return '';
   if (rule.condition) return rule.condition;
-  
+
   if (rule.conditions && typeof rule.conditions === 'object') {
     const keys = Object.keys(rule.conditions);
     if (keys.includes('title_or_desc_contains') || keys.includes('title_contains')) {
@@ -17,7 +17,7 @@ export function getAutomationConditionKey(rule) {
       return keys[0];
     }
   }
-  
+
   return '';
 }
 

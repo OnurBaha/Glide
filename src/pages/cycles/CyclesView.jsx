@@ -12,8 +12,8 @@ import {
   deleteWorkItem,
   bulkUpdateStatus,
   bulkDelete,
-  addComment
-} from '../../store/slices/workItemsSlice';
+  addComment } from
+'../../store/slices/workItemsSlice';
 import CycleSelector from '../../components/cycles/CycleSelector';
 import CycleMetrics from '../../components/cycles/CycleMetrics';
 import CycleBoard from '../../components/cycles/CycleBoard';
@@ -48,13 +48,13 @@ export default function CyclesView() {
   const workflowStates = useSelector((state) => state.settings?.states || []);
 
   const statuses = useMemo(() => {
-    return workflowStates.filter(s => s.id !== 'backlog').map((s) => {
+    return workflowStates.filter((s) => s.id !== 'backlog').map((s) => {
       const bgClass = s.color?.split(' ')[0] || 'bg-slate-500';
       let dotColor = bgClass;
-      if (s.id === 'todo') dotColor = 'bg-cyan-500';
-      else if (s.id === 'in_progress') dotColor = 'bg-amber-500';
-      else if (s.id === 'done') dotColor = 'bg-emerald-500';
-      else dotColor = bgClass.replace('-100', '-500');
+      if (s.id === 'todo') dotColor = 'bg-cyan-500';else
+      if (s.id === 'in_progress') dotColor = 'bg-amber-500';else
+      if (s.id === 'done') dotColor = 'bg-emerald-500';else
+      dotColor = bgClass.replace('-100', '-500');
 
       return {
         id: s.id,
@@ -66,22 +66,22 @@ export default function CyclesView() {
   }, [workflowStates]);
 
   const projects = useMemo(() => {
-    return rawProjects.filter(p => {
+    return rawProjects.filter((p) => {
       if (activeRole === 'Admin') return true;
       return p.members?.includes(currentUser?.id) || p.ownerId === currentUser?.id;
     });
   }, [rawProjects, activeRole, currentUser]);
 
   const cycles = useMemo(() => {
-    return rawCycles.filter(c => projects.some(p => p.id === c.projectId));
+    return rawCycles.filter((c) => projects.some((p) => p.id === c.projectId));
   }, [rawCycles, projects]);
 
   const workItems = useMemo(() => {
-    return rawWorkItems.filter(t => projects.some(p => p.id === t.projectId));
+    return rawWorkItems.filter((t) => projects.some((p) => p.id === t.projectId));
   }, [rawWorkItems, projects]);
 
   const modules = useMemo(() => {
-    return rawModules.filter(m => projects.some(p => p.id === m.projectId));
+    return rawModules.filter((m) => projects.some((p) => p.id === m.projectId));
   }, [rawModules, projects]);
 
   const [selectedProjectId, setSelectedProjectId] = useState(projects[0]?.id || '');
@@ -113,7 +113,7 @@ export default function CyclesView() {
     }
     if (createParam === 'true') {
       setIsModalOpen(true);
-      setSearchParams(prev => {
+      setSearchParams((prev) => {
         const next = new URLSearchParams(prev);
         next.delete('create');
         return next;
@@ -121,7 +121,7 @@ export default function CyclesView() {
     }
     if (idParam) {
       setSelectedCycleId(idParam);
-      setSearchParams(prev => {
+      setSearchParams((prev) => {
         const next = new URLSearchParams(prev);
         next.delete('id');
         return next;
@@ -176,7 +176,7 @@ export default function CyclesView() {
     const exists = projectCycles.some((c) => c.id === selectedCycleId);
     if (!exists) {
       const active = projectCycles.find((c) => c.status === 'active');
-      setSelectedCycleId(active ? active.id : (projectCycles[0]?.id || ''));
+      setSelectedCycleId(active ? active.id : projectCycles[0]?.id || '');
     }
   }, [selectedProjectId, cycles, shouldSelectLatest]);
 
@@ -193,7 +193,7 @@ export default function CyclesView() {
       name: newCycleName,
       startDate: newCycleStartDate,
       endDate: newCycleEndDate,
-      targetPoints: Number(newCycleTargetPoints) || 40,
+      targetPoints: Number(newCycleTargetPoints) || 40
     }));
 
     setNewCycleName('');
@@ -219,14 +219,14 @@ export default function CyclesView() {
     const q = backlogSearchQuery.toLowerCase();
     return (
       item.title.toLowerCase().includes(q) ||
-      (item.desc && item.desc.toLowerCase().includes(q))
-    );
+      item.desc && item.desc.toLowerCase().includes(q));
+
   });
 
   const totalTasks = cycleWorkItems.length;
   const completedTasks = cycleWorkItems.filter((item) => item.status === 'done').length;
   const remainingTasks = totalTasks - completedTasks;
-  const completionPercentage = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+  const completionPercentage = totalTasks > 0 ? Math.round(completedTasks / totalTasks * 100) : 0;
   const overdueTasks = cycleWorkItems.filter((item) => isOverdue(item.dueDate, item.status)).length;
 
   const handleDragStart = (e, itemId) => {
@@ -278,7 +278,7 @@ export default function CyclesView() {
         message: `Şu anda "${activeSprintObj?.name || 'Aktif Sprint'}" isimli sprint aktif durumda. Aynı anda sadece 1 sprint çalışabilir. Yenisini başlatmak için önce mevcut aktif sprinti tamamlamalısınız.`,
         type: 'warning',
         confirmText: 'Anlaşıldı',
-        onConfirm: () => setConfirmModal(prev => ({ ...prev, isOpen: false }))
+        onConfirm: () => setConfirmModal((prev) => ({ ...prev, isOpen: false }))
       });
       return;
     }
@@ -288,23 +288,23 @@ export default function CyclesView() {
 
   const handleCompleteCycle = () => {
     if (!selectedCycleId) return;
-    const cycleTasks = workItems.filter(t => t.cycleId === selectedCycleId);
-    const uncompletedTasks = cycleTasks.filter(t => t.status !== 'done');
+    const cycleTasks = workItems.filter((t) => t.cycleId === selectedCycleId);
+    const uncompletedTasks = cycleTasks.filter((t) => t.status !== 'done');
 
     setConfirmModal({
       isOpen: true,
       title: 'Sprint\'i Tamamla ve Kapat',
-      message: uncompletedTasks.length > 0
-        ? `Bu sprint'te henüz tamamlanmamış ${uncompletedTasks.length} adet görev bulunuyor. Sprint'i tamamladığınızda kalan işler otomatik olarak Backlog alanına aktarılacaktır.`
-        : 'Tüm görevler tamamlandı. Sprint kapatılacaktır.',
+      message: uncompletedTasks.length > 0 ?
+      `Bu sprint'te henüz tamamlanmamış ${uncompletedTasks.length} adet görev bulunuyor. Sprint'i tamamladığınızda kalan işler otomatik olarak Backlog alanına aktarılacaktır.` :
+      'Tüm görevler tamamlandı. Sprint kapatılacaktır.',
       type: 'info',
       confirmText: 'Sprint\'i Tamamla',
       onConfirm: () => {
-        uncompletedTasks.forEach(t => {
+        uncompletedTasks.forEach((t) => {
           dispatch(updateWorkItem({ id: t.id, cycleId: null }));
         });
         dispatch(updateCycle({ id: selectedCycleId, status: 'completed' }));
-        setConfirmModal(prev => ({ ...prev, isOpen: false }));
+        setConfirmModal((prev) => ({ ...prev, isOpen: false }));
       }
     });
   };
@@ -327,15 +327,15 @@ export default function CyclesView() {
       type: 'danger',
       onConfirm: () => {
         dispatch(deleteCycle(selectedCycleId));
-        setConfirmModal(prev => ({ ...prev, isOpen: false }));
+        setConfirmModal((prev) => ({ ...prev, isOpen: false }));
         setShouldSelectLatest(true);
       }
     });
   };
 
   const handleSelectItem = (id) => {
-    setSelectedItemIds(prev =>
-      prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]
+    setSelectedItemIds((prev) =>
+    prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
     );
   };
 
@@ -388,10 +388,10 @@ export default function CyclesView() {
     e.preventDefault();
     if (!editWorkItem.title.trim()) return;
 
-    const tags = editWorkItem.tagsString
-      .split(',')
-      .map((t) => t.trim())
-      .filter((t) => t.length > 0);
+    const tags = editWorkItem.tagsString.
+    split(',').
+    map((t) => t.trim()).
+    filter((t) => t.length > 0);
 
     dispatch(updateWorkItem({
       ...editWorkItem,
@@ -410,8 +410,8 @@ export default function CyclesView() {
       type: 'danger',
       onConfirm: () => {
         dispatch(deleteWorkItem(id));
-        setSelectedItemIds(prev => prev.filter(x => x !== id));
-        setConfirmModal(prev => ({ ...prev, isOpen: false }));
+        setSelectedItemIds((prev) => prev.filter((x) => x !== id));
+        setConfirmModal((prev) => ({ ...prev, isOpen: false }));
       }
     });
   };
@@ -432,13 +432,13 @@ export default function CyclesView() {
       onConfirm: () => {
         dispatch(bulkDelete({ ids: selectedItemIds }));
         setSelectedItemIds([]);
-        setConfirmModal(prev => ({ ...prev, isOpen: false }));
+        setConfirmModal((prev) => ({ ...prev, isOpen: false }));
       }
     });
   };
 
   const activeDetailItem = useMemo(() => {
-    return workItems.find(t => t.id === detailItemId) || null;
+    return workItems.find((t) => t.id === detailItemId) || null;
   }, [workItems, detailItemId]);
 
   const getBurndownData = () => {
@@ -469,8 +469,8 @@ export default function CyclesView() {
       const completedAtI = completedTasks * progressRatio;
       const remainingAtI = Math.max(0, Math.round(totalTasks - completedAtI));
 
-      const x = leftOffset + (i / durationDays) * chartWidth;
-      const y = totalTasks > 0 ? bottomBaseline - (remainingAtI / totalTasks) * chartHeight : bottomBaseline;
+      const x = leftOffset + i / durationDays * chartWidth;
+      const y = totalTasks > 0 ? bottomBaseline - remainingAtI / totalTasks * chartHeight : bottomBaseline;
       pointsArr.push({ x, y, day: i, remaining: remainingAtI });
     }
 
@@ -488,7 +488,7 @@ export default function CyclesView() {
 
   const burndown = getBurndownData();
 
-  const [activeCycleTab, setActiveCycleTab] = useState('board'); // 'board' | 'backlog' | 'burndown'
+  const [activeCycleTab, setActiveCycleTab] = useState('board');
 
   return (
     <div className="view-container pb-12">
@@ -497,11 +497,10 @@ export default function CyclesView() {
         selectedProjectId={selectedProjectId}
         onProjectChange={handleProjectChange}
         activeRole={activeRole}
-        onCreateTrigger={() => setIsModalOpen(true)}
-      />
+        onCreateTrigger={() => setIsModalOpen(true)} />
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        {/* Left Column: All Cycles List (3 cols) */}
+        {}
         <div className="xl:col-span-3 flex flex-col gap-4">
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-bold text-sky-400 tracking-wider uppercase">Tüm Döngüler</h3>
@@ -511,37 +510,37 @@ export default function CyclesView() {
           </div>
 
           <div className="flex flex-col gap-3 max-h-[70vh] overflow-y-auto pr-1 no-scrollbar">
-            {projectCycles.length === 0 ? (
-              <div className="p-6 text-center bg-white/40 dark:bg-slate-800/40 border border-dashed border-slate-200 dark:border-slate-800 rounded-2xl">
+            {projectCycles.length === 0 ?
+            <div className="p-6 text-center bg-white/40 dark:bg-slate-800/40 border border-dashed border-slate-200 dark:border-slate-800 rounded-2xl">
                 <AlertCircle size={24} className="text-slate-400 mx-auto mb-2" />
                 <p className="text-xs text-slate-500 font-medium">Bu proje için henüz bir döngü oluşturulmamış.</p>
-              </div>
-            ) : (
-              projectCycles.map((c) => {
-                const isSelected = c.id === selectedCycleId;
-                const cItems = workItems.filter(item => item.cycleId === c.id);
-                const cDone = cItems.filter(item => item.status === 'done').length;
-                const cPercent = cItems.length > 0 ? Math.round((cDone / cItems.length) * 100) : 0;
+              </div> :
 
-                return (
-                  <div
-                    key={c.id}
-                    onClick={() => setSelectedCycleId(c.id)}
-                    className={`p-3.5 rounded-xl border transition-all duration-200 cursor-pointer ${isSelected
-                        ? 'bg-white dark:bg-slate-800 border-sky-500 ring-2 ring-sky-500/20 shadow-md'
-                        : 'bg-white/40 dark:bg-slate-900/40 border-slate-200/60 dark:border-slate-800 hover:bg-white dark:hover:bg-slate-800'
-                      }`}
-                  >
+            projectCycles.map((c) => {
+              const isSelected = c.id === selectedCycleId;
+              const cItems = workItems.filter((item) => item.cycleId === c.id);
+              const cDone = cItems.filter((item) => item.status === 'done').length;
+              const cPercent = cItems.length > 0 ? Math.round(cDone / cItems.length * 100) : 0;
+
+              return (
+                <div
+                  key={c.id}
+                  onClick={() => setSelectedCycleId(c.id)}
+                  className={`p-3.5 rounded-xl border transition-all duration-200 cursor-pointer ${isSelected ?
+                  'bg-white dark:bg-slate-800 border-sky-500 ring-2 ring-sky-500/20 shadow-md' :
+                  'bg-white/40 dark:bg-slate-900/40 border-slate-200/60 dark:border-slate-800 hover:bg-white dark:hover:bg-slate-800'}`
+                  }>
+                  
                     <div className="flex justify-between items-start mb-2">
                       <h4 className={`text-xs font-bold ${isSelected ? 'text-sky-400' : 'text-slate-800 dark:text-slate-200'}`}>
                         {c.name}
                       </h4>
-                      <span className={`text-[8px] font-bold px-2 py-0.5 rounded-full uppercase border ${c.status === 'completed'
-                          ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300'
-                          : c.status === 'active'
-                            ? 'bg-sky-500/15 border-sky-500/30 text-sky-300 animate-pulse'
-                            : 'bg-slate-500/15 border-slate-500/30 text-slate-400'
-                        }`}>
+                      <span className={`text-[8px] font-bold px-2 py-0.5 rounded-full uppercase border ${c.status === 'completed' ?
+                    'bg-emerald-500/15 border-emerald-500/30 text-emerald-300' :
+                    c.status === 'active' ?
+                    'bg-sky-500/15 border-sky-500/30 text-sky-300 animate-pulse' :
+                    'bg-slate-500/15 border-slate-500/30 text-slate-400'}`
+                    }>
                         {c.status === 'completed' ? 'Tamamlandı' : c.status === 'active' ? 'Aktif' : 'Gelecek'}
                       </span>
                     </div>
@@ -560,137 +559,136 @@ export default function CyclesView() {
                       </div>
                       <div className="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-1.5 overflow-hidden">
                         <div
-                          className={`h-full rounded-full ${c.status === 'completed' ? 'bg-emerald-500' : 'bg-sky-500'}`}
-                          style={{ width: `${cPercent}%` }}
-                        ></div>
+                        className={`h-full rounded-full ${c.status === 'completed' ? 'bg-emerald-500' : 'bg-sky-500'}`}
+                        style={{ width: `${cPercent}%` }}>
+                      </div>
                       </div>
                     </div>
-                  </div>
-                );
-              })
-            )}
+                  </div>);
+
+            })
+            }
           </div>
         </div>
 
-        {/* Right Column: Active Sprint View (9 cols) */}
+        {}
         <div className="xl:col-span-9 flex flex-col gap-5">
-          {!selectedCycle ? (
-            <div className="premium-card p-12 text-center flex flex-col items-center justify-center">
+          {!selectedCycle ?
+          <div className="premium-card p-12 text-center flex flex-col items-center justify-center">
               <Sparkles size={36} className="text-sky-400/40 mb-3" />
               <h3 className="font-bold text-slate-800 dark:text-slate-100 text-sm">Sprint Seçin</h3>
               <p className="text-xs text-slate-400 max-w-sm mt-1">
                 Detayları görüntülemek ve planlama yapmak için sol taraftaki menüden bir döngü seçin veya yeni bir döngü ekleyin.
               </p>
-            </div>
-          ) : (
-            <>
-              <CycleMetrics
-                selectedCycle={selectedCycle}
-                activeRole={activeRole}
-                completedTasks={completedTasks}
-                totalTasks={totalTasks}
-                remainingTasks={remainingTasks}
-                overdueTasks={overdueTasks}
-                completionPercentage={completionPercentage}
-                onStartCycle={handleStartCycle}
-                onCompleteCycle={handleCompleteCycle}
-                onPointsChange={handleCyclePointsChange}
-                onDeleteCycle={handleDeleteCycle}
-                hasActiveSprint={hasActiveSprint}
-                activeSprintName={activeSprintObj?.name || ''}
-              />
+            </div> :
 
-              {/* View Mode Sub-tabs */}
+          <>
+              <CycleMetrics
+              selectedCycle={selectedCycle}
+              activeRole={activeRole}
+              completedTasks={completedTasks}
+              totalTasks={totalTasks}
+              remainingTasks={remainingTasks}
+              overdueTasks={overdueTasks}
+              completionPercentage={completionPercentage}
+              onStartCycle={handleStartCycle}
+              onCompleteCycle={handleCompleteCycle}
+              onPointsChange={handleCyclePointsChange}
+              onDeleteCycle={handleDeleteCycle}
+              hasActiveSprint={hasActiveSprint}
+              activeSprintName={activeSprintObj?.name || ''} />
+
+              {}
               <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
                 <div className="flex items-center gap-2">
                   <button
-                    type="button"
-                    onClick={() => setActiveCycleTab('board')}
-                    className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer border-none ${
-                      activeCycleTab === 'board'
-                        ? 'bg-sky-500 text-white shadow-sm'
-                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white'
-                    }`}
-                  >
+                  type="button"
+                  onClick={() => setActiveCycleTab('board')}
+                  className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer border-none ${
+                  activeCycleTab === 'board' ?
+                  'bg-sky-500 text-white shadow-sm' :
+                  'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white'}`
+                  }>
+                  
                     Pano (Kanban)
                   </button>
                   <button
-                    type="button"
-                    onClick={() => setActiveCycleTab('backlog')}
-                    className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer border-none ${
-                      activeCycleTab === 'backlog'
-                        ? 'bg-sky-500 text-white shadow-sm'
-                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white'
-                    }`}
-                  >
+                  type="button"
+                  onClick={() => setActiveCycleTab('backlog')}
+                  className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer border-none ${
+                  activeCycleTab === 'backlog' ?
+                  'bg-sky-500 text-white shadow-sm' :
+                  'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white'}`
+                  }>
+                  
                     Sprint Backlog ({backlogWorkItems.length})
                   </button>
                   <button
-                    type="button"
-                    onClick={() => setActiveCycleTab('burndown')}
-                    className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer border-none ${
-                      activeCycleTab === 'burndown'
-                        ? 'bg-sky-500 text-white shadow-sm'
-                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white'
-                    }`}
-                  >
+                  type="button"
+                  onClick={() => setActiveCycleTab('burndown')}
+                  className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer border-none ${
+                  activeCycleTab === 'burndown' ?
+                  'bg-sky-500 text-white shadow-sm' :
+                  'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white'}`
+                  }>
+                  
                     Burndown Grafiği
                   </button>
                 </div>
               </div>
 
-              {/* Tab Contents */}
-              {activeCycleTab === 'board' && (
-                <CycleBoard
-                  cycleWorkItems={cycleWorkItems}
-                  projects={projects}
-                  people={people}
-                  selectedItemIds={selectedItemIds}
-                  activeRole={activeRole}
-                  currentUser={currentUser}
-                  draggedOverColumn={draggedOverColumn}
-                  onSelectItem={handleSelectItem}
-                  onStatusChange={handleStatusChange}
-                  onAssigneeChange={handleAssigneeChange}
-                  onEditClick={handleEditClick}
-                  onRemoveFromCycle={handleRemoveFromCycle}
-                  onDragStart={handleDragStart}
-                  onDragEnd={handleDragEnd}
-                  onDragOver={handleDragOver}
-                  onDragEnter={handleDragEnter}
-                  onDrop={handleDrop}
-                  onCardClick={handleItemClick}
-                  onDueDateChange={handleDueDateChange}
-                  statuses={statuses}
-                />
-              )}
+              {}
+              {activeCycleTab === 'board' &&
+            <CycleBoard
+              cycleWorkItems={cycleWorkItems}
+              projects={projects}
+              people={people}
+              selectedItemIds={selectedItemIds}
+              activeRole={activeRole}
+              currentUser={currentUser}
+              draggedOverColumn={draggedOverColumn}
+              onSelectItem={handleSelectItem}
+              onStatusChange={handleStatusChange}
+              onAssigneeChange={handleAssigneeChange}
+              onEditClick={handleEditClick}
+              onRemoveFromCycle={handleRemoveFromCycle}
+              onDragStart={handleDragStart}
+              onDragEnd={handleDragEnd}
+              onDragOver={handleDragOver}
+              onDragEnter={handleDragEnter}
+              onDrop={handleDrop}
+              onCardClick={handleItemClick}
+              onDueDateChange={handleDueDateChange}
+              statuses={statuses} />
 
-              {activeCycleTab === 'backlog' && (
-                <div className="w-full">
+            }
+
+              {activeCycleTab === 'backlog' &&
+            <div className="w-full">
                   <CycleBacklog
-                    backlogWorkItems={backlogWorkItems}
-                    filteredBacklogItems={filteredBacklogItems}
-                    backlogSearchQuery={backlogSearchQuery}
-                    onSearchChange={(e) => setBacklogSearchQuery(e.target.value)}
-                    onAddTaskToCycle={handleAddTaskToCycle}
-                    selectedCycleId={selectedCycleId}
-                    activeRole={activeRole}
-                  />
+                backlogWorkItems={backlogWorkItems}
+                filteredBacklogItems={filteredBacklogItems}
+                backlogSearchQuery={backlogSearchQuery}
+                onSearchChange={(e) => setBacklogSearchQuery(e.target.value)}
+                onAddTaskToCycle={handleAddTaskToCycle}
+                selectedCycleId={selectedCycleId}
+                activeRole={activeRole} />
+              
                 </div>
-              )}
+            }
 
-              {activeCycleTab === 'burndown' && (
-                <div className="w-full">
+              {activeCycleTab === 'burndown' &&
+            <div className="w-full">
                   <CycleBurndown
-                    selectedCycle={selectedCycle}
-                    totalTasks={totalTasks}
-                    remainingTasks={remainingTasks}
-                    burndown={burndown}
-                  />
+                selectedCycle={selectedCycle}
+                totalTasks={totalTasks}
+                remainingTasks={remainingTasks}
+                burndown={burndown} />
+              
                 </div>
-              )}
+            }
             </>
-          )}
+          }
         </div>
       </div>
 
@@ -705,8 +703,7 @@ export default function CyclesView() {
         newCycleEndDate={newCycleEndDate}
         setNewCycleEndDate={setNewCycleEndDate}
         newCycleTargetPoints={newCycleTargetPoints}
-        setNewCycleTargetPoints={setNewCycleTargetPoints}
-      />
+        setNewCycleTargetPoints={setNewCycleTargetPoints} />
 
       <WorkItemModal
         isOpen={isEditModalOpen}
@@ -723,8 +720,7 @@ export default function CyclesView() {
         cycles={cycles}
         modules={modules}
         activeRole={activeRole}
-        globalLabels={globalLabels}
-      />
+        globalLabels={globalLabels} />
 
       <WorkItemDetailModal
         isOpen={isDetailModalOpen}
@@ -739,8 +735,7 @@ export default function CyclesView() {
         modules={[]}
         currentUser={currentUser}
         onAddComment={handleAddComment}
-        statuses={statuses}
-      />
+        statuses={statuses} />
 
       <ConfirmModal
         isOpen={confirmModal.isOpen}
@@ -749,16 +744,15 @@ export default function CyclesView() {
         confirmText={confirmModal.confirmText}
         type={confirmModal.type}
         onConfirm={confirmModal.onConfirm}
-        onCancel={() => setConfirmModal(prev => ({ ...prev, isOpen: false }))}
-      />
+        onCancel={() => setConfirmModal((prev) => ({ ...prev, isOpen: false }))} />
 
       <BulkActionsBar
         selectedItemIds={selectedItemIds}
         activeRole={activeRole}
         onBulkStatusChange={handleBulkStatusChange}
         onBulkDelete={handleBulkDelete}
-        onClearSelection={() => setSelectedItemIds([])}
-      />
-    </div>
-  );
+        onClearSelection={() => setSelectedItemIds([])} />
+      
+    </div>);
+
 }

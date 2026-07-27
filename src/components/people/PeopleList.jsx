@@ -27,8 +27,8 @@ export default function PeopleList({
             placeholder="İsim veya e-posta ile ara..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200/80 rounded-xl focus:border-brand-teal focus:bg-white outline-none transition-all text-slate-700"
-          />
+            className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200/80 rounded-xl focus:border-brand-teal focus:bg-white outline-none transition-all text-slate-700" />
+          
         </div>
       </div>
 
@@ -43,32 +43,32 @@ export default function PeopleList({
             </tr>
           </thead>
           <tbody>
-            {filteredPeople.length > 0 ? (
-              filteredPeople.map((member) => (
-                <tr 
-                  key={member.id}
-                  onClick={() => onSelectUser(member.id)}
-                  className={`border-b border-slate-100/50 hover:bg-slate-50/40 transition-colors cursor-pointer ${
-                    selectedUserId === member.id ? 'bg-brand-cyan/5 border-l-2 border-l-brand-teal' : ''
-                  }`}
-                >
+            {filteredPeople.length > 0 ?
+            filteredPeople.map((member) =>
+            <tr
+              key={member.id}
+              onClick={() => onSelectUser(member.id)}
+              className={`border-b border-slate-100/50 hover:bg-slate-50/40 transition-colors cursor-pointer ${
+              selectedUserId === member.id ? 'bg-brand-cyan/5 border-l-2 border-l-brand-teal' : ''}`
+              }>
+              
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-3">
-                      <img 
-                        src={member.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(member.name)}&background=6366f1&color=fff`} 
-                        alt={member.name} 
-                        onError={(e) => {
-                          e.target.onerror = null;
-                          e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(member.name)}&background=6366f1&color=fff`;
-                        }}
-                        className="w-8 h-8 rounded-full object-cover ring-2 ring-slate-100 shrink-0" 
-                      />
+                      <img
+                    src={member.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(member.name)}&background=6366f1&color=fff`}
+                    alt={member.name}
+                    onError={(e) => {
+                      e.target.onerror = null;
+                      e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(member.name)}&background=6366f1&color=fff`;
+                    }}
+                    className="w-8 h-8 rounded-full object-cover ring-2 ring-slate-100 shrink-0" />
+                  
                       <div>
                         <div className="text-xs font-bold text-brand-blue flex items-center gap-1.5">
                           {member.name}
-                          {member.id === currentUser?.id && (
-                            <span className="text-[9px] px-1.5 py-0.5 rounded bg-brand-teal/10 text-brand-teal font-medium">Siz</span>
-                          )}
+                          {member.id === currentUser?.id &&
+                      <span className="text-[9px] px-1.5 py-0.5 rounded bg-brand-teal/10 text-brand-teal font-medium">Siz</span>
+                      }
                         </div>
                         <div className="text-[10px] text-slate-400 font-mono">{member.email}</div>
                       </div>
@@ -85,32 +85,32 @@ export default function PeopleList({
                     </span>
                   </td>
                   <td className="px-4 py-3 text-right" onClick={(e) => e.stopPropagation()}>
-                    {activeRole === 'Admin' && (
-                      <button
-                        type="button"
-                        disabled={member.id === currentUser?.id}
-                        onClick={() => onRemoveMember(member.id)}
-                        className={`p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 transition-colors border-none bg-transparent cursor-pointer ${
-                          member.id === currentUser?.id ? 'opacity-30 cursor-not-allowed' : ''
-                        }`}
-                        title="Çalışma alanından kaldır"
-                      >
+                    {activeRole === 'Admin' &&
+                <button
+                  type="button"
+                  disabled={member.id === currentUser?.id}
+                  onClick={() => onRemoveMember(member.id)}
+                  className={`p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 transition-colors border-none bg-transparent cursor-pointer ${
+                  member.id === currentUser?.id ? 'opacity-30 cursor-not-allowed' : ''}`
+                  }
+                  title="Çalışma alanından kaldır">
+                  
                         <Trash2 size={14} />
                       </button>
-                    )}
+                }
                   </td>
                 </tr>
-              ))
-            ) : (
-              <tr>
+            ) :
+
+            <tr>
                 <td colSpan="4" className="text-center py-8 text-xs text-slate-400">
                   Arama kriterlerine uygun üye bulunamadı.
                 </td>
               </tr>
-            )}
+            }
           </tbody>
         </table>
       </div>
-    </div>
-  );
+    </div>);
+
 }

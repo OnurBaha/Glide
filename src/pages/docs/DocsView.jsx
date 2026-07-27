@@ -6,8 +6,8 @@ import {
   Plus,
   Edit,
   Share2,
-  Check
-} from 'lucide-react';
+  Check } from
+'lucide-react';
 import {
   fetchDocs,
   createDocAsync,
@@ -15,8 +15,8 @@ import {
   deleteDocAsync,
   addDocCommentAsync,
   editDocCommentAsync,
-  deleteDocCommentAsync
-} from '../../store/slices/docsSlice';
+  deleteDocCommentAsync } from
+'../../store/slices/docsSlice';
 import { fetchProjects } from '../../store/slices/projectsSlice';
 import { fetchPeople } from '../../store/slices/peopleSlice';
 import { fetchWorkItems } from '../../store/slices/workItemsSlice';
@@ -42,7 +42,7 @@ export default function DocsView() {
 
   const rawProjects = useSelector((state) => state.projects.list);
   const projects = useMemo(() => {
-    return rawProjects.filter(p => {
+    return rawProjects.filter((p) => {
       if (activeRole === 'Admin' || activeRole === 'Project Manager') return true;
       return p.members?.includes(currentUser?.id) || p.ownerId === currentUser?.id;
     });
@@ -51,7 +51,7 @@ export default function DocsView() {
   const [projectFilter, setProjectFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [activeDocId, setActiveDocId] = useState(null);
-  
+
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
   useEffect(() => {
@@ -116,9 +116,9 @@ export default function DocsView() {
     const docProjId = doc.projectId || 'global';
     const projMatch = projectFilter === 'all' || docProjId === projectFilter;
     const searchMatch =
-      !searchQuery.trim() ||
-      doc.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (doc.content && doc.content.toLowerCase().includes(searchQuery.toLowerCase()));
+    !searchQuery.trim() ||
+    doc.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    doc.content && doc.content.toLowerCase().includes(searchQuery.toLowerCase());
     return projMatch && searchMatch;
   });
 
@@ -146,7 +146,6 @@ export default function DocsView() {
     return plain.length > 60 ? plain.slice(0, 60) + '...' : plain;
   };
 
-  // Extract task hashtags automatically from text contents
   const autoDetectedTasks = useMemo(() => {
     if (!activeDoc || !activeDoc.content) return [];
     const matches = activeDoc.content.match(/#(task-\d+)\b/g);
@@ -155,7 +154,6 @@ export default function DocsView() {
     return uniqueIds;
   }, [activeDoc]);
 
-  // Action: Toggle items checklist inside preview
   const handleToggleChecklist = (lineIndex, isChecked) => {
     if (!activeDoc) return;
     const lines = activeDoc.content.split('\n');
@@ -170,26 +168,23 @@ export default function DocsView() {
     dispatch(updateDocAsync({ id: activeDoc.id, content: lines.join('\n') }));
   };
 
-  // Open Create Modal
   const handleCreatePage = () => {
     setIsCreateModalOpen(true);
   };
 
-  // Submit Create Modal
   const handleCreateDocSubmit = (payload) => {
     const newId = payload.id || `doc-${Date.now()}`;
     dispatch(
       createDocAsync({
         ...payload,
         id: newId,
-        authorId: currentUser?.id,
+        authorId: currentUser?.id
       })
     );
     setActiveDocId(newId);
     setEditMode(false);
   };
 
-  // Upload file document
   const handleFileUpload = (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -199,7 +194,7 @@ export default function DocsView() {
         isOpen: true,
         title: 'Dosya Çok Büyük',
         message: 'Tarayıcı depolama limiti nedeniyle maksimum dosya boyutu 2 MB olmalıdır. Lütfen daha küçük bir dosya seçin.',
-        onConfirm: () => setConfirmDialog(prev => ({ ...prev, isOpen: false }))
+        onConfirm: () => setConfirmDialog((prev) => ({ ...prev, isOpen: false }))
       });
       return;
     }
@@ -220,7 +215,7 @@ export default function DocsView() {
           fileName: file.name,
           fileType: file.type,
           fileSize: file.size,
-          authorId: currentUser?.id,
+          authorId: currentUser?.id
         })
       );
       setActiveDocId(newId);
@@ -238,7 +233,7 @@ export default function DocsView() {
         isOpen: true,
         title: 'Dosya Çok Büyük',
         message: 'Tarayıcı depolama limiti nedeniyle maksimum dosya boyutu 2 MB olmalıdır. Lütfen daha küçük bir dosya seçin.',
-        onConfirm: () => setConfirmDialog(prev => ({ ...prev, isOpen: false }))
+        onConfirm: () => setConfirmDialog((prev) => ({ ...prev, isOpen: false }))
       });
       return;
     }
@@ -268,7 +263,7 @@ export default function DocsView() {
   const handleDeleteAttachment = (attachmentId) => {
     if (!activeDoc) return;
     const currentAttachments = activeDoc.attachments || [];
-    const updated = currentAttachments.filter(att => att.id !== attachmentId);
+    const updated = currentAttachments.filter((att) => att.id !== attachmentId);
     dispatch(
       updateDocAsync({
         id: activeDoc.id,
@@ -277,7 +272,6 @@ export default function DocsView() {
     );
   };
 
-  // Export document function
   const handleExportDoc = () => {
     if (!activeDoc) return;
     if (activeDoc.isFile) {
@@ -288,7 +282,7 @@ export default function DocsView() {
       link.click();
       document.body.removeChild(link);
     } else {
-      // PDF Export
+
       const toAscii = (text) => {
         if (!text) return '';
         const mapping = {
@@ -299,7 +293,7 @@ export default function DocsView() {
           'ö': 'o', 'Ö': 'O',
           'ü': 'u', 'Ü': 'U'
         };
-        return text.replace(/[ışğçöüİŞĞÇÖÜ]/g, match => mapping[match] || match);
+        return text.replace(/[ışğçöüİŞĞÇÖÜ]/g, (match) => mapping[match] || match);
       };
 
       const loadJsPDF = () => {
@@ -317,17 +311,17 @@ export default function DocsView() {
 
       loadJsPDF().then((jspdf) => {
         const doc = new jspdf.jsPDF();
-        
+
         doc.setFont("helvetica", "bold");
         doc.setFontSize(16);
         doc.text(toAscii(activeDoc.title || 'Belge'), 20, 20);
 
         doc.setFont("helvetica", "normal");
         doc.setFontSize(11);
-        
+
         const lines = doc.splitTextToSize(toAscii(activeDoc.content || ''), 170);
         doc.text(lines, 20, 35);
-        
+
         const pdfBlob = doc.output('blob');
         const url = URL.createObjectURL(pdfBlob);
         const link = document.createElement('a');
@@ -341,7 +335,6 @@ export default function DocsView() {
     }
   };
 
-  // Delete document
   const handleDeletePage = (id, e) => {
     e.stopPropagation();
     setConfirmDialog({
@@ -359,7 +352,6 @@ export default function DocsView() {
     });
   };
 
-  // Comments addition
   const handleAddComment = (e) => {
     e.preventDefault();
     if (!commentText.trim() || !activeDoc) return;
@@ -370,26 +362,24 @@ export default function DocsView() {
         userId: currentUser?.id || 'guest',
         userName: currentUser?.name || 'Anonim Üye',
         avatar: currentUser?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb',
-        text: commentText.trim(),
+        text: commentText.trim()
       })
     );
 
     setCommentText('');
   };
 
-  // Comments editing
   const handleEditComment = (commentId, newText) => {
     if (!newText.trim() || !activeDoc) return;
     dispatch(
       editDocCommentAsync({
         docId: activeDoc.id,
         commentId,
-        text: newText.trim(),
+        text: newText.trim()
       })
     );
   };
 
-  // Comments deletion
   const handleDeleteComment = (commentId) => {
     if (!activeDoc) return;
 
@@ -401,7 +391,7 @@ export default function DocsView() {
         dispatch(
           deleteDocCommentAsync({
             docId: activeDoc.id,
-            commentId,
+            commentId
           })
         );
         setConfirmDialog((prev) => ({ ...prev, isOpen: false }));
@@ -409,7 +399,6 @@ export default function DocsView() {
     });
   };
 
-  // Action: Attach task
   const handleLinkTask = (taskId) => {
     if (!activeDoc) return;
     const currentLinked = activeDoc.linkedWorkItemIds || [];
@@ -417,26 +406,24 @@ export default function DocsView() {
       dispatch(
         updateDocAsync({
           id: activeDoc.id,
-          linkedWorkItemIds: [...currentLinked, taskId],
+          linkedWorkItemIds: [...currentLinked, taskId]
         })
       );
     }
     setShowLinkTaskDropdown(false);
   };
 
-  // Action: Detach task
   const handleUnlinkTask = (taskId) => {
     if (!activeDoc) return;
     const currentLinked = activeDoc.linkedWorkItemIds || [];
     dispatch(
       updateDocAsync({
         id: activeDoc.id,
-        linkedWorkItemIds: currentLinked.filter((id) => id !== taskId),
+        linkedWorkItemIds: currentLinked.filter((id) => id !== taskId)
       })
     );
   };
 
-  // Inline cursor helpers
   const insertAtCursor = (markdownText) => {
     const textarea = textareaRef.current;
     if (!textarea) return;
@@ -457,7 +444,6 @@ export default function DocsView() {
     }, 10);
   };
 
-  // Submit link modal
   const handleLinkModalSubmit = (e) => {
     e.preventDefault();
     if (linkUrl.trim()) {
@@ -469,7 +455,7 @@ export default function DocsView() {
 
   return (
     <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6 text-left">
-      {/* Top Header Row */}
+      {}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-md backdrop-blur-md">
         <div>
           <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-3">
@@ -483,20 +469,20 @@ export default function DocsView() {
           </p>
         </div>
         <div className="flex items-center gap-3">
-          {activeDoc && (
-            <button 
-              type="button"
-              onClick={handleExportDoc} 
-              className="px-5 py-2.5 bg-gradient-to-r from-sky-500 via-indigo-500 to-purple-600 hover:from-sky-400 hover:to-purple-500 text-white font-extrabold text-xs rounded-2xl shadow-md hover:shadow-indigo-500/20 hover:scale-105 transition-all cursor-pointer border-none flex items-center gap-2 active:scale-95"
-            >
+          {activeDoc &&
+          <button
+            type="button"
+            onClick={handleExportDoc}
+            className="px-5 py-2.5 bg-gradient-to-r from-sky-500 via-indigo-500 to-purple-600 hover:from-sky-400 hover:to-purple-500 text-white font-extrabold text-xs rounded-2xl shadow-md hover:shadow-indigo-500/20 hover:scale-105 transition-all cursor-pointer border-none flex items-center gap-2 active:scale-95">
+            
               <Share2 size={15} />
               <span>Belgeyi Dışa Aktar</span>
             </button>
-          )}
+          }
         </div>
       </div>
 
-      {/* TOP SECTION: Expanded Paginated Document Drawer & Filter Toolbar */}
+      {}
       <DocSidebar
         projects={projects}
         projectFilter={projectFilter}
@@ -511,14 +497,13 @@ export default function DocsView() {
         }}
         onDeleteDoc={handleDeletePage}
         getTextSnippet={getTextSnippet}
-        onOpenCreateModal={() => setIsCreateModalOpen(true)}
-      />
+        onOpenCreateModal={() => setIsCreateModalOpen(true)} />
 
-      {/* CENTER SECTION: Full-Width Rich Document Reader / Editor Workspace */}
+      {}
       <div className="w-full bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-md rounded-3xl p-6 sm:p-10 min-h-[550px] text-left">
-        {activeDoc ? (
-          <div className="flex flex-col h-full">
-            {/* Editor Header Panel */}
+        {activeDoc ?
+        <div className="flex flex-col h-full">
+            {}
             <div className="flex flex-wrap justify-between items-center border-b border-slate-100 dark:border-slate-800 pb-4 mb-6 gap-3">
               <div className="flex items-center gap-2">
                 <span className="text-xs font-black text-indigo-600 dark:text-indigo-400 uppercase tracking-widest bg-indigo-500/10 px-3 py-1 rounded-full border border-indigo-500/20">
@@ -526,126 +511,126 @@ export default function DocsView() {
                 </span>
               </div>
 
-              {/* Right Side: Action controls */}
+              {}
               <div className="flex items-center gap-3">
-                {/* Share option */}
-                {activeRole !== 'Guest' && (
-                  <button
-                    onClick={() =>
-                      dispatch(
-                        updateDocAsync({
-                          id: activeDoc.id,
-                          sharedWithGuest: !activeDoc.sharedWithGuest,
-                        })
-                      )
-                    }
-                    className={`text-xs font-bold px-3.5 py-2 rounded-xl border flex items-center gap-1.5 transition-all cursor-pointer ${
-                      activeDoc.sharedWithGuest
-                        ? 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border-cyan-500/30'
-                        : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700'
-                    }`}
-                  >
+                {}
+                {activeRole !== 'Guest' &&
+              <button
+                onClick={() =>
+                dispatch(
+                  updateDocAsync({
+                    id: activeDoc.id,
+                    sharedWithGuest: !activeDoc.sharedWithGuest
+                  })
+                )
+                }
+                className={`text-xs font-bold px-3.5 py-2 rounded-xl border flex items-center gap-1.5 transition-all cursor-pointer ${
+                activeDoc.sharedWithGuest ?
+                'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border-cyan-500/30' :
+                'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700'}`
+                }>
+                
                     <Share2 size={13} />
                     <span>{activeDoc.sharedWithGuest ? 'Paylaşıldı' : 'Gizli'}</span>
                   </button>
-                )}
+              }
 
-                {/* Edit/Done button */}
-                {activeRole !== 'Guest' && (
-                  <button
-                    onClick={() => setEditMode(!editMode)}
-                    className={`text-xs font-extrabold px-4 py-2 rounded-xl border flex items-center gap-1.5 transition-all cursor-pointer shadow-xs ${
-                      editMode
-                        ? 'bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-500'
-                        : 'bg-indigo-600 text-white border-indigo-600 hover:bg-indigo-500'
-                    }`}
-                  >
-                    {editMode ? (
-                      <>
+                {}
+                {activeRole !== 'Guest' &&
+              <button
+                onClick={() => setEditMode(!editMode)}
+                className={`text-xs font-extrabold px-4 py-2 rounded-xl border flex items-center gap-1.5 transition-all cursor-pointer shadow-xs ${
+                editMode ?
+                'bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-500' :
+                'bg-indigo-600 text-white border-indigo-600 hover:bg-indigo-500'}`
+                }>
+                
+                    {editMode ?
+                <>
                         <Check size={14} />
                         <span>Tamamlandı</span>
-                      </>
-                    ) : (
-                      <>
+                      </> :
+
+                <>
                         <Edit size={14} />
                         <span>Düzenle</span>
                       </>
-                    )}
+                }
                   </button>
-                )}
+              }
               </div>
             </div>
 
-            {editMode ? (
-              <DocEditor
-                activeDoc={activeDoc}
-                textareaRef={textareaRef}
-                insertAtCursor={insertAtCursor}
-                showUserDropdown={showUserDropdown}
-                setShowUserDropdown={setShowUserDropdown}
-                showTaskDropdown={showTaskDropdown}
-                setShowTaskDropdown={setShowTaskDropdown}
-                people={people}
-                workItems={workItems}
-                onContentChange={(val) => dispatch(updateDocAsync({ id: activeDoc.id, content: val }))}
-                onTitleChange={(val) => dispatch(updateDocAsync({ id: activeDoc.id, title: val }))}
-                onOpenLinkModal={() => {
-                  setLinkTitle('');
-                  setLinkUrl('');
-                  setShowLinkModal(true);
-                }}
-                onAttachFile={handleAttachFile}
-                onDeleteAttachment={handleDeleteAttachment}
-              />
-            ) : activeDoc.isFile ? (
-              <div className="flex-1 flex flex-col min-h-0 overflow-y-auto gap-4">
+            {editMode ?
+          <DocEditor
+            activeDoc={activeDoc}
+            textareaRef={textareaRef}
+            insertAtCursor={insertAtCursor}
+            showUserDropdown={showUserDropdown}
+            setShowUserDropdown={setShowUserDropdown}
+            showTaskDropdown={showTaskDropdown}
+            setShowTaskDropdown={setShowTaskDropdown}
+            people={people}
+            workItems={workItems}
+            onContentChange={(val) => dispatch(updateDocAsync({ id: activeDoc.id, content: val }))}
+            onTitleChange={(val) => dispatch(updateDocAsync({ id: activeDoc.id, title: val }))}
+            onOpenLinkModal={() => {
+              setLinkTitle('');
+              setLinkUrl('');
+              setShowLinkModal(true);
+            }}
+            onAttachFile={handleAttachFile}
+            onDeleteAttachment={handleDeleteAttachment} /> :
+
+          activeDoc.isFile ?
+          <div className="flex-1 flex flex-col min-h-0 overflow-y-auto gap-4">
                 <DocFilePreview activeDoc={activeDoc} />
-                {activeDoc.content && activeDoc.content.trim() && (
-                  <div className="bg-slate-50 dark:bg-slate-800/60 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 mt-2">
+                {activeDoc.content && activeDoc.content.trim() &&
+            <div className="bg-slate-50 dark:bg-slate-800/60 p-6 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 mt-2">
                     <h5 className="text-xs font-black text-indigo-600 dark:text-indigo-400 uppercase tracking-wider mb-3 text-left">
                       📝 Belge Açıklaması / Metin İçeriği
                     </h5>
                     <DocPreview
-                      activeDoc={activeDoc}
-                      workItems={workItems}
-                      people={people}
-                      hoveredTask={hoveredTask}
-                      setHoveredTask={setHoveredTask}
-                      onToggleChecklist={handleToggleChecklist}
-                    />
-                  </div>
-                )}
-              </div>
-            ) : (
-              <DocPreview
                 activeDoc={activeDoc}
                 workItems={workItems}
                 people={people}
                 hoveredTask={hoveredTask}
                 setHoveredTask={setHoveredTask}
-                onToggleChecklist={handleToggleChecklist}
-              />
-            )}
-          </div>
-        ) : (
-          <div className="flex-1 flex flex-col items-center justify-center text-slate-400 py-20 text-center">
+                onToggleChecklist={handleToggleChecklist} />
+              
+                  </div>
+            }
+              </div> :
+
+          <DocPreview
+            activeDoc={activeDoc}
+            workItems={workItems}
+            people={people}
+            hoveredTask={hoveredTask}
+            setHoveredTask={setHoveredTask}
+            onToggleChecklist={handleToggleChecklist} />
+
+          }
+          </div> :
+
+        <div className="flex-1 flex flex-col items-center justify-center text-slate-400 py-20 text-center">
             <div className="w-16 h-16 rounded-3xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center mb-4">
               <BookOpen size={32} className="text-slate-400 animate-pulse" />
             </div>
             <h3 className="text-base font-extrabold text-slate-700 dark:text-slate-200">Görüntülenecek Belge Seçilmedi</h3>
             <p className="text-xs font-medium text-slate-400 mt-1 max-w-sm">Yukarıdaki listeden bir belge seçin veya hemen yeni bir belge oluşturun.</p>
-            <button 
-              onClick={handleCreatePage} 
-              className="mt-5 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs rounded-xl shadow-md hover:scale-105 transition-all cursor-pointer border-none flex items-center gap-2"
-            >
+            <button
+            onClick={handleCreatePage}
+            className="mt-5 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs rounded-xl shadow-md hover:scale-105 transition-all cursor-pointer border-none flex items-center gap-2">
+            
               <Plus size={14} />
               <span>Yeni Belge Oluştur</span>
             </button>
           </div>
-        )}
+        }
       </div>
 
-      {/* BOTTOM SECTION: 2 Wide Equal Columns (Linked Work Items & Page Comments) */}
+      {}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full items-stretch">
         <DocLinkedItems
           activeDoc={activeDoc}
@@ -655,8 +640,7 @@ export default function DocsView() {
           showLinkTaskDropdown={showLinkTaskDropdown}
           setShowLinkTaskDropdown={setShowLinkTaskDropdown}
           onLinkTask={handleLinkTask}
-          onUnlinkTask={handleUnlinkTask}
-        />
+          onUnlinkTask={handleUnlinkTask} />
 
         <DocComments
           activeDoc={activeDoc}
@@ -666,8 +650,8 @@ export default function DocsView() {
           currentUser={currentUser}
           activeRole={activeRole}
           onEditComment={handleEditComment}
-          onDeleteComment={handleDeleteComment}
-        />
+          onDeleteComment={handleDeleteComment} />
+        
       </div>
 
       <DocLinkModal
@@ -677,24 +661,22 @@ export default function DocsView() {
         linkTitle={linkTitle}
         setLinkTitle={setLinkTitle}
         linkUrl={linkUrl}
-        setLinkUrl={setLinkUrl}
-      />
+        setLinkUrl={setLinkUrl} />
 
       <ConfirmModal
         isOpen={confirmDialog.isOpen}
         title={confirmDialog.title}
         message={confirmDialog.message}
         onConfirm={confirmDialog.onConfirm}
-        onCancel={() => setConfirmDialog((prev) => ({ ...prev, isOpen: false }))}
-      />
+        onCancel={() => setConfirmDialog((prev) => ({ ...prev, isOpen: false }))} />
 
       <CreateDocModal
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}
         onSubmit={handleCreateDocSubmit}
         projects={projects}
-        projectFilter={projectFilter}
-      />
-    </div>
-  );
+        projectFilter={projectFilter} />
+      
+    </div>);
+
 }

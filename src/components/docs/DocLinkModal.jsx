@@ -25,8 +25,8 @@ export default function DocLinkModal({
               placeholder="Örn. Detaylı Rapor"
               value={linkTitle}
               onChange={(e) => setLinkTitle(e.target.value)}
-              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-700 outline-none focus:border-brand-teal"
-            />
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-700 outline-none focus:border-brand-teal" />
+            
           </div>
           <div>
             <label className="block text-[9px] font-bold text-slate-400 uppercase tracking-wider mb-1">
@@ -37,27 +37,27 @@ export default function DocLinkModal({
               placeholder="Örn. https://example.com"
               value={linkUrl}
               onChange={(e) => setLinkUrl(e.target.value)}
-              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-700 outline-none focus:border-brand-teal"
-            />
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-700 outline-none focus:border-brand-teal" />
+            
           </div>
         </div>
         <div className="flex justify-end gap-2 text-xs">
           <button
             type="button"
             onClick={onClose}
-            className="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-500 font-medium cursor-pointer bg-transparent"
-          >
+            className="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-500 font-medium cursor-pointer bg-transparent">
+            
             İptal
           </button>
           <button
             type="button"
             onClick={onSubmit}
-            className="premium-btn py-1.5 px-3 text-xs"
-          >
+            className="premium-btn py-1.5 px-3 text-xs">
+            
             Ekle
           </button>
         </div>
       </div>
-    </div>
-  );
+    </div>);
+
 }

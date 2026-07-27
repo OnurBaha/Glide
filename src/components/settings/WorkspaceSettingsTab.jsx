@@ -20,8 +20,8 @@ export default function WorkspaceSettingsTab({
             required
             value={workspaceForm.workspaceName}
             onChange={(e) => setWorkspaceForm({ ...workspaceForm, workspaceName: e.target.value })}
-            className="px-3.5 py-2 text-xs bg-white border border-slate-200 rounded-xl outline-none focus:border-[#0f4c5c] text-slate-700"
-          />
+            className="px-3.5 py-2 text-xs bg-white border border-slate-200 rounded-xl outline-none focus:border-[#0f4c5c] text-slate-700" />
+          
         </div>
 
         <div className="flex flex-col gap-1.5">
@@ -31,8 +31,8 @@ export default function WorkspaceSettingsTab({
             required
             value={workspaceForm.workspaceSlug}
             onChange={(e) => setWorkspaceForm({ ...workspaceForm, workspaceSlug: e.target.value.toLowerCase().replace(/\s+/g, '-') })}
-            className="px-3.5 py-2 text-xs bg-white border border-slate-200 rounded-xl outline-none focus:border-[#0f4c5c] font-mono text-slate-500"
-          />
+            className="px-3.5 py-2 text-xs bg-white border border-slate-200 rounded-xl outline-none focus:border-[#0f4c5c] font-mono text-slate-500" />
+          
         </div>
       </div>
 
@@ -43,8 +43,8 @@ export default function WorkspaceSettingsTab({
           required
           value={workspaceForm.workspaceOrg}
           onChange={(e) => setWorkspaceForm({ ...workspaceForm, workspaceOrg: e.target.value })}
-          className="px-3.5 py-2 text-xs bg-white border border-slate-200 rounded-xl outline-none focus:border-[#0f4c5c] text-slate-700"
-        />
+          className="px-3.5 py-2 text-xs bg-white border border-slate-200 rounded-xl outline-none focus:border-[#0f4c5c] text-slate-700" />
+        
       </div>
 
       <div className="border-t border-slate-100 pt-5 flex justify-end">
@@ -52,6 +52,6 @@ export default function WorkspaceSettingsTab({
           Değişiklikleri Kaydet
         </button>
       </div>
-    </form>
-  );
+    </form>);
+
 }

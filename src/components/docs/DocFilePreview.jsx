@@ -51,28 +51,27 @@ export default function DocFilePreview({ activeDoc }) {
         <a
           href={fileData}
           download={fileName}
-          className="premium-btn text-[10px] py-2 px-3.5 flex items-center gap-1.5 shadow-sm border border-transparent"
-        >
+          className="premium-btn text-[10px] py-2 px-3.5 flex items-center gap-1.5 shadow-sm border border-transparent">
+          
           <Download size={12} />
           <span>İndir</span>
         </a>
       </div>
 
       <div className="flex-1 flex items-center justify-center min-h-0 bg-slate-100/30 rounded-2xl border border-slate-200/50 p-4 overflow-auto">
-        {isImage ? (
-          <img
-            src={fileData}
-            alt={fileName}
-            className="max-w-full max-h-full object-contain rounded-xl shadow-sm border border-white"
-          />
-        ) : isPdf ? (
-          <iframe
-            src={fileData}
-            title={fileName}
-            className="w-full h-full min-h-[400px] border-none rounded-xl bg-white shadow-xs"
-          />
-        ) : (
-          <div className="text-center py-12 flex flex-col items-center gap-3">
+        {isImage ?
+        <img
+          src={fileData}
+          alt={fileName}
+          className="max-w-full max-h-full object-contain rounded-xl shadow-sm border border-white" /> :
+
+        isPdf ?
+        <iframe
+          src={fileData}
+          title={fileName}
+          className="w-full h-full min-h-[400px] border-none rounded-xl bg-white shadow-xs" /> :
+
+        <div className="text-center py-12 flex flex-col items-center gap-3">
             <div className="w-16 h-16 bg-white border border-slate-200/80 rounded-2xl flex items-center justify-center shadow-xs">
               {getFileIcon()}
             </div>
@@ -81,16 +80,16 @@ export default function DocFilePreview({ activeDoc }) {
               <p className="text-[10px] text-slate-400 mt-1">Dosyayı görüntülemek veya kullanmak için bilgisayarınıza indirebilirsiniz.</p>
             </div>
             <a
-              href={fileData}
-              download={fileName}
-              className="premium-btn text-xs px-4 py-2 mt-2"
-            >
+            href={fileData}
+            download={fileName}
+            className="premium-btn text-xs px-4 py-2 mt-2">
+            
               <Download size={14} className="mr-1.5" />
               <span>Dosyayı İndir</span>
             </a>
           </div>
-        )}
+        }
       </div>
-    </div>
-  );
+    </div>);
+
 }

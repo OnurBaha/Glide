@@ -12,24 +12,24 @@ export default function ProfileProjects({ userProjects }) {
         Üyesi Olduğunuz Projeler
       </h3>
 
-      {userProjects.length === 0 ? (
-        <div className="text-center py-6">
+      {userProjects.length === 0 ?
+      <div className="text-center py-6">
           <span className="text-xs text-slate-400 font-medium">Kayıtlı herhangi bir proje üyeliği bulunamadı.</span>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {userProjects.map((project) => (
-            <div
-              key={project.id}
-              onClick={() => navigate('/projeler', { state: { selectedProjectId: project.id } })}
-              className="p-4 bg-slate-50/30 border border-white hover:border-slate-200 rounded-2xl flex flex-col justify-between hover:bg-white/80 transition-all duration-200 shadow-sm cursor-pointer"
-            >
+        </div> :
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {userProjects.map((project) =>
+        <div
+          key={project.id}
+          onClick={() => navigate('/projeler', { state: { selectedProjectId: project.id } })}
+          className="p-4 bg-slate-50/30 border border-white hover:border-slate-200 rounded-2xl flex flex-col justify-between hover:bg-white/80 transition-all duration-200 shadow-sm cursor-pointer">
+          
               <div>
                 <div className="flex items-center gap-3">
                   <div
-                    className="w-8 h-8 rounded-lg flex items-center justify-center text-white text-xs font-bold shadow-sm"
-                    style={{ backgroundColor: project.color }}
-                  >
+                className="w-8 h-8 rounded-lg flex items-center justify-center text-white text-xs font-bold shadow-sm"
+                style={{ backgroundColor: project.color }}>
+                
                     {project.icon}
                   </div>
                   <div>
@@ -47,9 +47,9 @@ export default function ProfileProjects({ userProjects }) {
                 <span className="text-brand-teal font-bold uppercase">{project.status}</span>
               </div>
             </div>
-          ))}
+        )}
         </div>
-      )}
-    </div>
-  );
+      }
+    </div>);
+
 }

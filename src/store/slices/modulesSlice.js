@@ -104,28 +104,28 @@ const modulesSlice = createSlice({
   },
   reducers: {},
   extraReducers: (builder) => {
-    builder
-      .addCase(fetchModules.pending, (state) => {
-        state.status = 'loading';
-        state.error = null;
-      })
-      .addCase(fetchModules.fulfilled, (state, action) => {
-        state.status = 'succeeded';
-        state.list = action.payload;
-      })
-      .addCase(fetchModules.rejected, (state, action) => {
-        state.status = 'failed';
-        state.error = action.payload;
-      })
-      .addCase(createModule.fulfilled, (state, action) => {
-        state.list.push(action.payload);
-      })
-      .addCase(updateModule.fulfilled, (state, action) => {
-        const idx = state.list.findIndex(m => m.id === action.payload.id);
-        if (idx !== -1) {
-          state.list[idx] = { ...state.list[idx], ...action.payload };
-        }
-      });
+    builder.
+    addCase(fetchModules.pending, (state) => {
+      state.status = 'loading';
+      state.error = null;
+    }).
+    addCase(fetchModules.fulfilled, (state, action) => {
+      state.status = 'succeeded';
+      state.list = action.payload;
+    }).
+    addCase(fetchModules.rejected, (state, action) => {
+      state.status = 'failed';
+      state.error = action.payload;
+    }).
+    addCase(createModule.fulfilled, (state, action) => {
+      state.list.push(action.payload);
+    }).
+    addCase(updateModule.fulfilled, (state, action) => {
+      const idx = state.list.findIndex((m) => m.id === action.payload.id);
+      if (idx !== -1) {
+        state.list[idx] = { ...state.list[idx], ...action.payload };
+      }
+    });
   }
 });
 

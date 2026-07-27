@@ -10,7 +10,6 @@ export const statusTranslations = {
   'Planned': 'Planlandı'
 };
 
-// Calculate dynamic time range from modules list
 export const getDynamicTimeHorizon = (projectModules = [], timeframe = '6months') => {
   const now = new Date();
   let start = new Date(now.getFullYear(), now.getMonth() - 1, 1);
@@ -21,8 +20,7 @@ export const getDynamicTimeHorizon = (projectModules = [], timeframe = '6months'
     end = new Date(now.getFullYear(), 11, 31);
   }
 
-  // Expand horizon if project modules have earlier/later dates
-  projectModules.forEach(mod => {
+  projectModules.forEach((mod) => {
     if (mod.startDate) {
       const s = new Date(mod.startDate);
       if (s < start) start = new Date(s.getFullYear(), s.getMonth(), 1);
@@ -33,7 +31,6 @@ export const getDynamicTimeHorizon = (projectModules = [], timeframe = '6months'
     }
   });
 
-  // Build months array
   const months = [];
   let curr = new Date(start);
   while (curr <= end) {
@@ -58,8 +55,8 @@ export const getDynamicBarPosition = (startStr, endStr, horizon) => {
   const leftDays = (clampedStart - horizonStart) / (1000 * 60 * 60 * 24);
   const widthDays = Math.max((clampedEnd - clampedStart) / (1000 * 60 * 60 * 24) + 1, 3);
 
-  const left = Math.max(0, Math.min(100, (leftDays / totalDays) * 100));
-  const width = Math.max(2, Math.min(100 - left, (widthDays / totalDays) * 100));
+  const left = Math.max(0, Math.min(100, leftDays / totalDays * 100));
+  const width = Math.max(2, Math.min(100 - left, widthDays / totalDays * 100));
 
   return { left: `${left}%`, width: `${width}%` };
 };

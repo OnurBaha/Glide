@@ -3,12 +3,12 @@ import React from 'react';
 export default function SprintProgressRing({ percentage = 74, size = 160, strokeWidth = 14, label = "Tamamlandı" }) {
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
-  const strokeDashoffset = circumference - (percentage / 100) * circumference;
+  const strokeDashoffset = circumference - percentage / 100 * circumference;
 
   return (
     <div className="relative flex flex-col items-center justify-center">
       <svg width={size} height={size} className="transform -rotate-90">
-        {/* Track Circle */}
+        {}
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -16,9 +16,9 @@ export default function SprintProgressRing({ percentage = 74, size = 160, stroke
           stroke="currentColor"
           strokeWidth={strokeWidth}
           className="text-slate-100 dark:text-slate-800"
-          fill="transparent"
-        />
-        {/* Animated Gradient Progress Arc */}
+          fill="transparent" />
+        
+        {}
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -29,8 +29,8 @@ export default function SprintProgressRing({ percentage = 74, size = 160, stroke
           strokeDashoffset={strokeDashoffset}
           strokeLinecap="round"
           fill="transparent"
-          className="transition-all duration-1000 ease-out"
-        />
+          className="transition-all duration-1000 ease-out" />
+        
         <defs>
           <linearGradient id="indigoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#818cf8" />
@@ -40,7 +40,7 @@ export default function SprintProgressRing({ percentage = 74, size = 160, stroke
         </defs>
       </svg>
 
-      {/* Center Label */}
+      {}
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
         <span className="text-3xl font-black text-slate-900 dark:text-white tracking-tight leading-none">
           %{percentage}
@@ -49,6 +49,6 @@ export default function SprintProgressRing({ percentage = 74, size = 160, stroke
           {label}
         </span>
       </div>
-    </div>
-  );
+    </div>);
+
 }

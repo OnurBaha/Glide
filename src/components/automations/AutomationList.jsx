@@ -23,57 +23,56 @@ export default function AutomationList({
       </div>
 
       <div className="flex flex-col gap-3">
-        {automations.length === 0 ? (
-          <div className="text-center py-16 bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-700 border-dashed rounded-2xl text-slate-400 text-left px-6">
+        {automations.length === 0 ?
+        <div className="text-center py-16 bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-700 border-dashed rounded-2xl text-slate-400 text-left px-6">
             <span className="text-xs font-semibold block text-slate-600 dark:text-slate-300">Tanımlı kural bulunmuyor.</span>
             <p className="text-[10px] mt-1">İlk otomasyon kuralınızı oluşturmak için "Yeni Kural" butonunu kullanın.</p>
-          </div>
-        ) : (
-          automations.map((rule) => {
-            const isSelected = selectedRuleForTest && selectedRuleForTest.id === rule.id;
-            
-            const conditionVal = getAutomationConditionKey(rule);
+          </div> :
 
-            let parsedAction = rule.action;
-            let actionDetail = '';
-            
-            if (rule.action && typeof rule.action === 'object') {
-              parsedAction = rule.action.type;
-              if (parsedAction === 'send_slack_notification') {
-                actionDetail = rule.action.params?.channel || '#yazilim-ekibi';
-              } else if (parsedAction === 'assign_to_pm') {
-                actionDetail = rule.action.params?.pmName || 'PM (Belirtilmedi)';
-              } else if (parsedAction === 'update_fields' && rule.action.params?.assigneeId === 'u-1') {
-                actionDetail = 'Atanan Kullanıcı';
-                parsedAction = 'assign_to_pm';
-              } else if (parsedAction === 'change_state') {
-                actionDetail = rule.action.params?.status === 'review' ? 'Durumu İncelemede' : rule.action.params?.status;
-              } else if (parsedAction === 'add_labels') {
-                actionDetail = rule.action.params?.labels?.join(', ') || '';
-              } else if (parsedAction === 'convert_to_work_item') {
-                actionDetail = 'Backlog';
-              }
-            } else {
-              if (rule.action && rule.action.includes('slack')) {
-                parsedAction = 'send_slack_notification';
-                actionDetail = rule.actionParams?.channel || '#yazilim-ekibi';
-              } else if (rule.action && rule.action.includes('pm')) {
-                parsedAction = 'assign_to_pm';
-                actionDetail = rule.actionParams?.pmName || 'PM';
-              }
+        automations.map((rule) => {
+          const isSelected = selectedRuleForTest && selectedRuleForTest.id === rule.id;
+
+          const conditionVal = getAutomationConditionKey(rule);
+
+          let parsedAction = rule.action;
+          let actionDetail = '';
+
+          if (rule.action && typeof rule.action === 'object') {
+            parsedAction = rule.action.type;
+            if (parsedAction === 'send_slack_notification') {
+              actionDetail = rule.action.params?.channel || '#yazilim-ekibi';
+            } else if (parsedAction === 'assign_to_pm') {
+              actionDetail = rule.action.params?.pmName || 'PM (Belirtilmedi)';
+            } else if (parsedAction === 'update_fields' && rule.action.params?.assigneeId === 'u-1') {
+              actionDetail = 'Atanan Kullanıcı';
+              parsedAction = 'assign_to_pm';
+            } else if (parsedAction === 'change_state') {
+              actionDetail = rule.action.params?.status === 'review' ? 'Durumu İncelemede' : rule.action.params?.status;
+            } else if (parsedAction === 'add_labels') {
+              actionDetail = rule.action.params?.labels?.join(', ') || '';
+            } else if (parsedAction === 'convert_to_work_item') {
+              actionDetail = 'Backlog';
             }
+          } else {
+            if (rule.action && rule.action.includes('slack')) {
+              parsedAction = 'send_slack_notification';
+              actionDetail = rule.actionParams?.channel || '#yazilim-ekibi';
+            } else if (rule.action && rule.action.includes('pm')) {
+              parsedAction = 'assign_to_pm';
+              actionDetail = rule.actionParams?.pmName || 'PM';
+            }
+          }
 
-            return (
-              <div 
-                key={rule.id}
-                onClick={() => onSelectRuleForTest(rule)}
-                className={`p-4.5 rounded-2xl border transition-all duration-200 cursor-pointer flex flex-col gap-3 bg-white dark:bg-slate-800/60 text-left ${
-                  isSelected 
-                    ? 'border-sky-500 ring-1 ring-sky-500/20 shadow-xs' 
-                    : 'border-slate-100 dark:border-slate-700/50 hover:border-slate-200 dark:hover:border-slate-600 hover:shadow-xs'
-                }`}
-              >
-                
+          return (
+            <div
+              key={rule.id}
+              onClick={() => onSelectRuleForTest(rule)}
+              className={`p-4.5 rounded-2xl border transition-all duration-200 cursor-pointer flex flex-col gap-3 bg-white dark:bg-slate-800/60 text-left ${
+              isSelected ?
+              'border-sky-500 ring-1 ring-sky-500/20 shadow-xs' :
+              'border-slate-100 dark:border-slate-700/50 hover:border-slate-200 dark:hover:border-slate-600 hover:shadow-xs'}`
+              }>
+
                 <div className="flex justify-between items-start gap-4">
                   <div className="flex items-center gap-2">
                     <span className={`w-2 h-2 rounded-full ${rule.active ? 'bg-sky-400 animate-pulse' : 'bg-slate-500'}`}></span>
@@ -81,23 +80,23 @@ export default function AutomationList({
                   </div>
                   
                   <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
-                    <button 
-                      type="button"
-                      onClick={() => onToggleActive(rule.id)}
-                      className={`p-1 rounded-lg transition-colors border-none bg-transparent cursor-pointer ${
-                        rule.active ? 'text-sky-400 hover:bg-white/10' : 'text-slate-500 hover:bg-white/10'
-                      }`}
-                      title={rule.active ? "Devre Dışı Bırak" : "Etkinleştir"}
-                    >
+                    <button
+                    type="button"
+                    onClick={() => onToggleActive(rule.id)}
+                    className={`p-1 rounded-lg transition-colors border-none bg-transparent cursor-pointer ${
+                    rule.active ? 'text-sky-400 hover:bg-white/10' : 'text-slate-500 hover:bg-white/10'}`
+                    }
+                    title={rule.active ? "Devre Dışı Bırak" : "Etkinleştir"}>
+                    
                       {rule.active ? <ToggleRight size={22} /> : <ToggleLeft size={22} />}
                     </button>
                     
-                    <button 
-                      type="button"
-                      onClick={() => onDeleteRule(rule.id)}
-                      className="text-slate-500 hover:text-red-400 p-1 hover:bg-rose-500/10 rounded-lg transition-colors border-none bg-transparent cursor-pointer"
-                      title="Sil"
-                    >
+                    <button
+                    type="button"
+                    onClick={() => onDeleteRule(rule.id)}
+                    className="text-slate-500 hover:text-red-400 p-1 hover:bg-rose-500/10 rounded-lg transition-colors border-none bg-transparent cursor-pointer"
+                    title="Sil">
+                    
                       <Trash2 size={13} />
                     </button>
                   </div>
@@ -116,16 +115,16 @@ export default function AutomationList({
                   <span className="bg-sky-500/10 border border-sky-500/20 px-2 py-0.5 rounded shadow-xs text-sky-300 font-medium flex items-center gap-1">
                     {getActionIcon(parsedAction, rule)}
                     <span>{getActionLabel(parsedAction, rule)}</span>
-                    {actionDetail && (
-                      <span className="text-[9px] text-slate-400 font-mono font-medium">({actionDetail})</span>
-                    )}
+                    {actionDetail &&
+                  <span className="text-[9px] text-slate-400 font-mono font-medium">({actionDetail})</span>
+                  }
                   </span>
                 </div>
-              </div>
-            );
-          })
-        )}
+              </div>);
+
+        })
+        }
       </div>
-    </div>
-  );
+    </div>);
+
 }

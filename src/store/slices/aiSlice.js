@@ -32,13 +32,13 @@ const aiSlice = createSlice({
   initialState: {
     promptHistory: [],
     chatMessages: [
-      {
-        sender: 'ai',
-        text: 'Merhaba! Ben Glide Yapay Zeka Yardımcınız. Proje gidişatını analiz edebilir, haftalık ilerleme raporu hazırlayabilir veya projenize yeni görevler ekleyebilirim. Nasıl yardımcı olabilirim?',
-        timestamp: formatTime(),
-        isInitial: true
-      }
-    ],
+    {
+      sender: 'ai',
+      text: 'Merhaba! Ben Glide Yapay Zeka Yardımcınız. Proje gidişatını analiz edebilir, haftalık ilerleme raporu hazırlayabilir veya projenize yeni görevler ekleyebilirim. Nasıl yardımcı olabilirim?',
+      timestamp: formatTime(),
+      isInitial: true
+    }],
+
     loading: false,
     error: null
   },
@@ -75,97 +75,97 @@ const aiSlice = createSlice({
         lastMsg.text = action.payload;
       }
     },
-    
+
     clearChatHistory: (state) => {
       state.chatMessages = [
+      {
+        sender: 'ai',
+        text: 'Merhaba! Ben Glide Yapay Zeka Yardımcınız. Proje gidişatını analiz edebilir, haftalık ilerleme raporu hazırlayabilir veya projenize yeni görevler ekleyebilirim. Nasıl yardımcı olabilirim?',
+        timestamp: formatTime(),
+        isInitial: true
+      }];
+
+    },
+    loadHistoryInteraction: (state, action) => {
+      state.chatMessages = [
+      {
+        sender: 'user',
+        text: action.payload.prompt,
+        timestamp: formatTime()
+      },
+      {
+        sender: 'ai',
+        text: action.payload.response,
+        timestamp: formatTime()
+      }];
+
+    }
+  },
+  extraReducers: (builder) => {
+    builder.
+    addCase(fetchAiInteractions.pending, (state) => {
+      state.loading = true;
+    }).
+    addCase(fetchAiInteractions.fulfilled, (state, action) => {
+      state.loading = false;
+      const data = action.payload;
+      if (data && data.length > 0) {
+
+        const unique = [];
+        const seen = new Set();
+        for (const item of data) {
+          if (item.prompt && !seen.has(item.prompt)) {
+            seen.add(item.prompt);
+            unique.push({ id: item.id, prompt: item.prompt, response: item.response });
+          }
+        }
+        state.promptHistory = unique.slice(0, 8);
+
+        state.chatMessages = [
         {
           sender: 'ai',
           text: 'Merhaba! Ben Glide Yapay Zeka Yardımcınız. Proje gidişatını analiz edebilir, haftalık ilerleme raporu hazırlayabilir veya projenize yeni görevler ekleyebilirim. Nasıl yardımcı olabilirim?',
           timestamp: formatTime(),
           isInitial: true
+        }];
+
+      }
+    }).
+    addCase(fetchAiInteractions.rejected, (state, action) => {
+      state.loading = false;
+      state.error = action.error.message;
+    }).
+    addCase(addAiInteractionAsync.fulfilled, (state, action) => {
+      if (action.meta.arg?.isStreaming) {
+        const lastMsg = state.chatMessages[state.chatMessages.length - 1];
+        if (lastMsg && lastMsg.sender === 'ai') {
+          lastMsg.timestamp = formatTime(action.payload.createdAt);
         }
-      ];
-    },
-    loadHistoryInteraction: (state, action) => {
-      state.chatMessages = [
-        {
+      } else {
+        state.chatMessages.push({
           sender: 'user',
           text: action.payload.prompt,
-          timestamp: formatTime()
-        },
-        {
+          timestamp: formatTime(action.payload.createdAt)
+        });
+        state.chatMessages.push({
           sender: 'ai',
           text: action.payload.response,
-          timestamp: formatTime()
-        }
-      ];
-    }
-  },
-  extraReducers: (builder) => {
-    builder
-      .addCase(fetchAiInteractions.pending, (state) => {
-        state.loading = true;
-      })
-      .addCase(fetchAiInteractions.fulfilled, (state, action) => {
-        state.loading = false;
-        const data = action.payload;
-        if (data && data.length > 0) {
-          
-          const unique = [];
-          const seen = new Set();
-          for (const item of data) {
-            if (item.prompt && !seen.has(item.prompt)) {
-              seen.add(item.prompt);
-              unique.push({ id: item.id, prompt: item.prompt, response: item.response });
-            }
-          }
-          state.promptHistory = unique.slice(0, 8);
+          timestamp: formatTime(action.payload.createdAt)
+        });
+      }
 
-          state.chatMessages = [
-            {
-              sender: 'ai',
-              text: 'Merhaba! Ben Glide Yapay Zeka Yardımcınız. Proje gidişatını analiz edebilir, haftalık ilerleme raporu hazırlayabilir veya projenize yeni görevler ekleyebilirim. Nasıl yardımcı olabilirim?',
-              timestamp: formatTime(),
-              isInitial: true
-            }
-          ];
+      const exists = state.promptHistory.some((item) => item.prompt === action.payload.prompt);
+      if (!exists) {
+        state.promptHistory.unshift({
+          id: action.payload.id,
+          prompt: action.payload.prompt,
+          response: action.payload.response
+        });
+        if (state.promptHistory.length > 8) {
+          state.promptHistory.pop();
         }
-      })
-      .addCase(fetchAiInteractions.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.error.message;
-      })
-      .addCase(addAiInteractionAsync.fulfilled, (state, action) => {
-        if (action.meta.arg?.isStreaming) {
-          const lastMsg = state.chatMessages[state.chatMessages.length - 1];
-          if (lastMsg && lastMsg.sender === 'ai') {
-            lastMsg.timestamp = formatTime(action.payload.createdAt);
-          }
-        } else {
-          state.chatMessages.push({
-            sender: 'user',
-            text: action.payload.prompt,
-            timestamp: formatTime(action.payload.createdAt)
-          });
-          state.chatMessages.push({
-            sender: 'ai',
-            text: action.payload.response,
-            timestamp: formatTime(action.payload.createdAt)
-          });
-        }
-        
-        const exists = state.promptHistory.some(item => item.prompt === action.payload.prompt);
-        if (!exists) {
-          state.promptHistory.unshift({
-            id: action.payload.id,
-            prompt: action.payload.prompt,
-            response: action.payload.response
-          });
-          if (state.promptHistory.length > 8) {
-            state.promptHistory.pop();
-          }
-        }
-      });
+      }
+    });
   }
 });
 

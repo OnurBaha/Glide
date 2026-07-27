@@ -15,11 +15,11 @@ export function parseJsonContent(text) {
     return JSON.parse(cleanText);
   } catch (e) {
     try {
-      
-      let cleaned = cleanText
-        .replace(/,\s*([\]}])/g, '$1')
-        .replace(/'([^']*)'\s*:/g, '"$1":')
-        .replace(/:\s*'([^']*)'/g, ':"$1"');
+
+      let cleaned = cleanText.
+      replace(/,\s*([\]}])/g, '$1').
+      replace(/'([^']*)'\s*:/g, '"$1":').
+      replace(/:\s*'([^']*)'/g, ':"$1"');
       return JSON.parse(cleaned);
     } catch (e2) {
       throw e2;
@@ -28,8 +28,8 @@ export function parseJsonContent(text) {
 }
 
 function generateDynamicMockResponse(messages) {
-  const systemMsg = messages.find(m => m.role === 'system')?.content || "";
-  const userMsg = messages.find(m => m.role === 'user')?.content || "";
+  const systemMsg = messages.find((m) => m.role === 'system')?.content || "";
+  const userMsg = messages.find((m) => m.role === 'user')?.content || "";
 
   if (systemMsg.includes("PMO asistanısın")) {
     const nameMatch = userMsg.match(/giriş yapan ([^(]+)/);
@@ -69,8 +69,8 @@ function generateDynamicMockResponse(messages) {
 }
 
 function generateDynamicMockNonStreamResponse(messages) {
-  const systemMsg = messages.find(m => m.role === 'system')?.content || "";
-  const userMsg = messages.find(m => m.role === 'user')?.content || "";
+  const systemMsg = messages.find((m) => m.role === 'system')?.content || "";
+  const userMsg = messages.find((m) => m.role === 'user')?.content || "";
 
   if (systemMsg.includes("Break down") || systemMsg.includes("subtasks") || systemMsg.includes("task breakdown")) {
     const projMatch = systemMsg.match(/"id"\s*:\s*"([^"]+)"/);
@@ -79,31 +79,31 @@ function generateDynamicMockNonStreamResponse(messages) {
     const userId = userMatch ? userMatch[1] : "u-1";
 
     return JSON.stringify([
-      {
-        title: "Mimari Tasarım ve Veritabanı Şeması",
-        desc: "Veritabanı tablolarının oluşturulması ve API uç noktalarının şemasının çıkarılması.",
-        projectId: projId,
-        assigneeId: userId,
-        priority: "HIGH",
-        tags: ["backend"]
-      },
-      {
-        title: "Arayüz Tasarımı ve Responsive UI Geliştirilmesi",
-        desc: "Kullanıcı deneyimi yönergelerine uygun modern arayüz tasarımı ve kodlaması.",
-        projectId: projId,
-        assigneeId: userId,
-        priority: "MEDIUM",
-        tags: ["frontend"]
-      },
-      {
-        title: "Entegrasyon Testleri ve Hata Giderme",
-        desc: "Sistem bileşenleri arası entegrasyon testlerinin yapılması.",
-        projectId: projId,
-        assigneeId: userId,
-        priority: "LOW",
-        tags: ["bug"]
-      }
-    ]);
+    {
+      title: "Mimari Tasarım ve Veritabanı Şeması",
+      desc: "Veritabanı tablolarının oluşturulması ve API uç noktalarının şemasının çıkarılması.",
+      projectId: projId,
+      assigneeId: userId,
+      priority: "HIGH",
+      tags: ["backend"]
+    },
+    {
+      title: "Arayüz Tasarımı ve Responsive UI Geliştirilmesi",
+      desc: "Kullanıcı deneyimi yönergelerine uygun modern arayüz tasarımı ve kodlaması.",
+      projectId: projId,
+      assigneeId: userId,
+      priority: "MEDIUM",
+      tags: ["frontend"]
+    },
+    {
+      title: "Entegrasyon Testleri ve Hata Giderme",
+      desc: "Sistem bileşenleri arası entegrasyon testlerinin yapılması.",
+      projectId: projId,
+      assigneeId: userId,
+      priority: "LOW",
+      tags: ["bug"]
+    }]
+    );
   }
 
   if (systemMsg.includes("triage") || systemMsg.includes("triage suggestion")) {
@@ -129,15 +129,15 @@ function generateDynamicMockNonStreamResponse(messages) {
     const userId = userMatch ? userMatch[1] : "";
 
     return JSON.stringify([
-      {
-        title: "Toplantı Kararlarının Uygulanması",
-        desc: "Toplantıda kararlaştırılan eylem maddelerinin takibi.",
-        assigneeId: userId,
-        projectId: projId,
-        priority: "MEDIUM",
-        dueDate: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]
-      }
-    ]);
+    {
+      title: "Toplantı Kararlarının Uygulanması",
+      desc: "Toplantıda kararlaştırılan eylem maddelerinin takibi.",
+      assigneeId: userId,
+      projectId: projId,
+      priority: "MEDIUM",
+      dueDate: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]
+    }]
+    );
   }
 
   if (systemMsg.includes("weekly status") || systemMsg.includes("weekly progress")) {
@@ -191,22 +191,22 @@ async function executeRequestInternal({ messages, stream = false, onChunk, onDon
           "Authorization": `Bearer ${token}`,
           "Content-Type": "application/json",
           "HTTP-Referer": aiConfig.siteUrl || "http://localhost:5173",
-          "X-Title": aiConfig.siteName || "Glide AI Assistant",
+          "X-Title": aiConfig.siteName || "Glide AI Assistant"
         },
         body: JSON.stringify({
           model: model,
           messages: messages,
           stream: stream,
           max_tokens: max_tokens || (stream ? 800 : 1000),
-          temperature: temperature !== undefined ? temperature : (stream ? 0.7 : 0.3),
-        }),
+          temperature: temperature !== undefined ? temperature : stream ? 0.7 : 0.3
+        })
       });
 
       if (!response.ok) {
         let errorDetails = "";
         try {
           errorDetails = await response.text();
-        } catch (_) { }
+        } catch (_) {}
         throw new Error(`AI API response status error: ${response.status}. Details: ${errorDetails}`);
       }
 
@@ -242,7 +242,7 @@ async function executeRequestInternal({ messages, stream = false, onChunk, onDon
                     totalStreamedLength += content.length;
                   }
                 } catch (e) {
-                  
+
                 }
               }
             }
@@ -261,7 +261,7 @@ async function executeRequestInternal({ messages, stream = false, onChunk, onDon
                   onChunk(content);
                   totalStreamedLength += content.length;
                 }
-              } catch (e) { }
+              } catch (e) {}
             }
           }
         }
@@ -315,82 +315,78 @@ export async function streamChatCompletion({ messages, onChunk, onDone, onError,
 
 export async function generateTaskBreakdown({ prompt, projects, people }) {
   const messages = [
-    {
-      role: "system",
-      content: `You are an agile PM. Break down: "${prompt}". 
-Available Projects: ${JSON.stringify(projects.map(p => ({ id: p.id, name: p.name })))}
-Team Members: ${JSON.stringify(people.map(p => ({ id: p.id, name: p.name })))}
+  {
+    role: "system",
+    content: `You are an agile PM. Break down: "${prompt}". 
+Available Projects: ${JSON.stringify(projects.map((p) => ({ id: p.id, name: p.name })))}
+Team Members: ${JSON.stringify(people.map((p) => ({ id: p.id, name: p.name })))}
 Return ONLY raw JSON array matching:
 [{"title": "task title", "desc": "description", "projectId": "match id", "assigneeId": "match id", "priority": "HIGH"|"MEDIUM"|"LOW", "tags": ["tag"]}]`
-    },
-    {
-      role: "user",
-      content: `Break down this feature goal: "${prompt}"`
-    }
-  ];
+  },
+  {
+    role: "user",
+    content: `Break down this feature goal: "${prompt}"`
+  }];
 
   const raw = await executeRequest({ messages, stream: false });
   return parseJsonContent(raw);
 }
 
 export async function generateProjectSummary({ project, workItems }) {
-  const pTasks = workItems.filter(t => t.projectId === project.id);
+  const pTasks = workItems.filter((t) => t.projectId === project.id);
   const total = pTasks.length;
-  const completed = pTasks.filter(t => t.status === "done").length;
-  const inProgress = pTasks.filter(t => t.status === "in_progress").length;
-  const todo = pTasks.filter(t => t.status === "todo").length;
-  const highPriority = pTasks.filter(t => t.priority === "HIGH" && t.status !== "done").length;
+  const completed = pTasks.filter((t) => t.status === "done").length;
+  const inProgress = pTasks.filter((t) => t.status === "in_progress").length;
+  const todo = pTasks.filter((t) => t.status === "todo").length;
+  const highPriority = pTasks.filter((t) => t.priority === "HIGH" && t.status !== "done").length;
 
   const messages = [
-    {
-      role: "system",
-      content: "You are a PM analyst. Summarize project status in Turkish markdown."
-    },
-    {
-      role: "user",
-      content: `Proje: ${project.name} (Durum: ${project.status}, Sağlık: ${project.health})
+  {
+    role: "system",
+    content: "You are a PM analyst. Summarize project status in Turkish markdown."
+  },
+  {
+    role: "user",
+    content: `Proje: ${project.name} (Durum: ${project.status}, Sağlık: ${project.health})
 İşler: Toplam ${total}, Biten ${completed}, Devam Eden ${inProgress}, Bekleyen ${todo}, Yüksek Öncelikli ${highPriority}`
-    }
-  ];
+  }];
 
   return await executeRequest({ messages, stream: false });
 }
 
 export async function generateWeeklyStatusReport({ projects, workItems }) {
   const total = workItems.length;
-  const completed = workItems.filter(t => t.status === "done").length;
-  const inProgress = workItems.filter(t => t.status === "in_progress").length;
+  const completed = workItems.filter((t) => t.status === "done").length;
+  const inProgress = workItems.filter((t) => t.status === "in_progress").length;
 
   const messages = [
-    {
-      role: "system",
-      content: "You are an agile PM consultant. Generate weekly status progress report in Turkish markdown."
-    },
-    {
-      role: "user",
-      content: `Projeler: ${projects.map(p => p.name).join(", ")}
+  {
+    role: "system",
+    content: "You are an agile PM consultant. Generate weekly status progress report in Turkish markdown."
+  },
+  {
+    role: "user",
+    content: `Projeler: ${projects.map((p) => p.name).join(", ")}
 Görevler: Toplam ${total}, Tamamlanan ${completed}, Devam Eden ${inProgress}`
-    }
-  ];
+  }];
 
   return await executeRequest({ messages, stream: false });
 }
 
 export async function getMeetingNotesToActions({ notes, projects, people }) {
   const messages = [
-    {
-      role: "system",
-      content: `You are an AI assistant. Extract action items from meeting notes.
-Available Projects: ${JSON.stringify(projects.map(p => ({ id: p.id, name: p.name })))}
-Available Members: ${JSON.stringify(people.map(p => ({ id: p.id, name: p.name })))}
+  {
+    role: "system",
+    content: `You are an AI assistant. Extract action items from meeting notes.
+Available Projects: ${JSON.stringify(projects.map((p) => ({ id: p.id, name: p.name })))}
+Available Members: ${JSON.stringify(people.map((p) => ({ id: p.id, name: p.name })))}
 Return ONLY raw JSON array matching:
 [{"title": "Action title", "desc": "description", "assigneeId": "member id", "projectId": "project id", "priority": "HIGH"|"MEDIUM"|"LOW", "dueDate": ""}]`
-    },
-    {
-      role: "user",
-      content: `Extract from notes:\n${notes}`
-    }
-  ];
+  },
+  {
+    role: "user",
+    content: `Extract from notes:\n${notes}`
+  }];
 
   const raw = await executeRequest({ messages, stream: false });
   return parseJsonContent(raw);
@@ -398,19 +394,18 @@ Return ONLY raw JSON array matching:
 
 export async function getTriageSuggestion({ title, desc, projects, people }) {
   const messages = [
-    {
-      role: "system",
-      content: `You are an IT triage AI. Triage the request.
-Available Projects: ${JSON.stringify(projects.map(p => ({ id: p.id, name: p.name })))}
-Available Members: ${JSON.stringify(people.map(p => ({ id: p.id, name: p.name })))}
+  {
+    role: "system",
+    content: `You are an IT triage AI. Triage the request.
+Available Projects: ${JSON.stringify(projects.map((p) => ({ id: p.id, name: p.name })))}
+Available Members: ${JSON.stringify(people.map((p) => ({ id: p.id, name: p.name })))}
 Return ONLY raw JSON object matching:
 {"priority": "HIGH"|"MEDIUM"|"LOW", "assigneeId": "id", "projectId": "id", "dueDate": "YYYY-MM-DD", "tags": ["tag"]}`
-    },
-    {
-      role: "user",
-      content: `Request: ${title}\nDescription: ${desc}`
-    }
-  ];
+  },
+  {
+    role: "user",
+    content: `Request: ${title}\nDescription: ${desc}`
+  }];
 
   const raw = await executeRequest({ messages, stream: false });
   return parseJsonContent(raw);

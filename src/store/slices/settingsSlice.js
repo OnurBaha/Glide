@@ -20,7 +20,7 @@ export const addWorkflowState = createAsyncThunk(
       const currentStates = state.settings.states || [];
       const id = name.toLowerCase().replace(/\s+/g, '_');
 
-      if (currentStates.some(s => s.id === id)) {
+      if (currentStates.some((s) => s.id === id)) {
         throw new Error('Workflow state already exists');
       }
 
@@ -45,7 +45,7 @@ export const removeWorkflowState = createAsyncThunk(
     try {
       const state = getState();
       const currentStates = state.settings.states || [];
-      const updatedStates = currentStates.filter(s => s.id !== id);
+      const updatedStates = currentStates.filter((s) => s.id !== id);
 
       await apiFetch('/settings', {
         method: 'PATCH',
@@ -103,7 +103,7 @@ export const removeLabel = createAsyncThunk(
   async (label, { getState, rejectWithValue }) => {
     try {
       const state = getState();
-      const updatedLabels = state.settings.labels.filter(l => l !== label);
+      const updatedLabels = state.settings.labels.filter((l) => l !== label);
 
       await apiFetch('/settings', {
         method: 'PATCH',
@@ -177,10 +177,10 @@ const settingsSlice = createSlice({
   name: 'settings',
   initialState: {
     states: [
-      { id: 'todo', name: 'Yapılacak', color: 'bg-gray-100 text-gray-800' },
-      { id: 'in_progress', name: 'Devam Ediyor', color: 'bg-blue-100 text-blue-800' },
-      { id: 'done', name: 'Tamamlandı', color: 'bg-green-100 text-green-800' }
-    ],
+    { id: 'todo', name: 'Yapılacak', color: 'bg-gray-100 text-gray-800' },
+    { id: 'in_progress', name: 'Devam Ediyor', color: 'bg-blue-100 text-blue-800' },
+    { id: 'done', name: 'Tamamlandı', color: 'bg-green-100 text-green-800' }],
+
     labels: ['IOS APP', 'UI/UX', 'ANDROID', 'WEB', 'BACKEND', 'BUG', 'TASK'],
     apiKey: 'pl_live_728f2da0bca1209fae48b8cd',
     workspaceName: 'Marmara Teknoloji Geliştirme Alanı',
@@ -195,49 +195,49 @@ const settingsSlice = createSlice({
   },
   reducers: {},
   extraReducers: (builder) => {
-    builder
-      .addCase(fetchSettings.pending, (state) => {
-        state.status = 'loading';
-        state.error = null;
-      })
-      .addCase(fetchSettings.fulfilled, (state, action) => {
-        return { ...state, ...action.payload, status: 'succeeded' };
-      })
-      .addCase(fetchSettings.rejected, (state, action) => {
-        state.status = 'failed';
-        state.error = action.payload;
-      })
-      .addCase(addWorkflowState.fulfilled, (state, action) => {
-        state.states.push(action.payload);
-      })
-      .addCase(removeWorkflowState.fulfilled, (state, action) => {
-        state.states = action.payload; 
-      })
-      .addCase(reorderWorkflowStates.fulfilled, (state, action) => {
-        state.states = action.payload;
-      })
-      .addCase(addLabel.fulfilled, (state, action) => {
-        state.labels.push(action.payload);
-      })
-      .addCase(removeLabel.fulfilled, (state, action) => {
-        state.labels = state.labels.filter(l => l !== action.payload);
-      })
-      .addCase(updateApiKey.fulfilled, (state, action) => {
-        state.apiKey = action.payload;
-      })
-      .addCase(updateWorkspaceSettings.fulfilled, (state, action) => {
-        const { workspaceName, workspaceSlug, workspaceOrg } = action.payload;
-        if (workspaceName !== undefined) state.workspaceName = workspaceName;
-        if (workspaceSlug !== undefined) state.workspaceSlug = workspaceSlug;
-        if (workspaceOrg !== undefined) state.workspaceOrg = workspaceOrg;
-      })
-      .addCase(updateMockSettings.fulfilled, (state, action) => {
-        const { mockEnabled, mockDelay, mockUrl, mockWebhookUrl } = action.payload;
-        if (mockEnabled !== undefined) state.mockEnabled = mockEnabled;
-        if (mockDelay !== undefined) state.mockDelay = mockDelay;
-        if (mockUrl !== undefined) state.mockUrl = mockUrl;
-        if (mockWebhookUrl !== undefined) state.mockWebhookUrl = mockWebhookUrl;
-      });
+    builder.
+    addCase(fetchSettings.pending, (state) => {
+      state.status = 'loading';
+      state.error = null;
+    }).
+    addCase(fetchSettings.fulfilled, (state, action) => {
+      return { ...state, ...action.payload, status: 'succeeded' };
+    }).
+    addCase(fetchSettings.rejected, (state, action) => {
+      state.status = 'failed';
+      state.error = action.payload;
+    }).
+    addCase(addWorkflowState.fulfilled, (state, action) => {
+      state.states.push(action.payload);
+    }).
+    addCase(removeWorkflowState.fulfilled, (state, action) => {
+      state.states = action.payload;
+    }).
+    addCase(reorderWorkflowStates.fulfilled, (state, action) => {
+      state.states = action.payload;
+    }).
+    addCase(addLabel.fulfilled, (state, action) => {
+      state.labels.push(action.payload);
+    }).
+    addCase(removeLabel.fulfilled, (state, action) => {
+      state.labels = state.labels.filter((l) => l !== action.payload);
+    }).
+    addCase(updateApiKey.fulfilled, (state, action) => {
+      state.apiKey = action.payload;
+    }).
+    addCase(updateWorkspaceSettings.fulfilled, (state, action) => {
+      const { workspaceName, workspaceSlug, workspaceOrg } = action.payload;
+      if (workspaceName !== undefined) state.workspaceName = workspaceName;
+      if (workspaceSlug !== undefined) state.workspaceSlug = workspaceSlug;
+      if (workspaceOrg !== undefined) state.workspaceOrg = workspaceOrg;
+    }).
+    addCase(updateMockSettings.fulfilled, (state, action) => {
+      const { mockEnabled, mockDelay, mockUrl, mockWebhookUrl } = action.payload;
+      if (mockEnabled !== undefined) state.mockEnabled = mockEnabled;
+      if (mockDelay !== undefined) state.mockDelay = mockDelay;
+      if (mockUrl !== undefined) state.mockUrl = mockUrl;
+      if (mockWebhookUrl !== undefined) state.mockWebhookUrl = mockWebhookUrl;
+    });
   }
 });
 

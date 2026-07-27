@@ -27,8 +27,8 @@ import {
   Filter,
   Sun,
   Moon,
-  Menu,
-} from 'lucide-react';
+  Menu } from
+'lucide-react';
 import { useTheme } from '../../hooks/useTheme';
 
 import { CREATE_OPTIONS } from '../../constants/layout';
@@ -66,20 +66,20 @@ export default function Header({ onToggleSidebar }) {
   const cycles = useSelector((state) => state.cycles?.list) || [];
 
   const visibleRequests = useMemo(() => {
-    return requests.filter(req => {
+    return requests.filter((req) => {
       if (req.deleted || req.archived) return false;
-      
+
       if (activeRole === 'Guest' && currentUser) {
         return req.requester === currentUser.id || req.requesterEmail === currentUser.email || req.createdBy === currentUser.id;
       }
 
       if (activeRole === 'Member' && currentUser) {
-        const proj = projects.find(p => p.id === req.projectId);
+        const proj = projects.find((p) => p.id === req.projectId);
         return proj && proj.members && proj.members.includes(currentUser.id);
       }
 
       if (activeRole === 'Project Manager' && currentUser) {
-        const creator = people.find(p => p.id === req.createdBy);
+        const creator = people.find((p) => p.id === req.createdBy);
         const isGuest = creator && creator.role === 'Guest';
         if (isGuest && !req.forwardedToPM) {
           return false;
@@ -91,9 +91,9 @@ export default function Header({ onToggleSidebar }) {
   }, [requests, activeRole, currentUser, projects, people]);
 
   const lowerQuery = query.toLowerCase().trim();
-  const filteredProjects = lowerQuery ? projects.filter((p) => p.name?.toLowerCase().includes(lowerQuery) || (p.key && p.key.toLowerCase().includes(lowerQuery))) : [];
-  const filteredWorkItems = lowerQuery ? workItems.filter((w) => w.title?.toLowerCase().includes(lowerQuery) || (w.key && w.key.toLowerCase().includes(lowerQuery))) : [];
-  const filteredPeople = lowerQuery ? people.filter((p) => p.name?.toLowerCase().includes(lowerQuery) || (p.email && p.email.toLowerCase().includes(lowerQuery))) : [];
+  const filteredProjects = lowerQuery ? projects.filter((p) => p.name?.toLowerCase().includes(lowerQuery) || p.key && p.key.toLowerCase().includes(lowerQuery)) : [];
+  const filteredWorkItems = lowerQuery ? workItems.filter((w) => w.title?.toLowerCase().includes(lowerQuery) || w.key && w.key.toLowerCase().includes(lowerQuery)) : [];
+  const filteredPeople = lowerQuery ? people.filter((p) => p.name?.toLowerCase().includes(lowerQuery) || p.email && p.email.toLowerCase().includes(lowerQuery)) : [];
   const filteredDocs = lowerQuery ? docs.filter((d) => d.title?.toLowerCase().includes(lowerQuery)) : [];
   const filteredRequests = lowerQuery ? requests.filter((r) => r.title?.toLowerCase().includes(lowerQuery)) : [];
   const filteredModules = lowerQuery ? modules.filter((m) => m.name?.toLowerCase().includes(lowerQuery)) : [];
@@ -136,7 +136,7 @@ export default function Header({ onToggleSidebar }) {
   }, [profileOpen]);
 
   const getInitials = (name) =>
-    (name || 'OD').split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+  (name || 'OD').split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2);
 
   const [readNotificationIds, setReadNotificationIds] = useState(() => {
     try {
@@ -146,15 +146,15 @@ export default function Header({ onToggleSidebar }) {
     }
   });
 
-  const myWorkItems = workItems.filter(t => t.assigneeId === currentUser?.id && t.status !== 'done');
-  const overdueCount = workItems.filter(t => {
+  const myWorkItems = workItems.filter((t) => t.assigneeId === currentUser?.id && t.status !== 'done');
+  const overdueCount = workItems.filter((t) => {
     if (t.status === 'done' || !t.dueDate) return false;
     return new Date(t.dueDate) < new Date();
   }).length;
 
   const dynamicNotifications = useMemo(() => {
     const list = [];
-    
+
     myWorkItems.forEach((item) => {
       const nid = `task-${item.id}`;
       list.push({
@@ -180,7 +180,7 @@ export default function Header({ onToggleSidebar }) {
       });
     }
 
-    cycles.filter(c => c.status === 'active').forEach((c) => {
+    cycles.filter((c) => c.status === 'active').forEach((c) => {
       const nid = `cycle-${c.id}`;
       list.push({
         id: nid,
@@ -193,7 +193,7 @@ export default function Header({ onToggleSidebar }) {
       });
     });
 
-    modules.filter(m => m.status === 'Completed').forEach((m) => {
+    modules.filter((m) => m.status === 'Completed').forEach((m) => {
       const nid = `mod-${m.id}`;
       list.push({
         id: nid,
@@ -232,17 +232,17 @@ export default function Header({ onToggleSidebar }) {
   };
 
   const handleMarkAllNotificationsAsRead = () => {
-    const allIds = dynamicNotifications.map(n => n.id);
+    const allIds = dynamicNotifications.map((n) => n.id);
     setReadNotificationIds(allIds);
     localStorage.setItem('read_notification_ids', JSON.stringify(allIds));
   };
 
-  const unreadCount = dynamicNotifications.filter(n => !n.read).length;
-  const intakeCount = visibleRequests.filter(req => req.status === 'pending').length;
+  const unreadCount = dynamicNotifications.filter((n) => !n.read).length;
+  const intakeCount = visibleRequests.filter((req) => req.status === 'pending').length;
 
   const roleLabelMap = {
     Admin: 'Yönetici', 'Project Manager': 'Proje Yöneticisi',
-    Member: 'Üye', Guest: 'Misafir',
+    Member: 'Üye', Guest: 'Misafir'
   };
 
   const handleRoleChange = (e) => {
@@ -265,8 +265,8 @@ export default function Header({ onToggleSidebar }) {
           <button
             onClick={onToggleSidebar}
             className="lg:hidden w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 flex items-center justify-center border border-white/10 transition-all cursor-pointer text-slate-300"
-            title="Menüyü Aç"
-          >
+            title="Menüyü Aç">
+            
             <Menu size={16} />
           </button>
 
@@ -288,27 +288,27 @@ export default function Header({ onToggleSidebar }) {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onFocus={() => setSearchFocused(true)}
-              className="w-36 focus:w-44 sm:w-60 sm:focus:w-72 pl-9 pr-4 py-1.5 text-[12px] bg-white/5 focus:bg-slate-900/90 border border-white/10 focus:border-sky-500/40 rounded-xl outline-none text-slate-100 placeholder-slate-400 transition-all shadow-sm"
-            />
-            {searchFocused && lowerQuery && (
-              <div className="absolute top-full left-0 mt-2 w-80 lg:w-96 glass-panel bg-slate-900/95 rounded-2xl border border-white/10 shadow-2xl z-50 overflow-hidden"
-                style={{ animation: 'fadeSlideDown 0.18s ease' }}>
+              className="w-36 focus:w-44 sm:w-60 sm:focus:w-72 pl-9 pr-4 py-1.5 text-[12px] bg-white/5 focus:bg-slate-900/90 border border-white/10 focus:border-sky-500/40 rounded-xl outline-none text-slate-100 placeholder-slate-400 transition-all shadow-sm" />
+            
+            {searchFocused && lowerQuery &&
+            <div className="absolute top-full left-0 mt-2 w-80 lg:w-96 glass-panel bg-slate-900/95 rounded-2xl border border-white/10 shadow-2xl z-50 overflow-hidden"
+            style={{ animation: 'fadeSlideDown 0.18s ease' }}>
                 <div className="max-h-[400px] overflow-y-auto p-2 scrollbar-thin scrollbar-thumb-slate-600">
-                  {!hasSearchResults ? (
-                    <div className="flex flex-col items-center justify-center py-8 text-center">
+                  {!hasSearchResults ?
+                <div className="flex flex-col items-center justify-center py-8 text-center">
                       <div className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center mb-3">
                         <Search size={18} className="text-slate-400" />
                       </div>
                       <p className="text-sm font-semibold text-slate-200">Sonuç bulunamadı</p>
                       <p className="text-xs text-slate-400 mt-1">Lütfen farklı bir kelime deneyin.</p>
-                    </div>
-                  ) : (
-                    <div className="flex flex-col gap-2 p-1">
-                      {filteredProjects.length > 0 && (
-                        <div>
+                    </div> :
+
+                <div className="flex flex-col gap-2 p-1">
+                      {filteredProjects.length > 0 &&
+                  <div>
                           <h3 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest px-2 mb-1 mt-1">Projeler</h3>
-                          {filteredProjects.map((p) => (
-                            <div key={p.id} onClick={() => { navigate('/projeler'); setSearchFocused(false); setQuery(''); }} className="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-white/10 cursor-pointer transition-colors">
+                          {filteredProjects.map((p) =>
+                    <div key={p.id} onClick={() => {navigate('/projeler');setSearchFocused(false);setQuery('');}} className="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-white/10 cursor-pointer transition-colors">
                               <div className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 shadow-sm" style={{ backgroundColor: p.color || '#0ea5e9' }}>
                                 <FolderKanban size={13} className="text-white" />
                               </div>
@@ -317,15 +317,15 @@ export default function Header({ onToggleSidebar }) {
                                 {p.key && <p className="text-[10px] text-slate-400 truncate">{p.key}</p>}
                               </div>
                             </div>
-                          ))}
+                    )}
                         </div>
-                      )}
+                  }
 
-                      {filteredWorkItems.length > 0 && (
-                        <div>
+                      {filteredWorkItems.length > 0 &&
+                  <div>
                           <h3 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest px-2 mb-1 mt-2">İş Öğeleri</h3>
-                          {filteredWorkItems.map((w) => (
-                            <div key={w.id} onClick={() => { navigate('/is-ogeleri'); setSearchFocused(false); setQuery(''); }} className="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-white/10 cursor-pointer transition-colors">
+                          {filteredWorkItems.map((w) =>
+                    <div key={w.id} onClick={() => {navigate('/is-ogeleri');setSearchFocused(false);setQuery('');}} className="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-white/10 cursor-pointer transition-colors">
                               <div className="w-7 h-7 rounded-lg bg-indigo-500/20 flex items-center justify-center flex-shrink-0 border border-indigo-500/30 shadow-sm">
                                 <CheckSquare size={13} className="text-indigo-400" />
                               </div>
@@ -337,36 +337,36 @@ export default function Header({ onToggleSidebar }) {
                                 </div>
                               </div>
                             </div>
-                          ))}
+                    )}
                         </div>
-                      )}
+                  }
 
-                      {filteredPeople.length > 0 && (
-                        <div>
+                      {filteredPeople.length > 0 &&
+                  <div>
                           <h3 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest px-2 mb-1 mt-2">Kişiler</h3>
-                          {filteredPeople.map((user) => (
-                            <div key={user.id} onClick={() => { navigate('/ekip'); setSearchFocused(false); setQuery(''); }} className="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-white/10 cursor-pointer transition-colors">
-                              {user.avatar ? (
-                                <img src={user.avatar} alt="" className="w-7 h-7 rounded-full object-cover shadow-sm" />
-                              ) : (
-                                <div className="w-7 h-7 rounded-full bg-slate-700 flex items-center justify-center flex-shrink-0 border border-slate-600 shadow-sm">
+                          {filteredPeople.map((user) =>
+                    <div key={user.id} onClick={() => {navigate('/ekip');setSearchFocused(false);setQuery('');}} className="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-white/10 cursor-pointer transition-colors">
+                              {user.avatar ?
+                      <img src={user.avatar} alt="" className="w-7 h-7 rounded-full object-cover shadow-sm" /> :
+
+                      <div className="w-7 h-7 rounded-full bg-slate-700 flex items-center justify-center flex-shrink-0 border border-slate-600 shadow-sm">
                                   <User size={13} className="text-slate-300" />
                                 </div>
-                              )}
+                      }
                               <div className="flex-1 min-w-0">
                                 <p className="text-[12px] font-semibold text-slate-200 truncate">{user.name}</p>
                                 <p className="text-[10px] text-slate-400 truncate">{user.email}</p>
                               </div>
                             </div>
-                          ))}
+                    )}
                         </div>
-                      )}
+                  }
 
-                      {filteredDocs.length > 0 && (
-                        <div>
+                      {filteredDocs.length > 0 &&
+                  <div>
                           <h3 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest px-2 mb-1 mt-2">Dokümanlar</h3>
-                          {filteredDocs.map((d) => (
-                            <div key={d.id} onClick={() => { navigate('/dokumanlar'); setSearchFocused(false); setQuery(''); }} className="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-white/10 cursor-pointer transition-colors">
+                          {filteredDocs.map((d) =>
+                    <div key={d.id} onClick={() => {navigate('/dokumanlar');setSearchFocused(false);setQuery('');}} className="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-white/10 cursor-pointer transition-colors">
                               <div className="w-7 h-7 rounded-lg bg-orange-500/20 flex items-center justify-center flex-shrink-0 border border-orange-500/30 shadow-sm">
                                 <FileText size={13} className="text-orange-400" />
                               </div>
@@ -374,15 +374,15 @@ export default function Header({ onToggleSidebar }) {
                                 <p className="text-[12px] font-semibold text-slate-200 truncate">{d.title}</p>
                               </div>
                             </div>
-                          ))}
+                    )}
                         </div>
-                      )}
+                  }
 
-                      {filteredRequests.length > 0 && (
-                        <div>
+                      {filteredRequests.length > 0 &&
+                  <div>
                           <h3 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest px-2 mb-1 mt-2">Talepler</h3>
-                          {filteredRequests.map((r) => (
-                            <div key={r.id} onClick={() => { navigate('/talepler'); setSearchFocused(false); setQuery(''); }} className="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-white/10 cursor-pointer transition-colors">
+                          {filteredRequests.map((r) =>
+                    <div key={r.id} onClick={() => {navigate('/talepler');setSearchFocused(false);setQuery('');}} className="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-white/10 cursor-pointer transition-colors">
                               <div className="w-7 h-7 rounded-lg bg-rose-500/20 flex items-center justify-center flex-shrink-0 border border-rose-500/30 shadow-sm">
                                 <Inbox size={13} className="text-rose-400" />
                               </div>
@@ -391,15 +391,15 @@ export default function Header({ onToggleSidebar }) {
                                 <p className="text-[10px] text-slate-400 truncate">{r.requesterName || r.requester}</p>
                               </div>
                             </div>
-                          ))}
+                    )}
                         </div>
-                      )}
+                  }
 
-                      {filteredModules.length > 0 && (
-                        <div>
+                      {filteredModules.length > 0 &&
+                  <div>
                           <h3 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest px-2 mb-1 mt-2">Modüller</h3>
-                          {filteredModules.map((m) => (
-                            <div key={m.id} onClick={() => { navigate('/moduller'); setSearchFocused(false); setQuery(''); }} className="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-white/10 cursor-pointer transition-colors">
+                          {filteredModules.map((m) =>
+                    <div key={m.id} onClick={() => {navigate('/moduller');setSearchFocused(false);setQuery('');}} className="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-white/10 cursor-pointer transition-colors">
                               <div className="w-7 h-7 rounded-lg bg-emerald-500/20 flex items-center justify-center flex-shrink-0 border border-emerald-500/30 shadow-sm">
                                 <Layers size={13} className="text-emerald-400" />
                               </div>
@@ -407,23 +407,23 @@ export default function Header({ onToggleSidebar }) {
                                 <p className="text-[12px] font-semibold text-slate-200 truncate">{m.name}</p>
                               </div>
                             </div>
-                          ))}
+                    )}
                         </div>
-                      )}
+                  }
                     </div>
-                  )}
+                }
                 </div>
               </div>
-            )}
+            }
           </div>
         </div>
 
         <div className="flex items-center gap-3">
           <div className="relative" ref={createRef}>
             <button
-              onClick={() => { setCreateOpen(o => !o); setNotiOpen(false); }}
-              className="premium-btn text-xs py-1.5 px-3.5"
-            >
+              onClick={() => {setCreateOpen((o) => !o);setNotiOpen(false);}}
+              className="premium-btn text-xs py-1.5 px-3.5">
+              
               <Plus size={14} />
               Oluştur
             </button>
@@ -435,37 +435,37 @@ export default function Header({ onToggleSidebar }) {
           <button
             onClick={() => setIntakeOpen(true)}
             className="relative w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 flex items-center justify-center border border-white/10 transition-all cursor-pointer text-slate-300"
-            title="Gelen Kutusu"
-          >
+            title="Gelen Kutusu">
+            
             <Inbox size={16} />
-            {intakeCount > 0 && (
-              <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-sky-500 text-white text-[9px] font-bold flex items-center justify-center leading-none ring-2 ring-[#0d1527]">
+            {intakeCount > 0 &&
+            <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-sky-500 text-white text-[9px] font-bold flex items-center justify-center leading-none ring-2 ring-[#0d1527]">
                 {intakeCount}
               </span>
-            )}
+            }
           </button>
 
           <div className="relative" ref={notiRef}>
             <button
-              onClick={() => { setNotiOpen(o => !o); setCreateOpen(false); }}
+              onClick={() => {setNotiOpen((o) => !o);setCreateOpen(false);}}
               className="relative w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 flex items-center justify-center border border-white/10 transition-all cursor-pointer text-slate-300"
-              title="Bildirimler"
-            >
+              title="Bildirimler">
+              
               <Bell size={16} />
-              {unreadCount > 0 && (
-                <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center leading-none ring-2 ring-[#0d1527]">
+              {unreadCount > 0 &&
+              <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center leading-none ring-2 ring-[#0d1527]">
                   {unreadCount}
                 </span>
-              )}
+              }
             </button>
-            <NotificationsPanel 
-              open={notiOpen} 
-              onClose={() => setNotiOpen(false)} 
-              anchorRef={notiRef} 
-              notifications={dynamicNotifications} 
+            <NotificationsPanel
+              open={notiOpen}
+              onClose={() => setNotiOpen(false)}
+              anchorRef={notiRef}
+              notifications={dynamicNotifications}
               onNotificationClick={handleNotificationClick}
-              onMarkAllAsRead={handleMarkAllNotificationsAsRead}
-            />
+              onMarkAllAsRead={handleMarkAllNotificationsAsRead} />
+            
           </div>
 
           <div className="w-px h-5 bg-white/10 mx-0.5" />
@@ -473,8 +473,8 @@ export default function Header({ onToggleSidebar }) {
           <button
             onClick={toggleTheme}
             className="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 flex items-center justify-center border border-white/10 transition-all cursor-pointer text-slate-300"
-            title="Temayı Değiştir"
-          >
+            title="Temayı Değiştir">
+            
             {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
           </button>
 
@@ -489,17 +489,17 @@ export default function Header({ onToggleSidebar }) {
 
           <div className="relative" ref={profileRef}>
             <button
-              onClick={() => { setProfileOpen(o => !o); setNotiOpen(false); setCreateOpen(false); }}
-              className="flex items-center gap-2 p-1 rounded-xl hover:bg-white/10 transition-all cursor-pointer border-none bg-transparent"
-            >
-              {currentUser.avatar ? (
-                <img src={currentUser.avatar} alt={currentUser.name}
-                  className="w-8 h-8 rounded-xl object-cover border border-sky-400/40 shadow-sm" />
-              ) : (
-                <div className="w-8 h-8 rounded-xl bg-sky-500/20 border border-sky-400/40 shadow-sm flex items-center justify-center text-[11px] font-bold text-sky-300">
+              onClick={() => {setProfileOpen((o) => !o);setNotiOpen(false);setCreateOpen(false);}}
+              className="flex items-center gap-2 p-1 rounded-xl hover:bg-white/10 transition-all cursor-pointer border-none bg-transparent">
+              
+              {currentUser.avatar ?
+              <img src={currentUser.avatar} alt={currentUser.name}
+              className="w-8 h-8 rounded-xl object-cover border border-sky-400/40 shadow-sm" /> :
+
+              <div className="w-8 h-8 rounded-xl bg-sky-500/20 border border-sky-400/40 shadow-sm flex items-center justify-center text-[11px] font-bold text-sky-300">
                   {getInitials(currentUser.name)}
                 </div>
-              )}
+              }
               <div className="hidden sm:flex flex-col text-left">
                 <span className="text-[11px] font-bold text-slate-200 leading-none">{currentUser.name?.split(' ')[0]}</span>
                 <span className="text-[9px] text-slate-400 font-medium mt-0.5">{roleLabelMap[activeRole]}</span>
@@ -507,36 +507,36 @@ export default function Header({ onToggleSidebar }) {
               <ChevronDown size={12} className="text-slate-400" />
             </button>
 
-            {profileOpen && (
-              <div className="absolute right-0 mt-2 w-52 glass-panel bg-slate-900/95 rounded-2xl border border-white/10 shadow-2xl z-50 overflow-hidden"
-                style={{ animation: 'fadeSlideDown 0.18s ease' }}>
+            {profileOpen &&
+            <div className="absolute right-0 mt-2 w-52 glass-panel bg-slate-900/95 rounded-2xl border border-white/10 shadow-2xl z-50 overflow-hidden"
+            style={{ animation: 'fadeSlideDown 0.18s ease' }}>
                 <div className="px-4 py-3 border-b border-white/10 bg-white/5">
                   <p className="text-[12px] font-bold text-slate-200 truncate">{currentUser.name}</p>
                   <p className="text-[10px] text-slate-400 truncate mt-0.5">{currentUser.email}</p>
                 </div>
                 <div className="p-1.5 flex flex-col gap-0.5">
                   <NavLink
-                    to="/profil"
-                    onClick={() => setProfileOpen(false)}
-                    className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[12px] font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-all"
-                  >
+                  to="/profil"
+                  onClick={() => setProfileOpen(false)}
+                  className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-[12px] font-medium text-slate-300 hover:text-white hover:bg-white/10 transition-all">
+                  
                     <User size={13} className="text-slate-400" /> Profilim
                   </NavLink>
                   <div className="border-t border-white/10 my-0.5" />
                   <button
-                    onClick={handleLogout}
-                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[12px] font-medium text-rose-400 hover:bg-rose-500/10 transition-all text-left border-none cursor-pointer"
-                  >
+                  onClick={handleLogout}
+                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[12px] font-medium text-rose-400 hover:bg-rose-500/10 transition-all text-left border-none cursor-pointer">
+                  
                     <LogOut size={13} className="text-rose-400" /> Çıkış Yap
                   </button>
                 </div>
               </div>
-            )}
+            }
           </div>
         </div>
       </header>
 
       <IntakeDrawer open={intakeOpen} onClose={() => setIntakeOpen(false)} requests={visibleRequests} />
-    </>
-  );
+    </>);
+
 }

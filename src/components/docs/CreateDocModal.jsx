@@ -13,7 +13,7 @@ export default function CreateDocModal({
   const [content, setContent] = useState('');
   const [sharedWithGuest, setSharedWithGuest] = useState(false);
   const [fileError, setFileError] = useState('');
-  
+
   const [fileInfo, setFileInfo] = useState({
     fileName: null,
     fileType: null,
@@ -24,7 +24,7 @@ export default function CreateDocModal({
   useEffect(() => {
     if (isOpen) {
       setTitle('');
-      const initialProjId = projectFilter !== 'all' ? projectFilter : (projects[0]?.id || 'p-1');
+      const initialProjId = projectFilter !== 'all' ? projectFilter : projects[0]?.id || 'p-1';
       setProjectId(initialProjId);
       setContent('');
       setSharedWithGuest(false);
@@ -81,7 +81,7 @@ export default function CreateDocModal({
       projectId,
       sharedWithGuest,
       content,
-      isFile: !!fileInfo.fileData,
+      isFile: !!fileInfo.fileData
     };
 
     if (fileInfo.fileData) {
@@ -111,8 +111,8 @@ export default function CreateDocModal({
           </h3>
           <button
             onClick={onClose}
-            className="text-slate-400 hover:text-slate-600 transition-colors border-none bg-transparent cursor-pointer text-sm font-bold"
-          >
+            className="text-slate-400 hover:text-slate-600 transition-colors border-none bg-transparent cursor-pointer text-sm font-bold">
+            
             ✕
           </button>
         </div>
@@ -127,14 +127,14 @@ export default function CreateDocModal({
               value={projectId}
               onChange={(e) => setProjectId(e.target.value)}
               required
-              className="w-full px-3.5 py-2 text-xs bg-white border border-slate-200 rounded-xl outline-none focus:border-brand-cyan focus:ring-1 focus:ring-brand-cyan/20 transition-all font-medium text-slate-700 cursor-pointer"
-            >
+              className="w-full px-3.5 py-2 text-xs bg-white border border-slate-200 rounded-xl outline-none focus:border-brand-cyan focus:ring-1 focus:ring-brand-cyan/20 transition-all font-medium text-slate-700 cursor-pointer">
+              
               <option value="global">Genel / Projesiz Belge</option>
-              {projects.map((proj) => (
-                <option key={proj.id} value={proj.id}>
+              {projects.map((proj) =>
+              <option key={proj.id} value={proj.id}>
                   {proj.name}
                 </option>
-              ))}
+              )}
             </select>
           </div>
 
@@ -148,8 +148,8 @@ export default function CreateDocModal({
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Belgenin başlığı..."
               required
-              className="w-full px-3.5 py-2 text-xs bg-white border border-slate-200 rounded-xl outline-none focus:border-brand-cyan focus:ring-1 focus:ring-brand-cyan/20 transition-all font-medium text-slate-700"
-            />
+              className="w-full px-3.5 py-2 text-xs bg-white border border-slate-200 rounded-xl outline-none focus:border-brand-cyan focus:ring-1 focus:ring-brand-cyan/20 transition-all font-medium text-slate-700" />
+            
           </div>
 
           <div className="flex flex-col gap-1">
@@ -161,8 +161,8 @@ export default function CreateDocModal({
               value={content}
               onChange={(e) => setContent(e.target.value)}
               placeholder="Belgenizin içeriğini veya açıklamasını buraya yazın..."
-              className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-200 rounded-xl outline-none focus:border-brand-cyan focus:ring-1 focus:ring-brand-cyan/20 transition-all font-light text-slate-700 leading-relaxed resize-none"
-            />
+              className="w-full px-3.5 py-2.5 text-xs bg-white border border-slate-200 rounded-xl outline-none focus:border-brand-cyan focus:ring-1 focus:ring-brand-cyan/20 transition-all font-light text-slate-700 leading-relaxed resize-none" />
+            
           </div>
 
           <div className="flex flex-col gap-1">
@@ -174,29 +174,29 @@ export default function CreateDocModal({
                 type="file"
                 onChange={handleFileChange}
                 accept=".pdf,.jpg,.jpeg,.png,.gif,.zip,.rar"
-                className="w-full text-xs text-slate-500 file:mr-4 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-brand-teal/10 file:text-brand-teal hover:file:bg-brand-teal/20 cursor-pointer"
-              />
-              {fileInfo.fileName && (
-                <div className="flex items-center justify-between bg-white border border-slate-100 rounded-xl p-2 mt-1">
+                className="w-full text-xs text-slate-500 file:mr-4 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-brand-teal/10 file:text-brand-teal hover:file:bg-brand-teal/20 cursor-pointer" />
+              
+              {fileInfo.fileName &&
+              <div className="flex items-center justify-between bg-white border border-slate-100 rounded-xl p-2 mt-1">
                   <div className="flex items-center gap-2 truncate">
                     <FileText size={14} className="text-brand-teal shrink-0" />
                     <span className="text-xs font-semibold text-slate-700 truncate">{fileInfo.fileName}</span>
                     <span className="text-[9px] text-slate-400 shrink-0">({(fileInfo.fileSize / 1024).toFixed(1)} KB)</span>
                   </div>
                   <button
-                    type="button"
-                    onClick={handleRemoveFile}
-                    className="text-slate-400 hover:text-rose-500 transition-colors border-none bg-transparent cursor-pointer font-bold text-xs"
-                  >
+                  type="button"
+                  onClick={handleRemoveFile}
+                  className="text-slate-400 hover:text-rose-500 transition-colors border-none bg-transparent cursor-pointer font-bold text-xs">
+                  
                     ✕
                   </button>
                 </div>
-              )}
-              {fileError && (
-                <p className="text-[10px] text-rose-500 font-bold mt-1">
+              }
+              {fileError &&
+              <p className="text-[10px] text-rose-500 font-bold mt-1">
                   ⚠️ {fileError}
                 </p>
-              )}
+              }
             </div>
           </div>
 
@@ -206,8 +206,8 @@ export default function CreateDocModal({
               id="sharedWithGuest"
               checked={sharedWithGuest}
               onChange={(e) => setSharedWithGuest(e.target.checked)}
-              className="w-4 h-4 rounded text-brand-teal focus:ring-brand-teal border-slate-350 cursor-pointer"
-            />
+              className="w-4 h-4 rounded text-brand-teal focus:ring-brand-teal border-slate-350 cursor-pointer" />
+            
             <label htmlFor="sharedWithGuest" className="text-xs text-slate-600 font-medium cursor-pointer">
               Misafir kullanıcılarla (Guest) paylaşılsın
             </label>
@@ -217,21 +217,21 @@ export default function CreateDocModal({
             <button
               type="button"
               onClick={onClose}
-              className="bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs px-4 py-2 rounded-xl transition-all active:scale-[0.98] border-none cursor-pointer"
-            >
+              className="bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs px-4 py-2 rounded-xl transition-all active:scale-[0.98] border-none cursor-pointer">
+              
               Vazgeç
             </button>
             <button
               type="submit"
               disabled={!title.trim()}
-              className="bg-brand-teal hover:bg-brand-teal/90 text-white font-bold text-xs px-4 py-2 rounded-xl transition-all active:scale-[0.98] border-none cursor-pointer shadow-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
-            >
+              className="bg-brand-teal hover:bg-brand-teal/90 text-white font-bold text-xs px-4 py-2 rounded-xl transition-all active:scale-[0.98] border-none cursor-pointer shadow-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1">
+              
               <Check size={14} />
               Oluştur
             </button>
           </div>
         </form>
       </div>
-    </div>
-  );
+    </div>);
+
 }

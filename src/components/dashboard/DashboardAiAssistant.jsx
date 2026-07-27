@@ -21,10 +21,10 @@ export default function DashboardAiAssistant({ onTriggerAiReport }) {
       <button
         type="button"
         onClick={() => onTriggerAiReport && onTriggerAiReport('full')}
-        className="px-6 py-3 rounded-full bg-white text-indigo-700 hover:bg-slate-100 font-extrabold text-xs tracking-wider uppercase transition-all shadow-lg hover:scale-105 cursor-pointer shrink-0 border-none flex items-center gap-2"
-      >
+        className="px-6 py-3 rounded-full bg-white text-indigo-700 hover:bg-slate-100 font-extrabold text-xs tracking-wider uppercase transition-all shadow-lg hover:scale-105 cursor-pointer shrink-0 border-none flex items-center gap-2">
+        
         Önerileri İncele <ArrowRight size={14} />
       </button>
-    </div>
-  );
+    </div>);
+
 }

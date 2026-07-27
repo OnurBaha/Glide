@@ -10,9 +10,8 @@ export default function CycleBurndown({
   if (!selectedCycle) return null;
 
   const completedTasks = Math.max(0, totalTasks - remainingTasks);
-  const completedPct = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+  const completedPct = totalTasks > 0 ? Math.round(completedTasks / totalTasks * 100) : 0;
 
-  // Wide 100% full-width responsive chart dimensions
   const chartWidth = 900;
   const chartHeight = 260;
   const paddingLeft = 45;
@@ -26,22 +25,19 @@ export default function CycleBurndown({
   const durationDays = Math.max(1, burndown?.duration || 14);
   const currentDay = Math.min(burndown?.currentDay || 0, durationDays);
 
-  // Ideal line start & end
   const idealStart = { x: paddingLeft, y: paddingTop };
   const idealEnd = { x: paddingLeft + innerWidth, y: paddingTop + innerHeight };
 
-  // Calculate actual trajectory points with rounded values
   const points = (burndown?.points || []).map((p) => {
     const roundedRem = Math.round(p.remaining);
     const ratioX = p.day / durationDays;
-    
+
     const cx = paddingLeft + ratioX * innerWidth;
     const cy = paddingTop + (1 - (totalTasks > 0 ? roundedRem / totalTasks : 0)) * innerHeight;
-    
+
     return { ...p, remaining: roundedRem, cx, cy };
   });
 
-  // Build smooth cubic bezier curve for actual line
   const buildSmoothPath = (pts) => {
     if (!pts || pts.length === 0) return '';
     if (pts.length === 1) return `M ${pts[0].cx} ${pts[0].cy}`;
@@ -61,17 +57,15 @@ export default function CycleBurndown({
 
   const actualLinePath = buildSmoothPath(points);
 
-  // Area under curve path
   const lastPoint = points[points.length - 1] || idealStart;
-  const areaPath = points.length > 0
-    ? `${actualLinePath} L ${lastPoint.cx} ${paddingTop + innerHeight} L ${paddingLeft} ${paddingTop + innerHeight} Z`
-    : '';
+  const areaPath = points.length > 0 ?
+  `${actualLinePath} L ${lastPoint.cx} ${paddingTop + innerHeight} L ${paddingLeft} ${paddingTop + innerHeight} Z` :
+  '';
 
-  // Filter X-axis tick labels to avoid crowding
   const tickCount = 6;
   const tickDays = [];
   for (let i = 0; i <= tickCount; i++) {
-    const dayVal = Math.round((i / tickCount) * durationDays);
+    const dayVal = Math.round(i / tickCount * durationDays);
     if (!tickDays.includes(dayVal)) {
       tickDays.push(dayVal);
     }
@@ -80,7 +74,7 @@ export default function CycleBurndown({
   return (
     <div className="w-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl space-y-6 animate-in fade-in duration-300 text-left">
       
-      {/* Header Bar */}
+      {}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-5">
         <div className="flex items-center gap-3">
           <span className="p-3 rounded-2xl bg-gradient-to-br from-indigo-600 to-cyan-600 text-white shadow-md shadow-indigo-500/20 shrink-0">
@@ -97,7 +91,7 @@ export default function CycleBurndown({
           </div>
         </div>
 
-        {/* Legend */}
+        {}
         <div className="flex items-center gap-4 text-xs font-extrabold text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-slate-800/80 px-4 py-2 rounded-2xl border border-slate-200/80 dark:border-slate-700 shrink-0">
           <div className="flex items-center gap-2">
             <span className="w-4 h-0.5 bg-indigo-400 border-t border-dashed"></span>
@@ -110,7 +104,7 @@ export default function CycleBurndown({
         </div>
       </div>
 
-      {/* Analytics KPI Stat Cards */}
+      {}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-slate-50 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-700/60 rounded-2xl p-4 flex flex-col gap-1">
           <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider flex items-center gap-1">
@@ -149,16 +143,16 @@ export default function CycleBurndown({
         </div>
       </div>
 
-      {/* Main Chart Area */}
-      {totalTasks === 0 ? (
-        <div className="py-16 text-center text-xs text-slate-400 font-bold bg-slate-50 dark:bg-slate-800/40 border border-dashed border-slate-200 dark:border-slate-700/60 rounded-3xl">
+      {}
+      {totalTasks === 0 ?
+      <div className="py-16 text-center text-xs text-slate-400 font-bold bg-slate-50 dark:bg-slate-800/40 border border-dashed border-slate-200 dark:border-slate-700/60 rounded-3xl">
           <ShieldAlert size={32} className="mx-auto mb-2 text-slate-400" />
           <span>Bu sprint içerisine henüz görev eklenmediği için grafik hesaplanamıyor.</span>
-        </div>
-      ) : (
-        <div className="w-full bg-slate-900 dark:bg-slate-950 border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-inner relative overflow-hidden">
+        </div> :
+
+      <div className="w-full bg-slate-900 dark:bg-slate-950 border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-inner relative overflow-hidden">
           
-          {/* Ambient Background Glow */}
+          {}
           <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
           <svg viewBox={`0 0 ${chartWidth} ${chartHeight}`} className="w-full h-auto overflow-visible">
@@ -179,129 +173,127 @@ export default function CycleBurndown({
               </filter>
             </defs>
 
-            {/* Horizontal Gridlines & Y-Axis Labels */}
+            {}
             {[0, 0.25, 0.5, 0.75, 1].map((ratio, idx) => {
-              const yVal = paddingTop + ratio * innerHeight;
-              const taskVal = Math.round(totalTasks * (1 - ratio));
-              return (
-                <g key={idx}>
+            const yVal = paddingTop + ratio * innerHeight;
+            const taskVal = Math.round(totalTasks * (1 - ratio));
+            return (
+              <g key={idx}>
                   <line
-                    x1={paddingLeft}
-                    y1={yVal}
-                    x2={chartWidth - paddingRight}
-                    y2={yVal}
-                    stroke="#1e293b"
-                    strokeWidth={1}
-                    strokeDasharray={idx === 4 ? '' : '3 3'}
-                  />
+                  x1={paddingLeft}
+                  y1={yVal}
+                  x2={chartWidth - paddingRight}
+                  y2={yVal}
+                  stroke="#1e293b"
+                  strokeWidth={1}
+                  strokeDasharray={idx === 4 ? '' : '3 3'} />
+                
                   <text
-                    x={paddingLeft - 12}
-                    y={yVal + 4}
-                    fill="#64748b"
-                    fontSize="11"
-                    fontWeight="800"
-                    textAnchor="end"
-                  >
-                    {taskVal}
-                  </text>
-                </g>
-              );
-            })}
-
-            {/* Ideal Line (Dashed) */}
-            <line
-              x1={idealStart.x}
-              y1={idealStart.y}
-              x2={idealEnd.x}
-              y2={idealEnd.y}
-              stroke="#818cf8"
-              strokeWidth={2}
-              strokeDasharray="6 6"
-              strokeOpacity={0.6}
-            />
-
-            {/* Area Fill */}
-            {areaPath && (
-              <path d={areaPath} fill="url(#burndownAreaGlow)" />
-            )}
-
-            {/* Actual Line */}
-            {actualLinePath && (
-              <path
-                d={actualLinePath}
-                fill="none"
-                stroke="url(#burndownLineGlow)"
-                strokeWidth={3.5}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                filter="url(#neonShadow)"
-              />
-            )}
-
-            {/* Glowing Data Circles */}
-            {points.map((p, idx) => {
-              const isLast = idx === points.length - 1;
-              return (
-                <g key={idx} className="group cursor-pointer">
-                  <circle
-                    cx={p.cx}
-                    cy={p.cy}
-                    r={isLast ? 6 : 4}
-                    fill={isLast ? '#38bdf8' : '#818cf8'}
-                    stroke="#0f172a"
-                    strokeWidth={2.5}
-                    className="transition-all duration-300 group-hover:r-7"
-                  />
-
-                  {/* Active Tooltip Pill on Points */}
-                  {isLast && (
-                    <g transform={`translate(${p.cx}, ${p.cy - 22})`}>
-                      <rect
-                        x="-30"
-                        y="-12"
-                        width="60"
-                        height="20"
-                        rx="10"
-                        fill="#2563eb"
-                        className="shadow-lg"
-                      />
-                      <text
-                        x="0"
-                        y="2"
-                        fill="#ffffff"
-                        fontSize="9"
-                        fontWeight="900"
-                        textAnchor="middle"
-                      >
-                        {p.remaining} Kalan
-                      </text>
-                    </g>
-                  )}
-                </g>
-              );
-            })}
-
-            {/* X-Axis Day Labels */}
-            {tickDays.map((dayVal) => {
-              const ratioX = dayVal / durationDays;
-              const xVal = paddingLeft + ratioX * innerWidth;
-              return (
-                <text
-                  key={dayVal}
-                  x={xVal}
-                  y={chartHeight - 12}
+                  x={paddingLeft - 12}
+                  y={yVal + 4}
                   fill="#64748b"
                   fontSize="11"
                   fontWeight="800"
-                  textAnchor="middle"
-                >
+                  textAnchor="end">
+                  
+                    {taskVal}
+                  </text>
+                </g>);
+
+          })}
+
+            {}
+            <line
+            x1={idealStart.x}
+            y1={idealStart.y}
+            x2={idealEnd.x}
+            y2={idealEnd.y}
+            stroke="#818cf8"
+            strokeWidth={2}
+            strokeDasharray="6 6"
+            strokeOpacity={0.6} />
+
+            {}
+            {areaPath &&
+          <path d={areaPath} fill="url(#burndownAreaGlow)" />
+          }
+
+            {}
+            {actualLinePath &&
+          <path
+            d={actualLinePath}
+            fill="none"
+            stroke="url(#burndownLineGlow)"
+            strokeWidth={3.5}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            filter="url(#neonShadow)" />
+
+          }
+
+            {}
+            {points.map((p, idx) => {
+            const isLast = idx === points.length - 1;
+            return (
+              <g key={idx} className="group cursor-pointer">
+                  <circle
+                  cx={p.cx}
+                  cy={p.cy}
+                  r={isLast ? 6 : 4}
+                  fill={isLast ? '#38bdf8' : '#818cf8'}
+                  stroke="#0f172a"
+                  strokeWidth={2.5}
+                  className="transition-all duration-300 group-hover:r-7" />
+
+                  {}
+                  {isLast &&
+                <g transform={`translate(${p.cx}, ${p.cy - 22})`}>
+                      <rect
+                    x="-30"
+                    y="-12"
+                    width="60"
+                    height="20"
+                    rx="10"
+                    fill="#2563eb"
+                    className="shadow-lg" />
+                  
+                      <text
+                    x="0"
+                    y="2"
+                    fill="#ffffff"
+                    fontSize="9"
+                    fontWeight="900"
+                    textAnchor="middle">
+                    
+                        {p.remaining} Kalan
+                      </text>
+                    </g>
+                }
+                </g>);
+
+          })}
+
+            {}
+            {tickDays.map((dayVal) => {
+            const ratioX = dayVal / durationDays;
+            const xVal = paddingLeft + ratioX * innerWidth;
+            return (
+              <text
+                key={dayVal}
+                x={xVal}
+                y={chartHeight - 12}
+                fill="#64748b"
+                fontSize="11"
+                fontWeight="800"
+                textAnchor="middle">
+                
                   Gün {dayVal}
-                </text>
-              );
-            })}
+                </text>);
+
+          })}
           </svg>
         </div>
-      )}
-    </div>
-  );
+      }
+    </div>);
+
 }

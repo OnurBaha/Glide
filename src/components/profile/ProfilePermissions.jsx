@@ -3,7 +3,7 @@ import { Shield, CheckCircle2, XCircle } from 'lucide-react';
 import { permissionsMatrix, rolesList } from '../../constants/profileConstants';
 
 export default function ProfilePermissions({ activeRole }) {
-  const roleDetails = rolesList.find(r => r.name === activeRole) || rolesList[2];
+  const roleDetails = rolesList.find((r) => r.name === activeRole) || rolesList[2];
 
   return (
     <div className="premium-card">
@@ -37,23 +37,23 @@ export default function ProfilePermissions({ activeRole }) {
                   <span className="text-[10px] text-slate-400 font-medium mt-0.5">{item.desc}</span>
                 </div>
                 <div className="col-span-2 flex justify-end">
-                  {hasAccess ? (
-                    <div className="flex items-center gap-1 text-[10px] font-bold text-emerald-600 bg-emerald-50 border border-emerald-100 px-2 py-0.5 rounded-full">
+                  {hasAccess ?
+                  <div className="flex items-center gap-1 text-[10px] font-bold text-emerald-600 bg-emerald-50 border border-emerald-100 px-2 py-0.5 rounded-full">
                       <CheckCircle2 size={10} />
                       Yetkili
-                    </div>
-                  ) : (
-                    <div className="flex items-center gap-1 text-[10px] font-bold text-rose-500 bg-rose-50 border border-rose-100 px-2 py-0.5 rounded-full">
+                    </div> :
+
+                  <div className="flex items-center gap-1 text-[10px] font-bold text-rose-500 bg-rose-50 border border-rose-100 px-2 py-0.5 rounded-full">
                       <XCircle size={10} />
                       Yetkisiz
                     </div>
-                  )}
+                  }
                 </div>
-              </div>
-            );
+              </div>);
+
           })}
         </div>
       </div>
-    </div>
-  );
+    </div>);
+
 }

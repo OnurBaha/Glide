@@ -13,7 +13,7 @@ const getStoredRequests = () => {
 
 export const fetchRequests = createAsyncThunk('requests/fetchRequests', async () => {
   const response = await apiFetch('/customerRequests');
-  const mappedData = response.map(req => ({
+  const mappedData = response.map((req) => ({
     id: req.id,
     projectId: req.projectId || 'p-1',
     title: req.title || '',
@@ -75,10 +75,10 @@ export const createRequestAsync = createAsyncThunk('requests/createRequestAsync'
 });
 
 export const updateRequestStatusAsync = createAsyncThunk('requests/updateRequestStatusAsync', async (payload, { getState }) => {
-  const { id, ...patchData } = payload; 
+  const { id, ...patchData } = payload;
   const state = getState();
   const currentList = state.requests.list;
-  const idx = currentList.findIndex(r => r.id === id);
+  const idx = currentList.findIndex((r) => r.id === id);
   if (idx === -1) {
     throw new Error(`Request with id ${id} not found`);
   }
@@ -88,7 +88,7 @@ export const updateRequestStatusAsync = createAsyncThunk('requests/updateRequest
     body: JSON.stringify(patchData)
   });
 
-  const newList = currentList.map(r => r.id === id ? { ...r, ...updatedReq } : r);
+  const newList = currentList.map((r) => r.id === id ? { ...r, ...updatedReq } : r);
   localStorage.setItem('plane_requests', JSON.stringify(newList));
 
   return {
@@ -108,7 +108,7 @@ export const deleteRequestAsync = createAsyncThunk('requests/deleteRequestAsync'
   await apiFetch(`/customerRequests/${id}`, { method: 'DELETE' });
   const state = getState();
   const currentList = state.requests.list;
-  const newList = currentList.filter(r => r.id !== id);
+  const newList = currentList.filter((r) => r.id !== id);
   localStorage.setItem('plane_requests', JSON.stringify(newList));
   return id;
 });
@@ -117,7 +117,7 @@ export const softDeleteRequestAsync = createAsyncThunk('requests/softDeleteReque
   await apiFetch(`/customerRequests/${id}`, { method: 'PATCH', body: JSON.stringify({ deleted: true }) });
   const state = getState();
   const currentList = state.requests.list;
-  const newList = currentList.map(r => r.id === id ? { ...r, deleted: true } : r);
+  const newList = currentList.map((r) => r.id === id ? { ...r, deleted: true } : r);
   localStorage.setItem('plane_requests', JSON.stringify(newList));
   return id;
 });
@@ -126,7 +126,7 @@ export const restoreRequestFromTrashAsync = createAsyncThunk('requests/restoreRe
   await apiFetch(`/customerRequests/${id}`, { method: 'PATCH', body: JSON.stringify({ deleted: false }) });
   const state = getState();
   const currentList = state.requests.list;
-  const newList = currentList.map(r => r.id === id ? { ...r, deleted: false } : r);
+  const newList = currentList.map((r) => r.id === id ? { ...r, deleted: false } : r);
   localStorage.setItem('plane_requests', JSON.stringify(newList));
   return id;
 });
@@ -134,13 +134,13 @@ export const restoreRequestFromTrashAsync = createAsyncThunk('requests/restoreRe
 export const emptyTrashAsync = createAsyncThunk('requests/emptyTrashAsync', async (_, { getState }) => {
   const state = getState();
   const currentList = state.requests.list;
-  const deletedRequests = currentList.filter(r => r.deleted);
-  
+  const deletedRequests = currentList.filter((r) => r.deleted);
+
   await Promise.all(
-    deletedRequests.map(req => apiFetch(`/customerRequests/${req.id}`, { method: 'DELETE' }))
+    deletedRequests.map((req) => apiFetch(`/customerRequests/${req.id}`, { method: 'DELETE' }))
   );
 
-  const newList = currentList.filter(r => !r.deleted);
+  const newList = currentList.filter((r) => !r.deleted);
   localStorage.setItem('plane_requests', JSON.stringify(newList));
   return newList;
 });
@@ -148,59 +148,59 @@ export const emptyTrashAsync = createAsyncThunk('requests/emptyTrashAsync', asyn
 const requestsSlice = createSlice({
   name: 'requests',
   initialState: {
-    list: getStoredRequests(), 
+    list: getStoredRequests(),
     loading: false,
     error: null
   },
   reducers: {},
   extraReducers: (builder) => {
-    builder
-      .addCase(fetchRequests.pending, (state) => {
-        state.loading = true;
-      })
-      .addCase(fetchRequests.fulfilled, (state, action) => {
-        state.loading = false;
-        state.list = action.payload;
-      })
-      .addCase(fetchRequests.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.error.message;
-      })
-      .addCase(createRequestAsync.fulfilled, (state, action) => {
-        state.list.push(action.payload);
-      })
-      .addCase(updateRequestStatusAsync.fulfilled, (state, action) => {
-        const { id, status, workItemId, customerResponded, declineReason, archived, comments, attachments, forwardedToPM } = action.payload;
-        const idx = state.list.findIndex(r => r.id === id);
-        if (idx !== -1) {
-          if (status !== undefined) state.list[idx].status = status;
-          if (workItemId !== undefined) state.list[idx].workItemId = workItemId;
-          if (customerResponded !== undefined) state.list[idx].customerResponded = customerResponded;
-          if (declineReason !== undefined) state.list[idx].declineReason = declineReason;
-          if (archived !== undefined) state.list[idx].archived = archived;
-          if (comments !== undefined) state.list[idx].comments = comments;
-          if (attachments !== undefined) state.list[idx].attachments = attachments;
-          if (forwardedToPM !== undefined) state.list[idx].forwardedToPM = forwardedToPM;
-        }
-      })
-      .addCase(deleteRequestAsync.fulfilled, (state, action) => {
-        state.list = state.list.filter(r => r.id !== action.payload);
-      })
-      .addCase(softDeleteRequestAsync.fulfilled, (state, action) => {
-        const idx = state.list.findIndex(r => r.id === action.payload);
-        if (idx !== -1) {
-          state.list[idx].deleted = true;
-        }
-      })
-      .addCase(restoreRequestFromTrashAsync.fulfilled, (state, action) => {
-        const idx = state.list.findIndex(r => r.id === action.payload);
-        if (idx !== -1) {
-          state.list[idx].deleted = false;
-        }
-      })
-      .addCase(emptyTrashAsync.fulfilled, (state, action) => {
-        state.list = action.payload;
-      });
+    builder.
+    addCase(fetchRequests.pending, (state) => {
+      state.loading = true;
+    }).
+    addCase(fetchRequests.fulfilled, (state, action) => {
+      state.loading = false;
+      state.list = action.payload;
+    }).
+    addCase(fetchRequests.rejected, (state, action) => {
+      state.loading = false;
+      state.error = action.error.message;
+    }).
+    addCase(createRequestAsync.fulfilled, (state, action) => {
+      state.list.push(action.payload);
+    }).
+    addCase(updateRequestStatusAsync.fulfilled, (state, action) => {
+      const { id, status, workItemId, customerResponded, declineReason, archived, comments, attachments, forwardedToPM } = action.payload;
+      const idx = state.list.findIndex((r) => r.id === id);
+      if (idx !== -1) {
+        if (status !== undefined) state.list[idx].status = status;
+        if (workItemId !== undefined) state.list[idx].workItemId = workItemId;
+        if (customerResponded !== undefined) state.list[idx].customerResponded = customerResponded;
+        if (declineReason !== undefined) state.list[idx].declineReason = declineReason;
+        if (archived !== undefined) state.list[idx].archived = archived;
+        if (comments !== undefined) state.list[idx].comments = comments;
+        if (attachments !== undefined) state.list[idx].attachments = attachments;
+        if (forwardedToPM !== undefined) state.list[idx].forwardedToPM = forwardedToPM;
+      }
+    }).
+    addCase(deleteRequestAsync.fulfilled, (state, action) => {
+      state.list = state.list.filter((r) => r.id !== action.payload);
+    }).
+    addCase(softDeleteRequestAsync.fulfilled, (state, action) => {
+      const idx = state.list.findIndex((r) => r.id === action.payload);
+      if (idx !== -1) {
+        state.list[idx].deleted = true;
+      }
+    }).
+    addCase(restoreRequestFromTrashAsync.fulfilled, (state, action) => {
+      const idx = state.list.findIndex((r) => r.id === action.payload);
+      if (idx !== -1) {
+        state.list[idx].deleted = false;
+      }
+    }).
+    addCase(emptyTrashAsync.fulfilled, (state, action) => {
+      state.list = action.payload;
+    });
   }
 });
 

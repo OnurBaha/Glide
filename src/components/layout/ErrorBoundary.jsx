@@ -30,20 +30,20 @@ class ErrorBoundary extends React.Component {
             </p>
             <button
               onClick={() => window.location.reload()}
-              className="bg-brand-teal hover:bg-brand-teal/90 text-white font-semibold py-2.5 px-6 rounded-xl transition-colors w-full"
-            >
+              className="bg-brand-teal hover:bg-brand-teal/90 text-white font-semibold py-2.5 px-6 rounded-xl transition-colors w-full">
+              
               Sayfayı Yenile
             </button>
             
-            {process.env.NODE_ENV === 'development' && this.state.error && (
-              <div className="mt-6 text-left bg-slate-50 p-3 rounded-lg border border-slate-200 overflow-auto text-[10px] text-slate-600 max-h-32">
+            {process.env.NODE_ENV === 'development' && this.state.error &&
+            <div className="mt-6 text-left bg-slate-50 p-3 rounded-lg border border-slate-200 overflow-auto text-[10px] text-slate-600 max-h-32">
                 <p className="font-semibold text-rose-500 mb-1">{this.state.error.toString()}</p>
                 <p className="whitespace-pre-wrap">{this.state.errorInfo?.componentStack}</p>
               </div>
-            )}
+            }
           </div>
-        </div>
-      );
+        </div>);
+
     }
 
     return this.props.children;

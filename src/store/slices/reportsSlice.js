@@ -55,25 +55,25 @@ const reportsSlice = createSlice({
   },
   reducers: {},
   extraReducers: (builder) => {
-    builder
-      .addCase(fetchReports.pending, (state) => {
-        state.status = 'loading';
-        state.error = null;
-      })
-      .addCase(fetchReports.fulfilled, (state, action) => {
-        state.status = 'succeeded';
-        state.list = action.payload;
-      })
-      .addCase(fetchReports.rejected, (state, action) => {
-        state.status = 'failed';
-        state.error = action.payload;
-      })
-      .addCase(addReport.fulfilled, (state, action) => {
-        state.list.push(action.payload);
-      })
-      .addCase(deleteReport.fulfilled, (state, action) => {
-        state.list = state.list.filter(r => r.id !== action.payload);
-      });
+    builder.
+    addCase(fetchReports.pending, (state) => {
+      state.status = 'loading';
+      state.error = null;
+    }).
+    addCase(fetchReports.fulfilled, (state, action) => {
+      state.status = 'succeeded';
+      state.list = action.payload;
+    }).
+    addCase(fetchReports.rejected, (state, action) => {
+      state.status = 'failed';
+      state.error = action.payload;
+    }).
+    addCase(addReport.fulfilled, (state, action) => {
+      state.list.push(action.payload);
+    }).
+    addCase(deleteReport.fulfilled, (state, action) => {
+      state.list = state.list.filter((r) => r.id !== action.payload);
+    });
   }
 });
 

@@ -1,15 +1,15 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { 
-  fetchRequests, 
-  updateRequestStatusAsync, 
+import {
+  fetchRequests,
+  updateRequestStatusAsync,
   createRequestAsync,
   softDeleteRequestAsync,
   deleteRequestAsync,
   emptyTrashAsync,
-  restoreRequestFromTrashAsync
-} from '../../store/slices/requestsSlice';
+  restoreRequestFromTrashAsync } from
+'../../store/slices/requestsSlice';
 import { fetchAutomations } from '../../store/slices/automationsSlice';
 import CreateRequestForm from '../../components/requests/CreateRequestForm';
 import RequestTable from '../../components/requests/RequestTable';
@@ -32,7 +32,7 @@ export default function RequestsView() {
     const id = searchParams.get('id');
     if (id) {
       setSelectedRequestId(id);
-      
+
       const newParams = new URLSearchParams(searchParams);
       newParams.delete('id');
       setSearchParams(newParams, { replace: true });
@@ -47,7 +47,7 @@ export default function RequestsView() {
 
   const rawProjects = useSelector((state) => state.projects.list);
   const projects = useMemo(() => {
-    return rawProjects.filter(p => {
+    return rawProjects.filter((p) => {
       if (activeRole === 'Admin') return true;
       return p.members?.includes(currentUser?.id) || p.ownerId === currentUser?.id;
     });
@@ -76,9 +76,9 @@ export default function RequestsView() {
   useEffect(() => {
     if (activeRole !== 'Guest') {
       if (targetProjectId) {
-        const selectedProj = projects.find(p => p.id === targetProjectId);
+        const selectedProj = projects.find((p) => p.id === targetProjectId);
         if (selectedProj) {
-          const owner = people.find(p => p.id === selectedProj.ownerId);
+          const owner = people.find((p) => p.id === selectedProj.ownerId);
           if (owner) {
             setRequesterName(owner.name);
             setRequesterEmail(owner.email);
@@ -86,7 +86,7 @@ export default function RequestsView() {
           }
         }
       }
-      
+
       if (currentUser) {
         setRequesterName(currentUser.name || '');
         setRequesterEmail(currentUser.email || '');
@@ -98,10 +98,10 @@ export default function RequestsView() {
   const [touched, setTouched] = useState({});
   const [submitSuccess, setSubmitSuccess] = useState(false);
 
-  const [statusTab, setStatusTab] = useState('pending'); 
-  const [typeFilter, setTypeFilter] = useState('all'); 
+  const [statusTab, setStatusTab] = useState('pending');
+  const [typeFilter, setTypeFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [tabGroup, setTabGroup] = useState('inbox'); 
+  const [tabGroup, setTabGroup] = useState('inbox');
   const [projectFilter, setProjectFilter] = useState('all');
 
   const [convertingReq, setConvertingReq] = useState(null);
@@ -118,12 +118,12 @@ export default function RequestsView() {
     if (name === 'title' && !value.trim()) {
       error = 'Talep başlığı boş bırakılamaz.';
     }
-    setErrors(prev => ({ ...prev, [name]: error }));
+    setErrors((prev) => ({ ...prev, [name]: error }));
     return error;
   };
 
   const handleBlur = (name, value) => {
-    setTouched(prev => ({ ...prev, [name]: true }));
+    setTouched((prev) => ({ ...prev, [name]: true }));
     validateField(name, value);
   };
 
@@ -136,9 +136,9 @@ export default function RequestsView() {
 
   const getPriorityLabel = (prio) => {
     switch (prio) {
-      case 'HIGH': return 'Yüksek';
-      case 'LOW': return 'Düşük';
-      default: return 'Orta';
+      case 'HIGH':return 'Yüksek';
+      case 'LOW':return 'Düşük';
+      default:return 'Orta';
     }
   };
 
@@ -182,7 +182,7 @@ export default function RequestsView() {
     setSubmitSuccess(true);
     setTimeout(() => {
       setSubmitSuccess(false);
-      setIsCreateModalOpen(false); 
+      setIsCreateModalOpen(false);
     }, 1000);
   };
 
@@ -195,7 +195,7 @@ export default function RequestsView() {
   const [isConfirmEmptyTrashOpen, setIsConfirmEmptyTrashOpen] = useState(false);
 
   const handleSoftDeleteRequest = (id) => {
-    const req = requests.find(r => r.id === id);
+    const req = requests.find((r) => r.id === id);
     if (req) {
       setReqToSoftDelete(req);
     }
@@ -209,7 +209,7 @@ export default function RequestsView() {
   };
 
   const handlePermanentDeleteRequest = (id) => {
-    const req = requests.find(r => r.id === id);
+    const req = requests.find((r) => r.id === id);
     if (req) {
       setReqToPermanentDelete(req);
     }
@@ -260,9 +260,9 @@ export default function RequestsView() {
 
   const handleArchiveRequest = (id, archived) => {
     dispatch(updateRequestStatusAsync({ id, archived }));
-    const req = requests.find(r => r.id === id);
+    const req = requests.find((r) => r.id === id);
     if (req) {
-      const targetStatus = req.status === 'accepted' ? 'approved' : (req.status || 'pending');
+      const targetStatus = req.status === 'accepted' ? 'approved' : req.status || 'pending';
       if (archived) {
         setTabGroup('archive');
         setStatusTab(targetStatus);
@@ -276,9 +276,9 @@ export default function RequestsView() {
   const openConversion = (req) => {
     setConvertingReq(req);
 
-    const projectAutomations = automations.filter(a => a.projectId === req.projectId && a.active);
-    const intakeAssignRule = projectAutomations.find(a => a.trigger === 'intake_accepted' && a.action?.type === 'auto_assign');
-    
+    const projectAutomations = automations.filter((a) => a.projectId === req.projectId && a.active);
+    const intakeAssignRule = projectAutomations.find((a) => a.trigger === 'intake_accepted' && a.action?.type === 'auto_assign');
+
     let defaultAssignee = people[0]?.id || '';
     if (intakeAssignRule && intakeAssignRule.action?.assigneeId) {
       defaultAssignee = intakeAssignRule.action.assigneeId;
@@ -296,10 +296,10 @@ export default function RequestsView() {
     if (!convertingReq) return;
 
     const newTaskId = `task-${Date.now()}`;
-    const tagsArray = tagsString
-      .split(',')
-      .map(t => t.trim())
-      .filter(Boolean);
+    const tagsArray = tagsString.
+    split(',').
+    map((t) => t.trim()).
+    filter(Boolean);
 
     dispatch(createWorkItem({
       id: newTaskId,
@@ -323,7 +323,7 @@ export default function RequestsView() {
   };
 
   const handleAddComment = (requestId, commentText, attachment = null) => {
-    const activeReq = requests.find(r => r.id === requestId);
+    const activeReq = requests.find((r) => r.id === requestId);
     if (activeReq) {
       const newComment = {
         id: `comment-${Date.now()}`,
@@ -352,30 +352,30 @@ export default function RequestsView() {
     if (req.email === currentUser?.email) {
       return 'received';
     }
-    const creator = people.find(p => p.id === req.createdBy);
+    const creator = people.find((p) => p.id === req.createdBy);
     const isFromAdmin = creator && creator.role !== 'Guest';
-    return (activeRole === 'Guest')
-      ? (isFromAdmin ? 'received' : 'sent')
-      : (isFromAdmin ? 'sent' : 'received');
+    return activeRole === 'Guest' ?
+    isFromAdmin ? 'received' : 'sent' :
+    isFromAdmin ? 'sent' : 'received';
   };
 
   const filteredRequests = useMemo(() => {
-    const filtered = requests.filter(req => {
-      
+    const filtered = requests.filter((req) => {
+
       if (activeRole === 'Guest' && currentUser) {
         const isMyRequest = req.requester === currentUser.id || req.email === currentUser.email || req.createdBy === currentUser.id;
         if (!isMyRequest) return false;
       }
 
       if (activeRole === 'Member' && currentUser) {
-        const proj = projects.find(p => p.id === req.projectId);
+        const proj = projects.find((p) => p.id === req.projectId);
         if (!proj || !proj.members || !proj.members.includes(currentUser.id)) {
           return false;
         }
       }
 
       if (activeRole === 'Project Manager' && currentUser) {
-        const creator = people.find(p => p.id === req.createdBy);
+        const creator = people.find((p) => p.id === req.createdBy);
         const isGuest = creator && creator.role === 'Guest';
         if (isGuest && !req.forwardedToPM) {
           return false;
@@ -387,7 +387,7 @@ export default function RequestsView() {
       }
 
       if (statusTab !== 'all') {
-        const isMatch = req.status === statusTab || (statusTab === 'approved' && req.status === 'accepted');
+        const isMatch = req.status === statusTab || statusTab === 'approved' && req.status === 'accepted';
         if (!isMatch) return false;
       }
 
@@ -437,21 +437,21 @@ export default function RequestsView() {
 
   const counts = useMemo(() => {
     const res = { pending: 0, approved: 0, declined: 0, converted: 0, all: 0 };
-    requests.forEach(req => {
+    requests.forEach((req) => {
       if (activeRole === 'Guest' && currentUser) {
         const isMyRequest = req.requester === currentUser.id || req.email === currentUser.email || req.createdBy === currentUser.id;
         if (!isMyRequest) return;
       }
 
       if (activeRole === 'Member' && currentUser) {
-        const proj = projects.find(p => p.id === req.projectId);
+        const proj = projects.find((p) => p.id === req.projectId);
         if (!proj || !proj.members || !proj.members.includes(currentUser.id)) {
           return;
         }
       }
 
       if (activeRole === 'Project Manager' && currentUser) {
-        const creator = people.find(p => p.id === req.createdBy);
+        const creator = people.find((p) => p.id === req.createdBy);
         const isGuest = creator && creator.role === 'Guest';
         if (isGuest && !req.forwardedToPM) {
           return;
@@ -481,30 +481,30 @@ export default function RequestsView() {
       }
 
       res.all++;
-      if (req.status === 'pending') res.pending++;
-      else if (req.status === 'approved' || req.status === 'accepted') res.approved++;
-      else if (req.status === 'declined') res.declined++;
-      else if (req.status === 'converted') res.converted++;
+      if (req.status === 'pending') res.pending++;else
+      if (req.status === 'approved' || req.status === 'accepted') res.approved++;else
+      if (req.status === 'declined') res.declined++;else
+      if (req.status === 'converted') res.converted++;
     });
     return res;
   }, [requests, activeRole, currentUser, tabGroup, people, projectFilter, projects]);
 
   const pendingInboxCount = useMemo(() => {
-    return requests.filter(req => {
+    return requests.filter((req) => {
       if (activeRole === 'Guest' && currentUser) {
         const isMyRequest = req.requester === currentUser.id || req.email === currentUser.email || req.createdBy === currentUser.id;
         if (!isMyRequest) return false;
       }
 
       if (activeRole === 'Member' && currentUser) {
-        const proj = projects.find(p => p.id === req.projectId);
+        const proj = projects.find((p) => p.id === req.projectId);
         if (!proj || !proj.members || !proj.members.includes(currentUser.id)) {
           return false;
         }
       }
 
       if (activeRole === 'Project Manager' && currentUser) {
-        const creator = people.find(p => p.id === req.createdBy);
+        const creator = people.find((p) => p.id === req.createdBy);
         const isGuest = creator && creator.role === 'Guest';
         if (isGuest && !req.forwardedToPM) {
           return false;
@@ -552,8 +552,8 @@ export default function RequestsView() {
             setTabGroup('inbox');
             setStatusTab('pending');
           }}
-          className="flex items-center gap-2 bg-amber-50 hover:bg-amber-100 px-3 py-1.5 rounded-xl border border-amber-200 transition-all active:scale-[0.97] cursor-pointer shrink-0"
-        >
+          className="flex items-center gap-2 bg-amber-50 hover:bg-amber-100 px-3 py-1.5 rounded-xl border border-amber-200 transition-all active:scale-[0.97] cursor-pointer shrink-0">
+          
           <span className="text-[9px] text-amber-600 font-bold uppercase tracking-wider">Bekleyen</span>
           <span className="text-sm font-black text-amber-600">{pendingInboxCount}</span>
         </button>
@@ -564,8 +564,8 @@ export default function RequestsView() {
             setTargetProjectId('');
             setIsCreateModalOpen(true);
           }}
-          className="premium-btn py-2.5 px-4.5 bg-brand-teal hover:bg-brand-teal/90 text-white font-extrabold text-[10px] rounded-xl shadow-md transition-all active:scale-[0.97] border-none flex items-center gap-1.5 cursor-pointer shrink-0"
-        >
+          className="premium-btn py-2.5 px-4.5 bg-brand-teal hover:bg-brand-teal/90 text-white font-extrabold text-[10px] rounded-xl shadow-md transition-all active:scale-[0.97] border-none flex items-center gap-1.5 cursor-pointer shrink-0">
+          
           <Plus size={12} />
           <span>Talep Oluştur</span>
         </button>
@@ -604,8 +604,8 @@ export default function RequestsView() {
           onAddComment={handleAddComment}
           onForwardToPM={handleForwardToPM}
           selectedId={selectedRequestId}
-          setSelectedId={setSelectedRequestId}
-        />
+          setSelectedId={setSelectedRequestId} />
+        
       </div>
 
       <ConvertRequestModal
@@ -623,25 +623,23 @@ export default function RequestsView() {
         dueDate={dueDate}
         setDueDate={setDueDate}
         tagsString={tagsString}
-        setTagsString={setTagsString}
-      />
+        setTagsString={setTagsString} />
 
-      {isCreateModalOpen && (
-        <div 
-          onClick={() => setIsCreateModalOpen(false)}
-          className="fixed inset-0 bg-slate-900/60 backdrop-blur-md flex items-center justify-center z-[300] p-4 sm:p-6 overflow-y-auto no-scrollbar animate-in fade-in duration-200"
-        >
-          <div 
-            onClick={(e) => e.stopPropagation()}
-            className="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl w-full max-w-xl overflow-hidden border border-slate-200/80 dark:border-slate-800 flex flex-col max-h-[85vh] overflow-y-auto no-scrollbar my-auto text-left animate-in zoom-in-95 duration-200"
-          >
-            
+      {isCreateModalOpen &&
+      <div
+        onClick={() => setIsCreateModalOpen(false)}
+        className="fixed inset-0 bg-slate-900/60 backdrop-blur-md flex items-center justify-center z-[300] p-4 sm:p-6 overflow-y-auto no-scrollbar animate-in fade-in duration-200">
+        
+          <div
+          onClick={(e) => e.stopPropagation()}
+          className="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl w-full max-w-xl overflow-hidden border border-slate-200/80 dark:border-slate-800 flex flex-col max-h-[85vh] overflow-y-auto no-scrollbar my-auto text-left animate-in zoom-in-95 duration-200">
+
             <div className="px-6 py-4 bg-slate-50 border-b border-slate-100 flex justify-between items-center">
               <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider">Yeni Talep İsteği Gönder</h3>
               <button
-                onClick={() => setIsCreateModalOpen(false)}
-                className="text-slate-400 hover:text-slate-600 transition-colors border-none bg-transparent cursor-pointer text-sm font-bold"
-              >
+              onClick={() => setIsCreateModalOpen(false)}
+              className="text-slate-400 hover:text-slate-600 transition-colors border-none bg-transparent cursor-pointer text-sm font-bold">
+              
                 ✕
               </button>
             </div>
@@ -653,68 +651,67 @@ export default function RequestsView() {
                   💼 İşi / Projeyi Seçin
                 </label>
                 <select
-                  value={targetProjectId}
-                  onChange={(e) => setTargetProjectId(e.target.value)}
-                  className="w-full px-3.5 py-2 text-xs bg-white border border-slate-200 rounded-xl outline-none focus:border-brand-cyan focus:ring-1 focus:ring-brand-cyan/20 transition-all font-medium text-slate-700 cursor-pointer"
-                >
+                value={targetProjectId}
+                onChange={(e) => setTargetProjectId(e.target.value)}
+                className="w-full px-3.5 py-2 text-xs bg-white border border-slate-200 rounded-xl outline-none focus:border-brand-cyan focus:ring-1 focus:ring-brand-cyan/20 transition-all font-medium text-slate-700 cursor-pointer">
+                
                   <option value="">-- İşi / Projeyi Seçiniz --</option>
-                  {projects.map((proj) => (
-                    <option key={proj.id} value={proj.id}>
+                  {projects.map((proj) =>
+                <option key={proj.id} value={proj.id}>
                       {proj.name} ({proj.org})
                     </option>
-                  ))}
+                )}
                 </select>
               </div>
 
-              {targetProjectId ? (
-                <CreateRequestForm
-                  requestType={requestType}
-                  submitSuccess={submitSuccess}
-                  targetProjectId={targetProjectId}
-                  setTargetProjectId={setTargetProjectId}
-                  title={title}
-                  setTitle={setTitle}
-                  desc={desc}
-                  setDesc={setDesc}
-                  priority={priority}
-                  setPriority={setPriority}
-                  requesterName={requesterName}
-                  setRequesterName={setRequesterName}
-                  requesterEmail={requesterEmail}
-                  setRequesterEmail={setRequesterEmail}
-                  projects={projects}
-                  people={people}
-                  errors={errors}
-                  touched={touched}
-                  onBlur={handleBlur}
-                  onInputChange={handleInputChange}
-                  onSubmit={handleSubmit}
-                  getPriorityLabel={getPriorityLabel}
-                  activeRole={activeRole}
-                  currentUser={currentUser}
-                  attachments={attachments}
-                  setAttachments={setAttachments}
-                />
-              ) : (
-                <div className="p-6 text-center text-slate-400 text-xs border border-dashed border-slate-200 rounded-2xl">
+              {targetProjectId ?
+            <CreateRequestForm
+              requestType={requestType}
+              submitSuccess={submitSuccess}
+              targetProjectId={targetProjectId}
+              setTargetProjectId={setTargetProjectId}
+              title={title}
+              setTitle={setTitle}
+              desc={desc}
+              setDesc={setDesc}
+              priority={priority}
+              setPriority={setPriority}
+              requesterName={requesterName}
+              setRequesterName={setRequesterName}
+              requesterEmail={requesterEmail}
+              setRequesterEmail={setRequesterEmail}
+              projects={projects}
+              people={people}
+              errors={errors}
+              touched={touched}
+              onBlur={handleBlur}
+              onInputChange={handleInputChange}
+              onSubmit={handleSubmit}
+              getPriorityLabel={getPriorityLabel}
+              activeRole={activeRole}
+              currentUser={currentUser}
+              attachments={attachments}
+              setAttachments={setAttachments} /> :
+
+            <div className="p-6 text-center text-slate-400 text-xs border border-dashed border-slate-200 rounded-2xl">
                   Talep formunu açmak için lütfen önce bir İş / Proje seçin.
                 </div>
-              )}
+            }
             </div>
           </div>
         </div>
-      )}
+      }
       
-      {decliningReq && (
-        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-fade-in">
+      {decliningReq &&
+      <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-fade-in">
           <div className="bg-white rounded-3xl shadow-xl w-full max-w-md overflow-hidden border border-slate-100 flex flex-col animate-scale-up">
             
             <div className="px-6 py-4 bg-slate-50 border-b border-slate-100 flex justify-between items-center text-left">
               <h3 className="text-xs font-bold text-rose-600 uppercase tracking-wider">Talebi Reddet</h3>
               <button
-                onClick={() => setDecliningReq(null)}
-                className="text-slate-400 hover:text-slate-600 transition-colors border-none bg-transparent cursor-pointer text-sm font-bold"
-              >
+              onClick={() => setDecliningReq(null)}
+              className="text-slate-400 hover:text-slate-600 transition-colors border-none bg-transparent cursor-pointer text-sm font-bold">
+              
                 ✕
               </button>
             </div>
@@ -728,44 +725,44 @@ export default function RequestsView() {
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="declineReasonText" className="text-[10px] font-bold text-brand-teal uppercase tracking-wider">Reddetme Nedeni / Müşteri Mesajı</label>
                 <textarea
-                  id="declineReasonText"
-                  rows="4"
-                  value={declineReasonText}
-                  onChange={(e) => setDeclineReasonText(e.target.value)}
-                  placeholder="Müşteriye iletilecek reddedilme gerekçesini buraya yazın (isteğe bağlı)..."
-                  className="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl outline-none focus:bg-white focus:border-brand-cyan focus:ring-1 focus:ring-brand-cyan/20 transition-all font-light text-slate-700 leading-relaxed resize-none"
-                />
+                id="declineReasonText"
+                rows="4"
+                value={declineReasonText}
+                onChange={(e) => setDeclineReasonText(e.target.value)}
+                placeholder="Müşteriye iletilecek reddedilme gerekçesini buraya yazın (isteğe bağlı)..."
+                className="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl outline-none focus:bg-white focus:border-brand-cyan focus:ring-1 focus:ring-brand-cyan/20 transition-all font-light text-slate-700 leading-relaxed resize-none" />
+              
               </div>
 
               <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-2">
                 <button
-                  type="button"
-                  onClick={() => setDecliningReq(null)}
-                  className="bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs px-4 py-2 rounded-xl transition-all active:scale-[0.98] border-none cursor-pointer"
-                >
+                type="button"
+                onClick={() => setDecliningReq(null)}
+                className="bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs px-4 py-2 rounded-xl transition-all active:scale-[0.98] border-none cursor-pointer">
+                
                   Vazgeç
                 </button>
                 <button
-                  type="submit"
-                  className="bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs px-4 py-2 rounded-xl transition-all active:scale-[0.98] border-none cursor-pointer shadow-sm"
-                >
+                type="submit"
+                className="bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs px-4 py-2 rounded-xl transition-all active:scale-[0.98] border-none cursor-pointer shadow-sm">
+                
                   Talebi Reddet
                 </button>
               </div>
             </form>
           </div>
         </div>
-      )}
+      }
       
-      {reqToSoftDelete && (
-        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-fade-in">
+      {reqToSoftDelete &&
+      <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-fade-in">
           <div className="bg-white rounded-3xl shadow-xl w-full max-w-md overflow-hidden border border-slate-100 flex flex-col animate-scale-up text-left">
             <div className="px-6 py-4 bg-slate-50 border-b border-slate-100 flex justify-between items-center">
               <h3 className="text-xs font-bold text-rose-600 uppercase tracking-wider">Talebi Çöpe Taşı</h3>
               <button
-                onClick={() => setReqToSoftDelete(null)}
-                className="text-slate-400 hover:text-slate-600 transition-colors border-none bg-transparent cursor-pointer text-sm font-bold"
-              >
+              onClick={() => setReqToSoftDelete(null)}
+              className="text-slate-400 hover:text-slate-600 transition-colors border-none bg-transparent cursor-pointer text-sm font-bold">
+              
                 ✕
               </button>
             </div>
@@ -775,34 +772,34 @@ export default function RequestsView() {
               </p>
               <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-2">
                 <button
-                  type="button"
-                  onClick={() => setReqToSoftDelete(null)}
-                  className="bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs px-4 py-2 rounded-xl transition-all active:scale-[0.98] border-none cursor-pointer"
-                >
+                type="button"
+                onClick={() => setReqToSoftDelete(null)}
+                className="bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs px-4 py-2 rounded-xl transition-all active:scale-[0.98] border-none cursor-pointer">
+                
                   Vazgeç
                 </button>
                 <button
-                  type="button"
-                  onClick={confirmSoftDelete}
-                  className="bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs px-4 py-2 rounded-xl transition-all active:scale-[0.98] border-none cursor-pointer shadow-sm"
-                >
+                type="button"
+                onClick={confirmSoftDelete}
+                className="bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs px-4 py-2 rounded-xl transition-all active:scale-[0.98] border-none cursor-pointer shadow-sm">
+                
                   Çöpe Taşı
                 </button>
               </div>
             </div>
           </div>
         </div>
-      )}
+      }
 
-      {reqToPermanentDelete && (
-        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-fade-in">
+      {reqToPermanentDelete &&
+      <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-fade-in">
           <div className="bg-white rounded-3xl shadow-xl w-full max-w-md overflow-hidden border border-slate-100 flex flex-col animate-scale-up text-left">
             <div className="px-6 py-4 bg-slate-50 border-b border-slate-100 flex justify-between items-center">
               <h3 className="text-xs font-bold text-rose-600 uppercase tracking-wider">Kalıcı Olarak Sil</h3>
               <button
-                onClick={() => setReqToPermanentDelete(null)}
-                className="text-slate-400 hover:text-slate-600 transition-colors border-none bg-transparent cursor-pointer text-sm font-bold"
-              >
+              onClick={() => setReqToPermanentDelete(null)}
+              className="text-slate-400 hover:text-slate-600 transition-colors border-none bg-transparent cursor-pointer text-sm font-bold">
+              
                 ✕
               </button>
             </div>
@@ -813,34 +810,34 @@ export default function RequestsView() {
               </p>
               <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-2">
                 <button
-                  type="button"
-                  onClick={() => setReqToPermanentDelete(null)}
-                  className="bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs px-4 py-2 rounded-xl transition-all active:scale-[0.98] border-none cursor-pointer"
-                >
+                type="button"
+                onClick={() => setReqToPermanentDelete(null)}
+                className="bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs px-4 py-2 rounded-xl transition-all active:scale-[0.98] border-none cursor-pointer">
+                
                   Vazgeç
                 </button>
                 <button
-                  type="button"
-                  onClick={confirmPermanentDelete}
-                  className="bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs px-4 py-2 rounded-xl transition-all active:scale-[0.98] border-none cursor-pointer shadow-sm"
-                >
+                type="button"
+                onClick={confirmPermanentDelete}
+                className="bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs px-4 py-2 rounded-xl transition-all active:scale-[0.98] border-none cursor-pointer shadow-sm">
+                
                   Kalıcı Sil
                 </button>
               </div>
             </div>
           </div>
         </div>
-      )}
+      }
 
-      {isConfirmEmptyTrashOpen && (
-        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-fade-in">
+      {isConfirmEmptyTrashOpen &&
+      <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-fade-in">
           <div className="bg-white rounded-3xl shadow-xl w-full max-w-md overflow-hidden border border-slate-100 flex flex-col animate-scale-up text-left">
             <div className="px-6 py-4 bg-slate-50 border-b border-slate-100 flex justify-between items-center">
               <h3 className="text-xs font-bold text-rose-600 uppercase tracking-wider">Çöpü Boşalt</h3>
               <button
-                onClick={() => setIsConfirmEmptyTrashOpen(false)}
-                className="text-slate-400 hover:text-slate-600 transition-colors border-none bg-transparent cursor-pointer text-sm font-bold"
-              >
+              onClick={() => setIsConfirmEmptyTrashOpen(false)}
+              className="text-slate-400 hover:text-slate-600 transition-colors border-none bg-transparent cursor-pointer text-sm font-bold">
+              
                 ✕
               </button>
             </div>
@@ -851,24 +848,24 @@ export default function RequestsView() {
               </p>
               <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 mt-2">
                 <button
-                  type="button"
-                  onClick={() => setIsConfirmEmptyTrashOpen(false)}
-                  className="bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs px-4 py-2 rounded-xl transition-all active:scale-[0.98] border-none cursor-pointer"
-                >
+                type="button"
+                onClick={() => setIsConfirmEmptyTrashOpen(false)}
+                className="bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs px-4 py-2 rounded-xl transition-all active:scale-[0.98] border-none cursor-pointer">
+                
                   Vazgeç
                 </button>
                 <button
-                  type="button"
-                  onClick={handleEmptyTrash}
-                  className="bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs px-4 py-2 rounded-xl transition-all active:scale-[0.98] border-none cursor-pointer shadow-sm"
-                >
+                type="button"
+                onClick={handleEmptyTrash}
+                className="bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs px-4 py-2 rounded-xl transition-all active:scale-[0.98] border-none cursor-pointer shadow-sm">
+                
                   Çöpü Boşalt
                 </button>
               </div>
             </div>
           </div>
         </div>
-      )}
-    </div>
-  );
+      }
+    </div>);
+
 }

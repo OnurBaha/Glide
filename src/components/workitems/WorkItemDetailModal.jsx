@@ -18,11 +18,11 @@ export default function WorkItemDetailModal({
 
   if (!isOpen || !item) return null;
 
-  const project = projects.find(p => p.id === item.projectId);
-  const assignee = people.find(p => p.id === item.assigneeId);
-  const cycle = cycles.find(c => c.id === item.cycleId);
-  const mMod = modules.find(m => m.id === item.moduleId);
-  const statusObj = statuses.find(s => s.id === item.status);
+  const project = projects.find((p) => p.id === item.projectId);
+  const assignee = people.find((p) => p.id === item.assigneeId);
+  const cycle = cycles.find((c) => c.id === item.cycleId);
+  const mMod = modules.find((m) => m.id === item.moduleId);
+  const statusObj = statuses.find((s) => s.id === item.status);
 
   const handleCommentSubmit = (e) => {
     e.preventDefault();
@@ -35,19 +35,19 @@ export default function WorkItemDetailModal({
     <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-200">
       <div className="glass-panel w-full max-w-2xl rounded-2xl p-6 shadow-2xl relative animate-in fade-in zoom-in-95 duration-200 bg-white text-left border border-slate-100 flex flex-col max-h-[85vh] overflow-hidden">
         
-        <button 
+        <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 transition-colors cursor-pointer border-none bg-transparent"
-        >
+          className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 transition-colors cursor-pointer border-none bg-transparent">
+          
           <X size={18} />
         </button>
 
         <div className="flex items-start gap-3.5 mb-5 border-b border-slate-100 pb-4 pr-6">
-          <div 
+          <div
             className="w-10 h-10 rounded-xl text-white flex items-center justify-center font-bold text-lg shadow-inner shrink-0"
-            style={{ backgroundColor: project?.color || '#7c3aed' }}
-          >
+            style={{ backgroundColor: project?.color || '#7c3aed' }}>
+            
             {item.key ? item.key.split('-')[0] : 'TASK'}
           </div>
           <div>
@@ -83,35 +83,34 @@ export default function WorkItemDetailModal({
                   placeholder="Yorum yazın..."
                   value={commentText}
                   onChange={(e) => setCommentText(e.target.value)}
-                  className="flex-1 px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl outline-none focus:bg-white focus:border-brand-teal text-slate-600"
-                />
+                  className="flex-1 px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl outline-none focus:bg-white focus:border-brand-teal text-slate-600" />
+                
                 <button
                   type="submit"
-                  className="px-3 bg-brand-teal hover:bg-brand-teal/90 text-white rounded-xl border-none cursor-pointer flex items-center justify-center transition-colors animate-duration-150"
-                >
+                  className="px-3 bg-brand-teal hover:bg-brand-teal/90 text-white rounded-xl border-none cursor-pointer flex items-center justify-center transition-colors animate-duration-150">
+                  
                   <Send size={12} />
                 </button>
               </form>
 
               <div className="flex flex-col gap-3 overflow-y-auto max-h-[200px] pb-4">
-                {!item.comments || item.comments.length === 0 ? (
-                  <div className="text-center py-6 text-[11px] text-slate-400 font-light">
+                {!item.comments || item.comments.length === 0 ?
+                <div className="text-center py-6 text-[11px] text-slate-400 font-light">
                     Henüz yorum yapılmamış. İlk yorumu siz yazın!
-                  </div>
-                ) : (
-                  [...item.comments].reverse().map((comment) => (
-                    <div key={comment.id} className="bg-slate-50/50 border border-slate-100 rounded-xl p-3 flex gap-2.5">
-                      {comment.avatar ? (
-                        <img
-                          src={comment.avatar}
-                          alt={comment.userName}
-                          className="w-6 h-6 rounded-full object-cover shrink-0"
-                        />
-                      ) : (
-                        <div className="w-6 h-6 rounded-full bg-slate-200 flex items-center justify-center text-[9px] font-bold text-slate-500 shrink-0 uppercase">
+                  </div> :
+
+                [...item.comments].reverse().map((comment) =>
+                <div key={comment.id} className="bg-slate-50/50 border border-slate-100 rounded-xl p-3 flex gap-2.5">
+                      {comment.avatar ?
+                  <img
+                    src={comment.avatar}
+                    alt={comment.userName}
+                    className="w-6 h-6 rounded-full object-cover shrink-0" /> :
+
+                  <div className="w-6 h-6 rounded-full bg-slate-200 flex items-center justify-center text-[9px] font-bold text-slate-500 shrink-0 uppercase">
                           {comment.userName.charAt(0)}
                         </div>
-                      )}
+                  }
                       <div className="flex-1">
                         <div className="flex justify-between items-baseline mb-1">
                           <span className="text-[10px] font-bold text-brand-blue">{comment.userName}</span>
@@ -120,8 +119,8 @@ export default function WorkItemDetailModal({
                         <p className="text-[11px] text-slate-600 font-light leading-normal">{comment.text}</p>
                       </div>
                     </div>
-                  ))
-                )}
+                )
+                }
               </div>
             </div>
           </div>
@@ -143,18 +142,18 @@ export default function WorkItemDetailModal({
 
             <div className="flex flex-col gap-1">
               <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1"><User size={9} /> Atanan Kişi</span>
-              {assignee ? (
-                <div className="flex items-center gap-2">
-                  {assignee.avatar ? (
-                    <img src={assignee.avatar} alt={assignee.name} className="w-5 h-5 rounded-full object-cover border border-white" />
-                  ) : (
-                    <div className="w-5 h-5 rounded-full bg-slate-200 flex items-center justify-center text-[8px] font-bold text-slate-500 uppercase">{assignee.name.charAt(0)}</div>
-                  )}
+              {assignee ?
+              <div className="flex items-center gap-2">
+                  {assignee.avatar ?
+                <img src={assignee.avatar} alt={assignee.name} className="w-5 h-5 rounded-full object-cover border border-white" /> :
+
+                <div className="w-5 h-5 rounded-full bg-slate-200 flex items-center justify-center text-[8px] font-bold text-slate-500 uppercase">{assignee.name.charAt(0)}</div>
+                }
                   <span className="text-xs font-medium text-slate-700">{assignee.name}</span>
-                </div>
-              ) : (
-                <span className="text-xs text-slate-400 font-light">Atanmamış</span>
-              )}
+                </div> :
+
+              <span className="text-xs text-slate-400 font-light">Atanmamış</span>
+              }
             </div>
 
             <div className="flex flex-col gap-1">
@@ -175,21 +174,21 @@ export default function WorkItemDetailModal({
             <div className="flex flex-col gap-1">
               <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1"><Tag size={9} /> Etiketler</span>
               <div className="flex flex-wrap gap-1 mt-1">
-                {!item.tags || item.tags.length === 0 ? (
-                  <span className="text-[11px] text-slate-400 font-light">Etiket yok</span>
-                ) : (
-                  item.tags.map((t, idx) => (
-                    <span key={idx} className="text-[9px] font-semibold bg-white border border-slate-200/60 px-2 py-0.5 rounded text-slate-500 shadow-2xs">
+                {!item.tags || item.tags.length === 0 ?
+                <span className="text-[11px] text-slate-400 font-light">Etiket yok</span> :
+
+                item.tags.map((t, idx) =>
+                <span key={idx} className="text-[9px] font-semibold bg-white border border-slate-200/60 px-2 py-0.5 rounded text-slate-500 shadow-2xs">
                       {t}
                     </span>
-                  ))
-                )}
+                )
+                }
               </div>
             </div>
           </div>
 
         </div>
       </div>
-    </div>
-  );
+    </div>);
+
 }

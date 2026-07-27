@@ -25,6 +25,6 @@ export const store = configureStore({
     people: peopleReducer,
     settings: settingsReducer,
     ai: aiReducer,
-    reports: reportsReducer,
+    reports: reportsReducer
   }
 });

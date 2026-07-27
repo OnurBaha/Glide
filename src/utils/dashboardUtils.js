@@ -1,12 +1,15 @@
-export const todayStr = '2026-07-08';
+export const getTodayStr = () => {
+  const d = new Date();
+  return d.toISOString().split('T')[0];
+};
 
 export const isOverdue = (dueDate, status) => {
   if (!dueDate || status === 'done') return false;
-  return dueDate < todayStr;
+  return dueDate < getTodayStr();
 };
 
 export const getDaysOverdue = (dateStr) => {
-  const t = new Date(todayStr);
+  const t = new Date(getTodayStr());
   const d = new Date(dateStr);
   return Math.ceil(Math.abs(t - d) / (1000 * 60 * 60 * 24));
 };
@@ -15,8 +18,8 @@ export const formatDate = (dateStr) => {
   if (!dateStr) return '';
   const parts = dateStr.split('-');
   if (parts.length !== 3) return dateStr;
-  const months = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
-  return `${parseInt(parts[2],10)} ${months[parseInt(parts[1],10)-1]}`;
+  const months = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+  return `${parseInt(parts[2], 10)} ${months[parseInt(parts[1], 10) - 1]}`;
 };
 
 export const formatTimeAgo = (dateStr) => {
@@ -38,18 +41,18 @@ export const formatTimeAgo = (dateStr) => {
 };
 
 export const filterWorkItemsByRole = (workItems = [], activeRole, currentUser, projects = []) => {
-  return workItems.filter(item => {
+  return workItems.filter((item) => {
     if (item.deleted || item.archived) return false;
     if (activeRole === 'Guest' && currentUser) {
-      const proj = projects.find(p => p.id === item.projectId);
+      const proj = projects.find((p) => p.id === item.projectId);
       return proj && proj.members && proj.members.includes(currentUser.id);
     }
     return true;
   });
 };
 
-export const filterRequestsByRole = (requests = [], activeRole, currentUser, projects = [], people = []) => {
-  return requests.filter(req => {
+export const filterRequestsByRole = (requests = [], activeRole, currentUser, projects = []) => {
+  return requests.filter((req) => {
     if (req.deleted || req.archived) return false;
     if (activeRole === 'Guest' && currentUser) {
       return req.requester === currentUser.id || req.email === currentUser.email || req.createdBy === currentUser.id;
@@ -59,25 +62,20 @@ export const filterRequestsByRole = (requests = [], activeRole, currentUser, pro
 };
 
 export const calculateKPIs = (projects = [], workItems = [], activeCycles = []) => {
-  const realProjects = projects.filter(p => p.status === 'active' || p.status === 'in_progress').length || projects.length;
-  const activeProjectsCount = realProjects > 0 ? realProjects : 3;
+  const activeProjectsCount = projects.filter((p) => p.status === 'active' || p.status === 'in_progress').length;
+  const openWorkItemsCount = workItems.filter((w) => w.status !== 'done').length;
+  const overdueCount = workItems.filter((w) => isOverdue(w.dueDate, w.status)).length;
 
-  const realWorkItems = workItems.filter(w => w.status !== 'done').length;
-  const openWorkItemsCount = realWorkItems > 0 ? realWorkItems : 51;
-
-  const realOverdue = workItems.filter(w => isOverdue(w.dueDate, w.status)).length;
-  const overdueCount = realOverdue > 0 ? realOverdue : 4;
-
-  let activeCycleCompletion = 20;
+  let activeCycleCompletion = 0;
   if (activeCycles.length > 0) {
-    const cycleTasks = workItems.filter(w => w.cycleId === activeCycles[0].id);
+    const cycleTasks = workItems.filter((w) => w.cycleId === activeCycles[0].id);
     if (cycleTasks.length > 0) {
-      const done = cycleTasks.filter(w => w.status === 'done').length;
-      activeCycleCompletion = Math.round((done / cycleTasks.length) * 100);
+      const done = cycleTasks.filter((w) => w.status === 'done').length;
+      activeCycleCompletion = Math.round(done / cycleTasks.length * 100);
     }
   }
 
-  const highPriorityCount = workItems.filter(w => w.priority === 'HIGH' && w.status !== 'done').length || 21;
+  const highPriorityCount = workItems.filter((w) => w.priority === 'HIGH' && w.status !== 'done').length;
 
   return {
     activeProjectsCount,
@@ -90,12 +88,12 @@ export const calculateKPIs = (projects = [], workItems = [], activeCycles = []) 
 
 export const calculateProjectsHealth = (projects = [], workItems = []) => {
   if (projects.length === 0) return [];
-  return projects.map(p => {
-    const pTasks = workItems.filter(w => w.projectId === p.id);
+  return projects.map((p) => {
+    const pTasks = workItems.filter((w) => w.projectId === p.id);
     const totalTasks = pTasks.length;
-    const completedTasks = pTasks.filter(w => w.status === 'done').length;
-    const overdueTasks = pTasks.filter(w => isOverdue(w.dueDate, w.status)).length;
-    const progress = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : (p.progress || 0);
+    const completedTasks = pTasks.filter((w) => w.status === 'done').length;
+    const overdueTasks = pTasks.filter((w) => isOverdue(w.dueDate, w.status)).length;
+    const progress = totalTasks > 0 ? Math.round(completedTasks / totalTasks * 100) : p.progress || 0;
 
     let health = 'YOLUNDA';
     let healthBg = 'bg-emerald-500/10 text-emerald-600 border-emerald-200';
@@ -126,14 +124,14 @@ export const calculateProjectsHealth = (projects = [], workItems = []) => {
 
 export const calculateMemberWorkloads = (people = [], workItems = []) => {
   if (people.length === 0) return [];
-  return people.map(person => {
-    const pTasks = workItems.filter(w => w.assigneeId === person.id);
-    const activeCount = pTasks.filter(w => w.status !== 'done').length;
-    const completedCount = pTasks.filter(w => w.status === 'done').length;
+  return people.map((person) => {
+    const pTasks = workItems.filter((w) => w.assigneeId === person.id);
+    const activeCount = pTasks.filter((w) => w.status !== 'done').length;
+    const completedCount = pTasks.filter((w) => w.status === 'done').length;
 
     let workloadLevel = 'low';
-    if (activeCount >= 5) workloadLevel = 'high';
-    else if (activeCount >= 3) workloadLevel = 'medium';
+    if (activeCount >= 5) workloadLevel = 'high';else
+    if (activeCount >= 3) workloadLevel = 'medium';
 
     return {
       ...person,
@@ -146,7 +144,7 @@ export const calculateMemberWorkloads = (people = [], workItems = []) => {
 
 export const buildRecentUpdates = (workItems = [], people = [], projects = []) => {
   if (!workItems || workItems.length === 0) return [];
-  
+
   const sortedWorkItems = [...workItems].sort((a, b) => {
     const timeA = new Date(a.updatedAt || a.createdAt || '2026-07-01').getTime();
     const timeB = new Date(b.updatedAt || b.createdAt || '2026-07-01').getTime();
@@ -154,8 +152,8 @@ export const buildRecentUpdates = (workItems = [], people = [], projects = []) =
   });
 
   return sortedWorkItems.slice(0, 10).map((w, idx) => {
-    const user = people.find(p => p.id === w.assigneeId) || (people.length > 0 ? people[idx % people.length] : { name: 'Ahmet Dinler', avatar: '' });
-    const proj = projects.find(p => p.id === w.projectId);
+    const user = people.find((p) => p.id === w.assigneeId) || (people.length > 0 ? people[idx % people.length] : { name: 'Sistem', avatar: '' });
+    const proj = projects.find((p) => p.id === w.projectId);
 
     let action = 'görevini güncelledi';
     let detailText = `"${w.title}" görevi güncellendi.`;

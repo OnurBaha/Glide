@@ -25,22 +25,22 @@ export default function BulkActionsBar({
           <button
             type="button"
             onClick={() => onBulkStatusChange('todo')}
-            className="px-3 py-1 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-full text-[10px] font-bold text-slate-600 transition-colors cursor-pointer"
-          >
+            className="px-3 py-1 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-full text-[10px] font-bold text-slate-600 transition-colors cursor-pointer">
+            
             Yapılacak
           </button>
           <button
             type="button"
             onClick={() => onBulkStatusChange('in_progress')}
-            className="px-3 py-1 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-full text-[10px] font-bold text-slate-600 transition-colors cursor-pointer"
-          >
+            className="px-3 py-1 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-full text-[10px] font-bold text-slate-600 transition-colors cursor-pointer">
+            
             Devam Ediyor
           </button>
           <button
             type="button"
             onClick={() => onBulkStatusChange('done')}
-            className="px-3 py-1 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-full text-[10px] font-bold text-slate-600 transition-colors cursor-pointer"
-          >
+            className="px-3 py-1 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-full text-[10px] font-bold text-slate-600 transition-colors cursor-pointer">
+            
             Tamamlandı
           </button>
         </div>
@@ -50,8 +50,8 @@ export default function BulkActionsBar({
         <button
           type="button"
           onClick={onBulkDelete}
-          className="flex items-center gap-1.5 px-4 py-1.5 bg-rose-500 hover:bg-rose-600 text-white rounded-full text-[10px] font-bold shadow-sm transition-all border-none cursor-pointer"
-        >
+          className="flex items-center gap-1.5 px-4 py-1.5 bg-rose-500 hover:bg-rose-600 text-white rounded-full text-[10px] font-bold shadow-sm transition-all border-none cursor-pointer">
+          
           <Trash2 size={11} />
           <span>Toplu Sil</span>
         </button>
@@ -60,11 +60,11 @@ export default function BulkActionsBar({
           type="button"
           onClick={onClearSelection}
           className="p-1 hover:bg-slate-100 rounded-full text-slate-400 hover:text-slate-600 transition-colors bg-transparent border-none cursor-pointer"
-          title="Seçimi Temizle"
-        >
+          title="Seçimi Temizle">
+          
           <X size={14} />
         </button>
       </div>
-    </div>
-  );
+    </div>);
+
 }

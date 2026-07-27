@@ -29,19 +29,18 @@ export default function DocPreview({
     const nodes = [];
     let keyIdx = 0;
 
-    const userNames = [...people]
-      .sort((a, b) => b.name.length - a.name.length)
-      .map((p) => p.name.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&'));
+    const userNames = [...people].
+    sort((a, b) => b.name.length - a.name.length).
+    map((p) => p.name.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&'));
     const userRegexStr = '@(' + [...userNames, 'usr-\\d+'].join('|') + ')\\b';
 
     while (currentText) {
       const patterns = [
-        { type: 'bold', regex: /\*\*([^*]+)\*\*/ },
-        { type: 'italic', regex: /\*([^*]+)\*/ },
-        { type: 'link', regex: /\[([^\]]+)\]\(([^)]+)\)/ },
-        { type: 'task', regex: /#(task-\d+)\b/ },
-        { type: 'user', regex: new RegExp(userRegexStr, 'i') },
-      ];
+      { type: 'bold', regex: /\*\*([^*]+)\*\*/ },
+      { type: 'italic', regex: /\*([^*]+)\*/ },
+      { type: 'link', regex: /\[([^\]]+)\]\(([^)]+)\)/ },
+      { type: 'task', regex: /#(task-\d+)\b/ },
+      { type: 'user', regex: new RegExp(userRegexStr, 'i') }];
 
       let closestIndex = -1;
       let match = null;
@@ -91,8 +90,8 @@ export default function DocPreview({
             href={match[2]}
             target="_blank"
             rel="noreferrer"
-            className="text-indigo-600 dark:text-indigo-400 hover:underline font-bold inline-flex items-center gap-0.5"
-          >
+            className="text-indigo-600 dark:text-indigo-400 hover:underline font-bold inline-flex items-center gap-0.5">
+            
             {match[1]}
           </a>
         );
@@ -108,12 +107,12 @@ export default function DocPreview({
                 setHoveredTask({
                   task,
                   x: rect.left + window.scrollX,
-                  y: rect.top + window.scrollY - 130,
+                  y: rect.top + window.scrollY - 130
                 });
               }}
               onMouseLeave={() => setHoveredTask(null)}
-              className="inline-flex items-center gap-1 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-600 dark:text-cyan-400 px-2 py-0.5 rounded-lg font-extrabold text-xs cursor-pointer transition-colors border border-cyan-500/20"
-            >
+              className="inline-flex items-center gap-1 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-600 dark:text-cyan-400 px-2 py-0.5 rounded-lg font-extrabold text-xs cursor-pointer transition-colors border border-cyan-500/20">
+              
               #{taskId}
             </span>
           );
@@ -133,8 +132,8 @@ export default function DocPreview({
           nodes.push(
             <span
               key={key}
-              className="inline-flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 px-2 py-0.5 rounded-full font-bold text-xs border border-slate-200 dark:border-slate-700 cursor-pointer"
-            >
+              className="inline-flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 px-2 py-0.5 rounded-full font-bold text-xs border border-slate-200 dark:border-slate-700 cursor-pointer">
+              
               <img src={user.avatar} alt={user.name} className="w-4 h-4 rounded-full object-cover" />
               {user.name}
             </span>
@@ -168,8 +167,8 @@ export default function DocPreview({
           elements.push(
             <pre
               key={`code-${i}`}
-              className="bg-slate-900 text-slate-100 p-4 rounded-2xl font-mono text-xs my-4 overflow-x-auto border border-slate-800 shadow-sm"
-            >
+              className="bg-slate-900 text-slate-100 p-4 rounded-2xl font-mono text-xs my-4 overflow-x-auto border border-slate-800 shadow-sm">
+              
               <code>{codeLines.join('\n')}</code>
             </pre>
           );
@@ -220,24 +219,24 @@ export default function DocPreview({
           <div
             key={i}
             className="flex items-start gap-2.5 my-1.5 group select-none"
-            style={{ paddingLeft: `${indent.length * 12}px` }}
-          >
+            style={{ paddingLeft: `${indent.length * 12}px` }}>
+            
             <button
               type="button"
               onClick={() => onToggleChecklist(i, isChecked)}
-              className="mt-0.5 text-slate-400 hover:text-indigo-600 transition-colors cursor-pointer bg-transparent border-none"
-            >
-              {isChecked ? (
-                <CheckSquare size={17} className="text-indigo-600 dark:text-indigo-400" />
-              ) : (
-                <Square size={17} />
-              )}
+              className="mt-0.5 text-slate-400 hover:text-indigo-600 transition-colors cursor-pointer bg-transparent border-none">
+              
+              {isChecked ?
+              <CheckSquare size={17} className="text-indigo-600 dark:text-indigo-400" /> :
+
+              <Square size={17} />
+              }
             </button>
             <span
               className={`text-sm sm:text-base text-slate-800 dark:text-slate-200 leading-relaxed font-sans font-medium ${
-                isChecked ? 'line-through text-slate-400 dark:text-slate-500' : ''
-              }`}
-            >
+              isChecked ? 'line-through text-slate-400 dark:text-slate-500' : ''}`
+              }>
+              
               {renderInline(content, i)}
             </span>
           </div>
@@ -276,15 +275,15 @@ export default function DocPreview({
     <div className="flex-1 py-1 overflow-y-auto no-scrollbar relative min-h-0">
       {parseMarkdown(activeDoc.content)}
 
-      {activeDoc.attachments && activeDoc.attachments.length > 0 && (
-        <div className="mt-8 border-t border-slate-100 pt-4 text-left">
+      {activeDoc.attachments && activeDoc.attachments.length > 0 &&
+      <div className="mt-8 border-t border-slate-100 pt-4 text-left">
           <h5 className="text-[10px] font-bold text-brand-teal uppercase tracking-wider mb-3 flex items-center gap-1.5">
             <Paperclip size={12} />
             <span>Ekli Dosyalar ({activeDoc.attachments.length})</span>
           </h5>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {activeDoc.attachments.map((file) => (
-              <div key={file.id} className="flex items-center justify-between p-2.5 bg-slate-50 border border-slate-100 rounded-xl hover:shadow-2xs transition-all duration-200">
+            {activeDoc.attachments.map((file) =>
+          <div key={file.id} className="flex items-center justify-between p-2.5 bg-slate-50 border border-slate-100 rounded-xl hover:shadow-2xs transition-all duration-200">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <div className="w-8 h-8 bg-white border border-slate-100 rounded-lg flex items-center justify-center shrink-0">
                     {getFileIcon(file.type)}
@@ -299,33 +298,33 @@ export default function DocPreview({
                   </div>
                 </div>
                 <a
-                  href={file.data}
-                  download={file.name}
-                  className="p-1.5 hover:bg-slate-200 text-brand-teal hover:text-brand-teal/80 rounded-lg transition-colors"
-                >
+              href={file.data}
+              download={file.name}
+              className="p-1.5 hover:bg-slate-200 text-brand-teal hover:text-brand-teal/80 rounded-lg transition-colors">
+              
                   <Download size={13} />
                 </a>
               </div>
-            ))}
+          )}
           </div>
         </div>
-      )}
+      }
 
-      {hoveredTask && (
-        <div
-          className="absolute z-50 bg-white border border-slate-200/80 rounded-xl p-3 shadow-xl w-60 text-left pointer-events-none transition-all duration-150 animate-in fade-in zoom-in-95"
-          style={{ top: hoveredTask.y - 120, left: 10 }}
-        >
+      {hoveredTask &&
+      <div
+        className="absolute z-50 bg-white border border-slate-200/80 rounded-xl p-3 shadow-xl w-60 text-left pointer-events-none transition-all duration-150 animate-in fade-in zoom-in-95"
+        style={{ top: hoveredTask.y - 120, left: 10 }}>
+        
           <div className="flex justify-between items-start mb-1.5">
             <span className="text-[8px] font-bold text-slate-400 font-mono">#{hoveredTask.task.id}</span>
             <span
-              className={`text-[7px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded ${hoveredTask.task.priority === 'HIGH'
-                ? 'bg-rose-50 text-rose-600 border border-rose-100'
-                : hoveredTask.task.priority === 'MEDIUM'
-                  ? 'bg-amber-50 text-amber-600 border border-amber-100'
-                  : 'bg-slate-100 text-slate-600 border border-slate-200'
-                }`}
-            >
+            className={`text-[7px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded ${hoveredTask.task.priority === 'HIGH' ?
+            'bg-rose-50 text-rose-600 border border-rose-100' :
+            hoveredTask.task.priority === 'MEDIUM' ?
+            'bg-amber-50 text-amber-600 border border-amber-100' :
+            'bg-slate-100 text-slate-600 border border-slate-200'}`
+            }>
+            
               {hoveredTask.task.priority}
             </span>
           </div>
@@ -338,31 +337,31 @@ export default function DocPreview({
           <div className="flex justify-between items-center border-t border-slate-100 pt-2">
             <div className="flex items-center gap-1">
               <div
-                className={`w-1.5 h-1.5 rounded-full ${hoveredTask.task.status === 'todo'
-                  ? 'bg-cyan-500'
-                  : hoveredTask.task.status === 'in_progress'
-                    ? 'bg-amber-500'
-                    : 'bg-emerald-500'
-                  }`}
-              />
+              className={`w-1.5 h-1.5 rounded-full ${hoveredTask.task.status === 'todo' ?
+              'bg-cyan-500' :
+              hoveredTask.task.status === 'in_progress' ?
+              'bg-amber-500' :
+              'bg-emerald-500'}`
+              } />
+            
               <span className="text-[9px] font-medium text-slate-500 capitalize">
-                {hoveredTask.task.status === 'todo'
-                  ? 'Yapılacak'
-                  : hoveredTask.task.status === 'in_progress'
-                    ? 'Devam Ediyor'
-                    : 'Tamamlandı'}
+                {hoveredTask.task.status === 'todo' ?
+              'Yapılacak' :
+              hoveredTask.task.status === 'in_progress' ?
+              'Devam Ediyor' :
+              'Tamamlandı'}
               </span>
             </div>
-            {hoveredTask.task.assigneeId && (
-              <img
-                src={people.find((p) => p.id === hoveredTask.task.assigneeId)?.avatar}
-                className="w-3.5 h-3.5 rounded-full object-cover"
-                alt="Assignee"
-              />
-            )}
+            {hoveredTask.task.assigneeId &&
+          <img
+            src={people.find((p) => p.id === hoveredTask.task.assigneeId)?.avatar}
+            className="w-3.5 h-3.5 rounded-full object-cover"
+            alt="Assignee" />
+
+          }
           </div>
         </div>
-      )}
-    </div>
-  );
+      }
+    </div>);
+
 }

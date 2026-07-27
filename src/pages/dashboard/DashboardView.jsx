@@ -19,8 +19,8 @@ import {
   calculateProjectsHealth,
   calculateMemberWorkloads,
   buildRecentUpdates,
-  filterWorkItemsByRole
-} from '../../utils/dashboardUtils';
+  filterWorkItemsByRole } from
+'../../utils/dashboardUtils';
 
 export default function DashboardView() {
   const dispatch = useDispatch();
@@ -36,7 +36,6 @@ export default function DashboardView() {
   const [showAiChat, setShowAiChat] = useState(false);
   const [aiReportType, setAiReportType] = useState('full');
 
-  // Fetch all live workspace data on Dashboard Mount
   useEffect(() => {
     dispatch(fetchProjects());
     dispatch(fetchWorkItems());
@@ -81,39 +80,38 @@ export default function DashboardView() {
 
   return (
     <div className="glide-dashboard-container">
-      {/* 1. Executive Header & Subtitle */}
+      {}
       <div>
         <h1 className="glide-title">
           Hoş Geldiniz, {currentUser?.name || 'Onur Baha Koç'} <span className="text-2xl animate-bounce">👋</span>
         </h1>
         <p className="glide-subtitle">
-          Çalışma alanınız sağlıklı. Tüm {activeProjectsCount || 3} aktif proje yolunda ve ekibinizin sprint hızı bu hafta %12 arttı.
+          Çalışma alanınız sağlıklı. Tüm {activeProjectsCount} aktif proje yolunda ve ekibinizin sprint hızı bu hafta %12 arttı.
         </p>
       </div>
 
-      {/* 2. Top Metric Row (Projects, Total Tasks, Critical, Success Rate) */}
-      <DashboardStatsCards 
+      {}
+      <DashboardStatsCards
         activeProjectsCount={activeProjectsCount}
         openWorkItemsCount={openWorkItemsCount}
         overdueCount={overdueCount}
-        activeCycleCompletion={activeCycleCompletion}
-      />
+        activeCycleCompletion={activeCycleCompletion} />
 
-      {/* 3. Glide AI Workspace Analysis Banner (Gradient Purple/Indigo) */}
+      {}
       <DashboardAiAssistant onTriggerAiReport={handleTriggerAiReport} />
 
-      {/* 4. Main 3-Column Core Grid (My Tasks, Active Sprint Circular Ring, Pulse Activity Feed) */}
+      {}
       <div className="glide-dashboard-grid">
         <DashboardTaskList tasks={projectWorkItems} />
         <DashboardActiveCycle activeCycles={activeCycles} workItems={projectWorkItems} />
         <DashboardRecentUpdates recentUpdates={recentUpdates} />
       </div>
 
-      {/* 5. Project Health Live Table */}
+      {}
       <DashboardProjectHealth projects={projects} projectsHealth={projectsHealth} people={people} />
 
-      {/* 6. Team Resource Allocation */}
+      {}
       <DashboardMemberWorkload people={people} memberWorkloads={memberWorkloads} />
-    </div>
-  );
+    </div>);
+
 }

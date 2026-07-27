@@ -55,7 +55,7 @@ export default function RequestTable({
   setSelectedId: setSelectedIdProp
 }) {
   const [localSelectedId, setLocalSelectedId] = useState(null);
-  
+
   const selectedId = selectedIdProp !== undefined ? selectedIdProp : localSelectedId;
   const setSelectedId = setSelectedIdProp !== undefined ? setSelectedIdProp : setLocalSelectedId;
 
@@ -76,7 +76,7 @@ export default function RequestTable({
 
   useEffect(() => {
     if (filteredRequests.length > 0) {
-      const exists = filteredRequests.some(r => r.id === selectedId);
+      const exists = filteredRequests.some((r) => r.id === selectedId);
       if (!exists) {
         setSelectedId(filteredRequests[0].id);
       }
@@ -85,7 +85,7 @@ export default function RequestTable({
     }
   }, [filteredRequests, selectedId, setSelectedId]);
 
-  const activeRequest = filteredRequests.find(r => r.id === selectedId);
+  const activeRequest = filteredRequests.find((r) => r.id === selectedId);
 
   return (
     <div className="premium-card flex flex-col h-full overflow-hidden">
@@ -103,91 +103,88 @@ export default function RequestTable({
           setSearchQuery={setSearchQuery}
           isSearchOpen={isSearchOpen}
           setIsSearchOpen={setIsSearchOpen}
-          activeRole={activeRole}
-        />
+          activeRole={activeRole} />
 
         <div className="flex flex-wrap items-center gap-3 w-full xl:w-auto xl:justify-end">
           <RequestStatsRow
             counts={counts}
             tabGroup={tabGroup}
             statusTab={statusTab}
-            setStatusTab={setStatusTab}
-          />
+            setStatusTab={setStatusTab} />
 
-          {activeRole !== 'Guest' && (
-            <button
-              type="button"
-              onClick={() => {
-                if (tabGroup === 'trash') {
-                  setTabGroup('inbox');
-                } else {
-                  setTabGroup('trash');
-                  setStatusTab('all');
-                }
-              }}
-              className={`p-1.5 rounded-lg transition-all cursor-pointer border flex items-center justify-center shrink-0 ${tabGroup === 'trash'
-                ? 'bg-rose-50 border-rose-200 text-rose-600 hover:bg-rose-100 animate-pulse'
-                : 'bg-slate-50 border-slate-200 text-slate-500 hover:text-rose-600 hover:bg-slate-100'
-                }`}
-              title="Çöp Kutusu"
-            >
+          {activeRole !== 'Guest' &&
+          <button
+            type="button"
+            onClick={() => {
+              if (tabGroup === 'trash') {
+                setTabGroup('inbox');
+              } else {
+                setTabGroup('trash');
+                setStatusTab('all');
+              }
+            }}
+            className={`p-1.5 rounded-lg transition-all cursor-pointer border flex items-center justify-center shrink-0 ${tabGroup === 'trash' ?
+            'bg-rose-50 border-rose-200 text-rose-600 hover:bg-rose-100 animate-pulse' :
+            'bg-slate-50 border-slate-200 text-slate-500 hover:text-rose-600 hover:bg-slate-100'}`
+            }
+            title="Çöp Kutusu">
+            
               <Trash2 size={14} />
             </button>
-          )}
+          }
           
-          {(tabGroup === 'trash' && filteredRequests.length > 0 && onEmptyTrash) && (
-            <button
-              type="button"
-              onClick={onEmptyTrash}
-              className="flex items-center gap-1.5 bg-rose-50 border border-rose-200 text-rose-600 hover:bg-rose-100 font-bold text-[10px] px-3 py-1.5 rounded-xl transition-all active:scale-[0.98] cursor-pointer shrink-0"
-              title="Tüm Çöpü Temizle"
-            >
+          {tabGroup === 'trash' && filteredRequests.length > 0 && onEmptyTrash &&
+          <button
+            type="button"
+            onClick={onEmptyTrash}
+            className="flex items-center gap-1.5 bg-rose-50 border border-rose-200 text-rose-600 hover:bg-rose-100 font-bold text-[10px] px-3 py-1.5 rounded-xl transition-all active:scale-[0.98] cursor-pointer shrink-0"
+            title="Tüm Çöpü Temizle">
+            
               <Trash2 size={12} />
               <span>Çöpü Boşalt</span>
             </button>
-          )}
+          }
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-12 gap-6 flex-1 min-h-0 overflow-hidden border-t border-slate-100 pt-4">
 
         <div className={`md:col-span-5 flex-col gap-2 overflow-y-auto pr-1 text-left ${mobileView === 'list' ? 'flex' : 'hidden md:flex'}`}>
-          {filteredRequests.length === 0 ? (
-            <div className="text-center py-12 bg-slate-50/50 rounded-2xl border border-dashed border-slate-200 flex flex-col items-center justify-center gap-3">
+          {filteredRequests.length === 0 ?
+          <div className="text-center py-12 bg-slate-50/50 rounded-2xl border border-dashed border-slate-200 flex flex-col items-center justify-center gap-3">
               <Inbox size={28} className="text-slate-300" />
               <div className="flex flex-col gap-1">
                 <p className="text-[11px] font-bold text-slate-500">Değerlendirilecek talep bulunmuyor</p>
                 <p className="text-[9px] text-slate-400">Bu görünüm için eşleşen veri yok veya temiz bir kutunuz var!</p>
               </div>
-            </div>
-          ) : (
-            filteredRequests.map((req) => {
-              const reqType = req.type || (req.requester === 'usr-5' ? 'public' : 'internal');
-              const project = projects.find(p => p.id === req.projectId);
-              const isSelected = req.id === selectedId;
-              const priorityColorPill = req.priority === 'HIGH' ? 'bg-rose-500' : req.priority === 'MEDIUM' ? 'bg-amber-500' : 'bg-slate-500';
-              const creator = people.find(p => p.id === req.createdBy);
-              const senderName = creator ? creator.name : (req.requesterName || 'Gizli Müşteri');
+            </div> :
 
-              return (
-                <button
-                  key={req.id}
-                  type="button"
-                  onClick={() => {
-                    setSelectedId(req.id);
-                    setMobileView('detail');
-                    if (req.unread && onMarkRead) {
-                      onMarkRead(req.id);
-                    }
-                  }}
-                  className={`p-3 rounded-xl border transition-all text-left flex flex-col gap-1.5 cursor-pointer w-full focus:outline-none ${isSelected
-                    ? 'border-sky-500 bg-sky-500/20 shadow-xs'
-                    : req.unread
-                      ? 'border-slate-700 bg-slate-800/80 hover:bg-slate-800'
-                      : 'border-white/10 dark:border-slate-700/60 bg-white dark:bg-slate-800/60 hover:bg-slate-50 dark:hover:bg-slate-700/60'
-                    } ${req.unread ? 'border-l-4 border-l-sky-500 pl-2' : ''}`}
-                >
-                  
+          filteredRequests.map((req) => {
+            const reqType = req.type || (req.requester === 'usr-5' ? 'public' : 'internal');
+            const project = projects.find((p) => p.id === req.projectId);
+            const isSelected = req.id === selectedId;
+            const priorityColorPill = req.priority === 'HIGH' ? 'bg-rose-500' : req.priority === 'MEDIUM' ? 'bg-amber-500' : 'bg-slate-500';
+            const creator = people.find((p) => p.id === req.createdBy);
+            const senderName = creator ? creator.name : req.requesterName || 'Gizli Müşteri';
+
+            return (
+              <button
+                key={req.id}
+                type="button"
+                onClick={() => {
+                  setSelectedId(req.id);
+                  setMobileView('detail');
+                  if (req.unread && onMarkRead) {
+                    onMarkRead(req.id);
+                  }
+                }}
+                className={`p-3 rounded-xl border transition-all text-left flex flex-col gap-1.5 cursor-pointer w-full focus:outline-none ${isSelected ?
+                'border-sky-500 bg-sky-500/20 shadow-xs' :
+                req.unread ?
+                'border-slate-700 bg-slate-800/80 hover:bg-slate-800' :
+                'border-white/10 dark:border-slate-700/60 bg-white dark:bg-slate-800/60 hover:bg-slate-50 dark:hover:bg-slate-700/60'} ${
+                req.unread ? 'border-l-4 border-l-sky-500 pl-2' : ''}`}>
+
                   <div className="flex items-center justify-between gap-2 w-full">
                     <span className="text-[8px] font-black text-slate-400 uppercase tracking-wider truncate">
                       {project ? project.name : 'Genel'}
@@ -215,20 +212,20 @@ export default function RequestTable({
                     <div className="flex items-center gap-1.5 shrink-0">
                       <span className={`w-1.5 h-1.5 rounded-full ${priorityColorPill}`} />
                       <span className={`text-[8px] font-extrabold px-1.5 py-0.5 border rounded uppercase ${req.status === 'pending' ? 'bg-amber-50 border-amber-200 text-amber-600' :
-                        (req.status === 'approved' || req.status === 'accepted') ? 'bg-blue-50 border-blue-200 text-blue-600' :
-                          req.status === 'converted' ? 'bg-emerald-50 border-emerald-200 text-emerald-600' :
-                            'bg-slate-100 border-slate-200 text-slate-500'
-                        }`}>
+                    req.status === 'approved' || req.status === 'accepted' ? 'bg-blue-50 border-blue-200 text-blue-600' :
+                    req.status === 'converted' ? 'bg-emerald-50 border-emerald-200 text-emerald-600' :
+                    'bg-slate-100 border-slate-200 text-slate-500'}`
+                    }>
                         {req.status === 'pending' ? 'Bekleyen' :
-                          (req.status === 'approved' || req.status === 'accepted') ? 'Onaylandı' :
-                            req.status === 'converted' ? 'Dönüştü' : 'Reddedildi'}
+                      req.status === 'approved' || req.status === 'accepted' ? 'Onaylandı' :
+                      req.status === 'converted' ? 'Dönüştü' : 'Reddedildi'}
                       </span>
                     </div>
                   </div>
-                </button>
-              );
-            })
-          )}
+                </button>);
+
+          })
+          }
         </div>
 
         <RequestDetailDrawer
@@ -258,9 +255,9 @@ export default function RequestTable({
           onOpenConversion={onOpenConversion}
           onMarkResponded={onMarkResponded}
           onRestoreRequest={onRestoreRequest}
-          onForwardToPM={onForwardToPM}
-        />
+          onForwardToPM={onForwardToPM} />
+        
       </div>
-    </div>
-  );
+    </div>);
+
 }

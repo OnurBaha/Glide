@@ -6,14 +6,14 @@ export const fetchWorkItems = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       const items = await apiFetch('/workItems');
-      return items.map(w => {
+      return items.map((w) => {
         const itemComments = Array.isArray(w.comments) ? w.comments : [];
         return {
           id: w.id,
           projectId: w.projectId,
           title: w.title,
           desc: w.description || w.desc || '',
-          status: w.state === 'in-progress' ? 'in_progress' : w.state === 'backlog' ? 'todo' : (w.state || w.status || 'todo'),
+          status: w.state === 'in-progress' ? 'in_progress' : w.state === 'backlog' ? 'todo' : w.state || w.status || 'todo',
           cycleId: w.cycleId || '',
           moduleId: w.moduleId || '',
           assigneeId: w.assigneeId || '',
@@ -91,7 +91,7 @@ export const updateWorkItem = createAsyncThunk(
       if (payload.priority !== undefined) patchData.priority = payload.priority === 'HIGH' ? 'urgent' : payload.priority.toLowerCase();
       if (payload.timeSpent !== undefined) patchData.timeSpent = payload.timeSpent;
       if (payload.isRunning !== undefined) patchData.isRunning = payload.isRunning;
-      
+
       const now = new Date().toISOString();
       patchData.updatedAt = now;
 
@@ -157,7 +157,7 @@ export const toggleTimer = createAsyncThunk(
   async (id, { getState, rejectWithValue }) => {
     try {
       const state = getState();
-      const item = state.workItems.list.find(t => t.id === id);
+      const item = state.workItems.list.find((t) => t.id === id);
       if (!item) throw new Error('Work item not found');
 
       const nextIsRunning = !item.isRunning;
@@ -168,7 +168,7 @@ export const toggleTimer = createAsyncThunk(
       });
 
       if (nextIsRunning) {
-        const runningItems = state.workItems.list.filter(t => t.id !== id && t.isRunning);
+        const runningItems = state.workItems.list.filter((t) => t.id !== id && t.isRunning);
         for (const t of runningItems) {
           await apiFetch(`/workItems/${t.id}`, {
             method: 'PATCH',
@@ -227,65 +227,65 @@ const workItemsSlice = createSlice({
   },
   reducers: {},
   extraReducers: (builder) => {
-    builder
-      .addCase(fetchWorkItems.pending, (state) => {
-        state.status = 'loading';
-        state.error = null;
-      })
-      .addCase(fetchWorkItems.fulfilled, (state, action) => {
-        state.status = 'succeeded';
-        state.list = action.payload;
-      })
-      .addCase(fetchWorkItems.rejected, (state, action) => {
-        state.status = 'failed';
-        state.error = action.payload;
-      })
-      .addCase(createWorkItem.fulfilled, (state, action) => {
-        state.list.push(action.payload);
-      })
-      .addCase(updateWorkItem.fulfilled, (state, action) => {
-        const index = state.list.findIndex(item => item.id === action.payload.id);
-        if (index !== -1) {
-          state.list[index] = { ...state.list[index], ...action.payload };
+    builder.
+    addCase(fetchWorkItems.pending, (state) => {
+      state.status = 'loading';
+      state.error = null;
+    }).
+    addCase(fetchWorkItems.fulfilled, (state, action) => {
+      state.status = 'succeeded';
+      state.list = action.payload;
+    }).
+    addCase(fetchWorkItems.rejected, (state, action) => {
+      state.status = 'failed';
+      state.error = action.payload;
+    }).
+    addCase(createWorkItem.fulfilled, (state, action) => {
+      state.list.push(action.payload);
+    }).
+    addCase(updateWorkItem.fulfilled, (state, action) => {
+      const index = state.list.findIndex((item) => item.id === action.payload.id);
+      if (index !== -1) {
+        state.list[index] = { ...state.list[index], ...action.payload };
+      }
+    }).
+    addCase(deleteWorkItem.fulfilled, (state, action) => {
+      state.list = state.list.filter((t) => t.id !== action.payload);
+    }).
+    addCase(bulkUpdateStatus.fulfilled, (state, action) => {
+      const { ids, status, updatedAt } = action.payload;
+      state.list = state.list.map((item) => {
+        if (ids.includes(item.id)) {
+          return { ...item, status, updatedAt };
         }
-      })
-      .addCase(deleteWorkItem.fulfilled, (state, action) => {
-        state.list = state.list.filter(t => t.id !== action.payload);
-      })
-      .addCase(bulkUpdateStatus.fulfilled, (state, action) => {
-        const { ids, status, updatedAt } = action.payload;
-        state.list = state.list.map(item => {
-          if (ids.includes(item.id)) {
-            return { ...item, status, updatedAt };
-          }
-          return item;
-        });
-      })
-      .addCase(bulkDelete.fulfilled, (state, action) => {
-        const ids = action.payload;
-        state.list = state.list.filter(item => !ids.includes(item.id));
-      })
-      .addCase(toggleTimer.fulfilled, (state, action) => {
-        const id = action.payload;
-        const idx = state.list.findIndex(t => t.id === id);
-        if (idx !== -1) {
-          const nextIsRunning = !state.list[idx].isRunning;
-          state.list.forEach((t, i) => {
-            if (i !== idx && t.isRunning) {
-              t.isRunning = false;
-            }
-          });
-          state.list[idx].isRunning = nextIsRunning;
-        }
-      })
-      .addCase(addComment.fulfilled, (state, action) => {
-        const { taskId, comment } = action.payload;
-        const idx = state.list.findIndex(t => t.id === taskId);
-        if (idx !== -1) {
-          if (!state.list[idx].comments) state.list[idx].comments = [];
-          state.list[idx].comments.push(comment);
-        }
+        return item;
       });
+    }).
+    addCase(bulkDelete.fulfilled, (state, action) => {
+      const ids = action.payload;
+      state.list = state.list.filter((item) => !ids.includes(item.id));
+    }).
+    addCase(toggleTimer.fulfilled, (state, action) => {
+      const id = action.payload;
+      const idx = state.list.findIndex((t) => t.id === id);
+      if (idx !== -1) {
+        const nextIsRunning = !state.list[idx].isRunning;
+        state.list.forEach((t, i) => {
+          if (i !== idx && t.isRunning) {
+            t.isRunning = false;
+          }
+        });
+        state.list[idx].isRunning = nextIsRunning;
+      }
+    }).
+    addCase(addComment.fulfilled, (state, action) => {
+      const { taskId, comment } = action.payload;
+      const idx = state.list.findIndex((t) => t.id === taskId);
+      if (idx !== -1) {
+        if (!state.list[idx].comments) state.list[idx].comments = [];
+        state.list[idx].comments.push(comment);
+      }
+    });
   }
 });
 

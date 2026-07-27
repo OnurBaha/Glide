@@ -64,10 +64,10 @@ export default function App() {
           <Route path="/*" element={
             <ProtectedRoute>
             <div className="w-full min-h-screen flex flex-col bg-slate-50 dark:bg-[#060911] transition-colors duration-400">
-              {/* Sticky Futuristic Top Navigation Bar */}
+              {}
               <Navbar />
 
-              {/* Natural Smooth Page Content Workspace */}
+              {}
               <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8 pb-16">
                 <Routes>
                   <Route path="/" element={<Navigate to="/panel" replace />} />
@@ -78,69 +78,69 @@ export default function App() {
                   <Route path="/projeler/:projectId" element={<ProjectDetailView />} />
                   <Route path="/is-ogeleri" element={<WorkItemsView />} />
                   <Route
-                    path="/donguler"
-                    element={
-                      activeRole !== 'Guest' ? (
-                        <CyclesView />
-                      ) : (
-                        <Navigate to="/panel" replace />
-                      )
-                    }
-                  />
+                      path="/donguler"
+                      element={
+                      activeRole !== 'Guest' ?
+                      <CyclesView /> :
+
+                      <Navigate to="/panel" replace />
+
+                      } />
+                    
                   <Route path="/moduller" element={<ModulesView />} />
                   <Route path="/dokumanlar" element={<DocsView />} />
                   <Route path="/talepler" element={<RequestsView />} />
                   <Route path="/yapay-zeka" element={<AIAssistantView />} />
                   <Route
-                    path="/otomasyonlar"
-                    element={
-                      activeRole === 'Admin' || activeRole === 'Project Manager' ? (
-                        <AutomationsView />
-                      ) : (
-                        <Navigate to="/panel" replace />
-                      )
-                    }
-                  />
+                      path="/otomasyonlar"
+                      element={
+                      activeRole === 'Admin' || activeRole === 'Project Manager' ?
+                      <AutomationsView /> :
+
+                      <Navigate to="/panel" replace />
+
+                      } />
+                    
                   <Route
-                    path="/raporlar"
-                    element={
-                      activeRole === 'Admin' || activeRole === 'Project Manager' ? (
-                        <ReportsView />
-                      ) : (
-                        <Navigate to="/panel" replace />
-                      )
-                    }
-                  />
+                      path="/raporlar"
+                      element={
+                      activeRole === 'Admin' || activeRole === 'Project Manager' ?
+                      <ReportsView /> :
+
+                      <Navigate to="/panel" replace />
+
+                      } />
+                    
                   <Route
-                    path="/ekip"
-                    element={
-                      activeRole === 'Admin' || activeRole === 'Project Manager' ? (
-                        <PeopleView />
-                      ) : (
-                        <Navigate to="/panel" replace />
-                      )
-                    }
-                  />
+                      path="/ekip"
+                      element={
+                      activeRole === 'Admin' || activeRole === 'Project Manager' ?
+                      <PeopleView /> :
+
+                      <Navigate to="/panel" replace />
+
+                      } />
+                    
                   <Route
-                    path="/ayarlar"
-                    element={
-                      activeRole === 'Admin' || activeRole === 'Project Manager' ? (
-                        <SettingsView />
-                      ) : (
-                        <Navigate to="/panel" replace />
-                      )
-                    }
-                  />
+                      path="/ayarlar"
+                      element={
+                      activeRole === 'Admin' || activeRole === 'Project Manager' ?
+                      <SettingsView /> :
+
+                      <Navigate to="/panel" replace />
+
+                      } />
+                    
                   <Route path="/profil" element={<ProfileView />} />
                   <Route path="*" element={<Navigate to="/panel" replace />} />
                 </Routes>
               </main>
             </div>
           </ProtectedRoute>
-        } />
+            } />
       </Routes>
       </Router>
       </ToastProvider>
-    </ErrorBoundary>
-  );
+    </ErrorBoundary>);
+
 }
