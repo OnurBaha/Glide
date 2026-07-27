@@ -27,6 +27,7 @@ import WorkflowStatesTab from '../../components/settings/WorkflowStatesTab';
 import LabelsTab from '../../components/settings/LabelsTab';
 import ApiMockSettingsTab from '../../components/settings/ApiMockSettingsTab';
 import ConfirmModal from '../../components/common/ConfirmModal';
+import { useToast } from '../../contexts/ToastContext';
 
 export default function SettingsView() {
   const dispatch = useDispatch();
@@ -50,11 +51,7 @@ export default function SettingsView() {
 
   const [activeTab, setActiveTab] = useState('workspace');
 
-  const [toast, setToast] = useState({ show: false, message: '', type: 'success' });
-  const triggerToast = (message, type = 'success') => {
-    setToast({ show: true, message, type });
-    setTimeout(() => setToast({ show: false, message: '', type: 'success' }), 3000);
-  };
+  const { toast: triggerToast } = useToast();
 
   const [workspaceForm, setWorkspaceForm] = useState({
     workspaceName: settings.workspaceName || 'Plane Workspace',
@@ -272,13 +269,6 @@ export default function SettingsView() {
 
   return (
     <div className="view-container">
-      
-      {toast.show && (
-        <div className="fixed bottom-6 right-6 z-50 animate-bounce glass-panel px-4 py-3 rounded-xl border border-brand-teal/30 bg-white/95 shadow-xl flex items-center gap-2">
-          <CheckCircle2 size={16} className="text-brand-teal" />
-          <span className="text-xs font-semibold text-brand-blue">{toast.message}</span>
-        </div>
-      )}
 
       <div className="flex items-center gap-3 mb-6 border-b border-slate-100 pb-3 text-left">
         <Settings className="text-[#0f4c5c]" size={20} />

@@ -28,6 +28,8 @@ import { fetchModules } from './store/slices/modulesSlice';
 import { fetchDocs } from './store/slices/docsSlice';
 import { fetchPeople } from './store/slices/peopleSlice';
 import { fetchRequests } from './store/slices/requestsSlice';
+import { ToastProvider } from './contexts/ToastContext';
+import ErrorBoundary from './components/layout/ErrorBoundary';
 
 function AppDataFetcher() {
   const dispatch = useDispatch();
@@ -52,13 +54,15 @@ export default function App() {
   const activeRole = useSelector((state) => state.auth.activeRole);
 
   return (
-    <Router>
-      <AppDataFetcher />
-      <Routes>
-        <Route path="/giris" element={<LoginView />} />
+    <ErrorBoundary>
+      <ToastProvider>
+        <Router>
+          <AppDataFetcher />
+          <Routes>
+            <Route path="/giris" element={<LoginView />} />
 
-        <Route path="/*" element={
-          <ProtectedRoute>
+          <Route path="/*" element={
+            <ProtectedRoute>
             <div className="w-full min-h-screen flex flex-col bg-slate-50 dark:bg-[#060911] transition-colors duration-400">
               {/* Sticky Futuristic Top Navigation Bar */}
               <Navbar />
@@ -135,6 +139,8 @@ export default function App() {
           </ProtectedRoute>
         } />
       </Routes>
-    </Router>
+      </Router>
+      </ToastProvider>
+    </ErrorBoundary>
   );
 }

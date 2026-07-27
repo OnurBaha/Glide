@@ -8,6 +8,7 @@ import PeopleList from '../../components/people/PeopleList';
 import PeopleDetails from '../../components/people/PeopleDetails';
 import RbacMatrix from '../../components/people/RbacMatrix';
 import InviteMemberModal from '../../components/people/InviteMemberModal';
+import { useToast } from '../../contexts/ToastContext';
 
 const rolesList = [
   { 
@@ -96,7 +97,7 @@ export default function PeopleView() {
   const [selectedUserId, setSelectedUserId] = useState(people[0]?.id || null);
   const [searchQuery, setSearchQuery] = useState('');
   const [isInviteModalOpen, setIsInviteModalOpen] = useState(false);
-  const [toast, setToast] = useState({ show: false, message: '', type: 'success' });
+  const { toast: triggerToast } = useToast();
   const [inviteForm, setInviteForm] = useState({
     name: '',
     email: '',
@@ -106,13 +107,6 @@ export default function PeopleView() {
   });
 
   const selectedUser = people.find(p => p.id === selectedUserId);
-
-  const triggerToast = (message, type = 'success') => {
-    setToast({ show: true, message, type });
-    setTimeout(() => {
-      setToast({ show: false, message: '', type: 'success' });
-    }, 3000);
-  };
 
   const getUserProjectsCount = (userId) => {
     const user = people.find(p => p.id === userId);
@@ -264,13 +258,6 @@ export default function PeopleView() {
   return (
     <div className="view-container">
       
-      {toast.show && (
-        <div className="fixed bottom-6 right-6 z-50 animate-bounce glass-panel px-4 py-3 rounded-xl border border-brand-teal/30 bg-white/95 shadow-xl flex items-center gap-2">
-          <CheckCircle2 size={16} className="text-brand-teal" />
-          <span className="text-xs font-semibold text-brand-blue">{toast.message}</span>
-        </div>
-      )}
-
       <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 mb-6">
         <div className="text-left">
           <h2 className="text-xl font-bold text-brand-blue">Çalışma Alanı Kişileri & Yetkileri</h2>
