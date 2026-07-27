@@ -38,6 +38,7 @@ import { fetchRequests } from '../../store/slices/requestsSlice';
 import AutomationList from '../../components/automations/AutomationList';
 import AutomationSimulator from '../../components/automations/AutomationSimulator';
 import CreateAutomationForm from '../../components/automations/CreateAutomationForm';
+import { triggersList, actionsList, getConditionsForTrigger } from '../../utils/automationConfig';
 
 export default function AutomationsView() {
   const dispatch = useDispatch();
@@ -95,16 +96,7 @@ export default function AutomationsView() {
 
   const consoleEndRef = useRef(null);
 
-  const [toast, setToast] = useState({ show: false, message: '', type: 'success' });
-
   const filteredAutomations = automations.filter(a => a.projectId === selectedProjectId);
-
-  const triggerToast = (message, type = 'success') => {
-    setToast({ show: true, message, type });
-    setTimeout(() => {
-      setToast({ show: false, message: '', type: 'success' });
-    }, 3500);
-  };
 
   useEffect(() => {
     dispatch(fetchAutomations());
@@ -261,128 +253,6 @@ export default function AutomationsView() {
     }
   };
 
-  const triggersList = [
-    {
-      id: 'request_created',
-      title: 'Yeni Talep Geldiğinde (Intake)',
-      desc: 'İstemci veya dış misafir tarafından yeni bir talep isteği (intake request) açıldığında tetiklenir.',
-      icon: Inbox,
-      color: 'border-slate-200 hover:border-cyan-300 bg-white'
-    },
-    {
-      id: 'work_item_created',
-      title: 'İş Öğesi Oluşturulduğunda',
-      desc: 'Projede yeni bir iş öğesi veya görev açıldığında tetiklenir.',
-      icon: Plus,
-      color: 'border-slate-200 hover:border-blue-300 bg-white'
-    },
-    {
-      id: 'state_changed',
-      title: 'İş Durumu Değiştiğinde',
-      desc: 'Kayıtlı bir görevin durum alanı (backlog, in_progress, vb.) güncellendiğinde tetiklenir.',
-      icon: Sliders,
-      color: 'border-slate-200 hover:border-purple-300 bg-white'
-    },
-    {
-      id: 'due_date_approaching',
-      title: 'Teslim Tarihi Yaklaştığında',
-      desc: 'Planlanan bitiş süresine (due date) belirtilen eşik değer kadar kaldığında tetiklenir.',
-      icon: Clock,
-      color: 'border-slate-200 hover:border-rose-300 bg-white'
-    },
-    {
-      id: 'item_stale',
-      title: 'İş Güncellenmediğinde / Stale',
-      desc: 'Herhangi bir görev uzun süre güncellenmeyip hareketsiz kaldığında tetiklenir.',
-      icon: AlertCircle,
-      color: 'border-slate-200 hover:border-amber-300 bg-white'
-    },
-    {
-      id: 'work_item_completed',
-      title: 'İş Öğesi Tamamlandığında',
-      desc: 'Herhangi bir backlog görevi "done" (tamamlandı) durumuna çekildiğinde tetiklenir.',
-      icon: CheckSquare,
-      color: 'border-slate-200 hover:border-green-300 bg-white'
-    },
-    {
-      id: 'priority_changed',
-      title: 'Görev Önceliği Değiştiğinde',
-      desc: 'Kayıtlı bir iş öğesinin aciliyet öncelik derecesi güncellendiğinde tetiklenir.',
-      icon: AlertCircle,
-      color: 'border-slate-200 hover:border-amber-300 bg-white'
-    }
-  ];
-
-  const actionsList = [
-    {
-      id: 'send_slack_notification',
-      title: 'Slack Bildirimi Gönder',
-      desc: 'Entegre edilmiş Slack kanalına özel şablonlu mesaj veya sistem uyarısı atar.',
-      icon: Send,
-      color: 'border-slate-100 hover:border-cyan-300'
-    },
-    {
-      id: 'assign_to_pm',
-      title: 'Proje Yöneticisi Ata',
-      desc: 'Görevi otomatik olarak PM "Ahsen Dinler" kullanıcısına zimmetler.',
-      icon: UserPlus,
-      color: 'border-slate-100 hover:border-teal-300'
-    },
-    {
-      id: 'add_label_urgent',
-      title: '\'Kritik\' Etiketi İliştir',
-      desc: 'Görsel etiketleme için göreve otomatik "Kritik" etiketi basar.',
-      icon: Tag,
-      color: 'border-slate-100 hover:border-amber-300'
-    },
-    {
-      id: 'change_state_to_review',
-      title: 'QA / Review Aşamasına Al',
-      desc: 'İşin durumunu "QA/Review" (review) durumuna otomatik olarak günceller.',
-      icon: Sliders,
-      color: 'border-slate-100 hover:border-purple-300'
-    },
-    {
-      id: 'move_to_next_cycle',
-      title: 'Sonraki Sprint\'e Taşı',
-      desc: 'Görevi aktif sprintten çıkarıp gelecek dönem planlamasına aktarır.',
-      icon: Repeat,
-      color: 'border-slate-100 hover:border-indigo-300'
-    },
-    {
-      id: 'convert_to_work_item',
-      title: 'İş Öğesine Dönüştür (Intake)',
-      desc: 'Gelen talebi kabul edip onaylanmış iş öğesi olarak backlog\'a ekler.',
-      icon: CheckSquare,
-      color: 'border-slate-100 hover:border-green-300'
-    }
-  ];
-
-  const getConditionsForTrigger = (triggerId) => {
-    switch (triggerId) {
-      case 'request_created':
-        return [
-          { id: 'requester_role_is_guest', label: 'Talep eden MİSAFİR ise', desc: 'Dış portal üzerinden gelen misafir kullanıcı istekleri.' }
-        ];
-      case 'work_item_created':
-      case 'state_changed':
-      case 'item_stale':
-      case 'work_item_completed':
-      case 'priority_changed':
-        return [
-          { id: 'item_priority_is_high', label: 'İş öğesi önceliği YÜKSEK ise', desc: 'İş öğesi aciliyet derecesi HIGH veya URGENT olarak belirlenmişse.' },
-          { id: 'assignee_empty', label: 'Atanan kişi boş ise', desc: 'Görevde henüz herhangi bir sorumlu atanmamışsa.' },
-          { id: 'state_blocked', label: 'Durum ENGELLENDİ (Blocked) ise', desc: 'Görevin durumu blocked/engellendi olarak işaretlendiyse.' }
-        ];
-      case 'due_date_approaching':
-        return [
-          { id: 'days_remaining_less_than_3', label: 'Kalan gün sayısı 3\'ten az ise', desc: 'Teslim tarihine 72 saatten az süre kaldıysa tetiklenir.' }
-        ];
-      default:
-        return [];
-    }
-  };
-
   const handleToggleActive = (id) => {
     const rule = automations.find(a => a.id === id);
     if (rule) {
@@ -411,7 +281,6 @@ export default function AutomationsView() {
   };
 
   const handleSaveRule = () => {
-    
     let errors = {};
     if (!ruleTitle.trim()) errors.title = 'Kural adı boş bırakılamaz.';
     if (!selectedAction) errors.action = 'Bir aksiyon işlemi seçmelisiniz.';
@@ -457,7 +326,6 @@ export default function AutomationsView() {
   };
 
   const handleFreezeOverdue = () => {
-    
     const today = new Date('2026-07-10');
     const overdueTasks = workItems.filter(item => {
       if (item.projectId !== selectedProjectId) return false;
@@ -480,7 +348,6 @@ export default function AutomationsView() {
     }
 
     overdueTasks.forEach(task => {
-      
       const newTitle = task.title.includes('donduruldu (admin)') ? task.title : `${task.title} - donduruldu (admin)`;
       dispatch(updateWorkItem({ id: task.id, title: newTitle, status: 'todo', isRunning: false }));
     });
@@ -1041,31 +908,6 @@ ${overdueTasks.map((t, i) => `${i + 1}) #${t.key || t.id}: ${t.title} (Teslim: $
         />
       )}
 
-      {toast.show && (
-        <div className="fixed bottom-6 right-6 z-50 animate-bounce flex items-center gap-3 px-4 py-3 rounded-2xl border bg-white/95 backdrop-blur-md shadow-2xl transition-all duration-300 max-w-sm pointer-events-auto">
-          {toast.type === 'success' && (
-            <div className="p-1 rounded-lg bg-emerald-50 text-emerald-500">
-              <CheckCircle2 size={18} />
-            </div>
-          )}
-          {toast.type === 'warning' && (
-            <div className="p-1 rounded-lg bg-rose-50 text-rose-500">
-              <XCircle size={18} />
-            </div>
-          )}
-          {toast.type === 'info' && (
-            <div className="p-1 rounded-lg bg-blue-50 text-blue-500">
-              <Info size={18} />
-            </div>
-          )}
-          <div className="flex flex-col text-left">
-            <span className="text-[11px] font-bold text-slate-700">
-              {toast.type === 'success' ? 'Başarılı' : toast.type === 'warning' ? 'Uyarı / Başarısız' : 'Bilgi'}
-            </span>
-            <span className="text-[10px] text-slate-500 font-medium leading-relaxed">{toast.message}</span>
-          </div>
-        </div>
-      )}
       
       {showPdfModal && pdfBlobUrl && (
         <>
