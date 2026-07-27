@@ -1,14 +1,11 @@
 import React from 'react';
 import { CheckSquare, Square, Tag, Calendar, Pencil, Trash2 } from 'lucide-react';
+import { useSelector } from 'react-redux';
 import { priorityColors, statuses } from '../../utils/workItemUtils';
 
 export default function WorkItemTable({
   sortedItems = [],
-  projects = [],
-  people = [],
   selectedItemIds = [],
-  activeRole,
-  currentUser,
   onSelectAll,
   onSelectItem,
   onStatusChange,
@@ -18,6 +15,10 @@ export default function WorkItemTable({
   onRowClick,
   kanbanColumns = []
 }) {
+  const projects = useSelector((state) => state.projects.list);
+  const people = useSelector((state) => state.people.list);
+  const { currentUser, activeRole } = useSelector((state) => state.auth);
+
   const isGuest = activeRole === 'Guest';
 
   return (

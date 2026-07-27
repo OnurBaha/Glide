@@ -4,25 +4,12 @@ import { useNavigate } from 'react-router-dom';
 import {
   Zap,
   Plus,
-  Inbox,
   CheckSquare,
-  AlertCircle,
-  Clock,
-  Send,
   UserPlus,
   Repeat,
   Tag,
-  Sliders,
-  CheckCircle2,
-  XCircle,
-  Info,
-  Calendar,
-  Sparkles,
-  Search,
-  X,
-  FileText,
-  Download } from
-'lucide-react';
+  Sliders
+} from 'lucide-react';
 import {
   fetchAutomations,
   addAutomation,
@@ -44,19 +31,13 @@ export default function AutomationsView() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  useEffect(() => {
-    dispatch(fetchAutomations());
-    dispatch(fetchProjects());
-    dispatch(fetchPeople());
-    dispatch(fetchWorkItems());
-    dispatch(fetchRequests());
-  }, [dispatch]);
-
   const automations = useSelector((state) => state.automations.list);
   const people = useSelector((state) => state.people.list);
   const rawProjects = useSelector((state) => state.projects.list);
   const activeRole = useSelector((state) => state.auth.activeRole);
   const currentUser = useSelector((state) => state.auth.currentUser);
+  const workItems = useSelector((state) => state.workItems.list);
+  const requests = useSelector((state) => state.requests.list) || [];
 
   const projects = useMemo(() => {
     return rawProjects.filter((p) => {
@@ -64,8 +45,14 @@ export default function AutomationsView() {
       return p.members?.includes(currentUser?.id) || p.ownerId === currentUser?.id;
     });
   }, [rawProjects, activeRole, currentUser]);
-  const workItems = useSelector((state) => state.workItems.list);
-  const requests = useSelector((state) => state.requests.list) || [];
+
+  useEffect(() => {
+    dispatch(fetchAutomations());
+    dispatch(fetchProjects());
+    dispatch(fetchPeople());
+    dispatch(fetchWorkItems());
+    dispatch(fetchRequests());
+  }, [dispatch]);
 
   const [selectedProjectId, setSelectedProjectId] = useState('');
 

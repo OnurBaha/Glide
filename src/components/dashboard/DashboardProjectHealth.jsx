@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Download, FileText, CheckCircle2, MoreHorizontal } from 'lucide-react';
+import { exportToCSV } from '../../utils/exportUtils';
 
 export default function DashboardProjectHealth({ projects = [], projectsHealth = [], people = [] }) {
   const navigate = useNavigate();
@@ -9,27 +10,17 @@ export default function DashboardProjectHealth({ projects = [], projectsHealth =
   const list = projectsHealth || [];
 
   const handleExportCSV = () => {
-    const listToExport = list;
     const headers = ['Proje Adı', 'Sağlık Durumu', 'İlerleme %', 'Sonraki Milestone', 'Ekip Üye Sayısı'];
-    const rows = listToExport.map((p) => [
-    p.name,
-    p.health || 'YOLUNDA',
-    `${p.progress || 0}%`,
-    p.milestone || 'Belirtilmemiş',
-    p.members ? p.members.length : 0]
-    );
+    const rows = list.map((p) => [
+      p.name,
+      p.health || 'YOLUNDA',
+      `${p.progress || 0}%`,
+      p.milestone || 'Belirtilmemiş',
+      p.members ? p.members.length : 0
+    ]);
 
-    const csvContent = 'data:text/csv;charset=utf-8,\uFEFF' +
-    [headers.join(','), ...rows.map((e) => e.map((val) => `"${String(val).replace(/"/g, '""')}"`).join(','))].join('\n');
-
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement('a');
     const todayStr = new Date().toISOString().split('T')[0];
-    link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `Proje_Sagligi_Raporu_${todayStr}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    exportToCSV(headers, rows, `Proje_Sagligi_Raporu_${todayStr}.csv`);
 
     setDownloadNotification(true);
     setTimeout(() => setDownloadNotification(false), 3500);
@@ -41,7 +32,6 @@ export default function DashboardProjectHealth({ projects = [], projectsHealth =
 
   return (
     <div className="world-card w-full text-left relative">
-      {}
       {downloadNotification &&
       <div className="fixed bottom-6 right-6 z-50 bg-emerald-600 text-white text-xs font-black px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 animate-bounce border border-emerald-400/40">
           <CheckCircle2 size={18} />

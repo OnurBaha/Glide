@@ -31,7 +31,7 @@ export default function DocPreview({
 
     const userNames = [...people].
     sort((a, b) => b.name.length - a.name.length).
-    map((p) => p.name.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&'));
+    map((p) => p.name.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&'));
     const userRegexStr = '@(' + [...userNames, 'usr-\\d+'].join('|') + ')\\b';
 
     while (currentText) {

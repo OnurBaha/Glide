@@ -14,7 +14,7 @@ import {
 'lucide-react';
 import { createProject, updateProject, deleteProject, addProjectMember, removeProjectMember } from '../../store/slices/projectsSlice';
 
-import { getStatusBadge, calculateProgress } from '../../utils/projectUtils';
+import { getStatusBadge } from '../../utils/projectUtils';
 import ProjectCard from '../../components/projects/ProjectCard';
 import ProjectTable from '../../components/projects/ProjectTable';
 import CreateProjectModal from '../../components/projects/CreateProjectModal';
@@ -26,11 +26,6 @@ import ProjectSettingsTab from '../../components/projects/ProjectEditTab';
 export default function ProjectsView() {
   const dispatch = useDispatch();
   const [searchParams, setSearchParams] = useSearchParams();
-
-  useEffect(() => {
-    dispatch(fetchProjects());
-    dispatch(fetchPeople());
-  }, [dispatch]);
 
   const activeRole = useSelector((state) => state.auth.activeRole);
   const currentUser = useSelector((state) => state.auth.currentUser);
@@ -49,6 +44,11 @@ export default function ProjectsView() {
   const [selectedProjectId, setSelectedProjectId] = useState(null);
   const [activeTab, setActiveTab] = useState('overview');
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+
+  useEffect(() => {
+    dispatch(fetchProjects());
+    dispatch(fetchPeople());
+  }, [dispatch]);
 
   const createParam = searchParams.get('create');
   useEffect(() => {
@@ -212,7 +212,6 @@ export default function ProjectsView() {
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 text-left space-y-6">
         
-        {}
         <div className="world-card p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <button
@@ -240,7 +239,6 @@ export default function ProjectsView() {
           </div>
         </div>
 
-        {}
         <div className="flex gap-2 border-b border-slate-200 dark:border-slate-800 pb-2">
           <button
             onClick={() => setActiveTab('overview')}
@@ -319,7 +317,6 @@ export default function ProjectsView() {
   return (
     <div className="glide-projects-container">
       
-      {}
       <div className="glide-projects-header">
         <div>
           <h1 className="glide-title">
@@ -340,7 +337,6 @@ export default function ProjectsView() {
         }
       </div>
 
-      {}
       <div className="world-card p-4 flex flex-col sm:flex-row justify-between items-center gap-4">
         <div className="relative w-full sm:w-80">
           <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -383,7 +379,6 @@ export default function ProjectsView() {
         </div>
       </div>
 
-      {}
       {filteredProjects.length === 0 ?
       <div className="world-card flex flex-col items-center justify-center py-20 gap-3">
           <FolderKanban size={48} className="text-slate-300 dark:text-slate-600" />

@@ -14,7 +14,6 @@ export default function ProjectEditTab({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 text-left">
       
-      {}
       <div className="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-6 sm:p-7 shadow-xl">
         <div className="flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-3 mb-5">
           <Sparkles className="text-indigo-500" size={16} />
@@ -145,7 +144,6 @@ export default function ProjectEditTab({
         </form>
       </div>
 
-      {}
       <div className="lg:col-span-1 bg-rose-50/70 dark:bg-rose-950/20 border border-rose-200/80 dark:border-rose-900/60 rounded-3xl p-6 sm:p-7 shadow-lg flex flex-col justify-between space-y-6">
         <div>
           <div className="flex items-center gap-2 border-b border-rose-200/60 dark:border-rose-900/50 pb-3 mb-4">

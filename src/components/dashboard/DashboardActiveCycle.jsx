@@ -23,7 +23,6 @@ export default function DashboardActiveCycle({ activeCycles = [], workItems = []
         </button>
       </div>
 
-      {}
       <div className="py-4 flex justify-center">
         <SprintProgressRing percentage={percentage} size={170} strokeWidth={14} label="Tamamlandı" />
       </div>

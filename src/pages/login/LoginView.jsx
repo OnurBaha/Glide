@@ -117,11 +117,9 @@ export default function LoginView() {
   return (
     <div className="min-h-screen w-full flex items-center justify-center p-4 sm:p-6 lg:p-8 bg-gradient-to-tr from-slate-100 via-sky-50 to-indigo-100 dark:from-[#0b0f19] dark:via-slate-900 dark:to-[#0f172a] text-slate-800 dark:text-slate-100 relative overflow-hidden select-none transition-colors duration-300">
       
-      {}
       <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-sky-400/20 dark:bg-sky-500/10 rounded-full blur-[120px] pointer-events-none animate-pulse" />
       <div className="absolute bottom-0 right-1/4 w-[500px] h-[500px] bg-indigo-400/20 dark:bg-purple-600/10 rounded-full blur-[120px] pointer-events-none animate-pulse delay-1000" />
 
-      {}
       <div className="absolute top-5 right-5 z-50">
         <button
           onClick={toggleTheme}
@@ -132,21 +130,16 @@ export default function LoginView() {
         </button>
       </div>
 
-      {}
       <div className="relative w-full max-w-5xl z-10 my-auto">
         
-        {}
         <div className="absolute -inset-3 sm:-inset-4 rounded-[2.5rem] bg-gradient-to-r from-sky-400 via-indigo-500 via-purple-500 via-pink-500 to-amber-400 opacity-40 dark:opacity-60 blur-2xl animate-aura pointer-events-none" />
 
-        {}
         <div className="w-full bg-white/85 dark:bg-slate-900/90 backdrop-blur-2xl rounded-3xl border border-white/60 dark:border-slate-800/80 shadow-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 relative z-10 transition-colors duration-300">
         
-        {}
         <div className="hidden lg:flex lg:col-span-5 flex-col justify-between p-10 bg-gradient-to-br from-indigo-50/80 via-sky-50/60 to-slate-100 dark:from-indigo-950/60 dark:via-slate-900/80 dark:to-slate-950/90 border-r border-slate-200/80 dark:border-slate-800/60 relative overflow-hidden transition-colors duration-300">
           
           <div className="absolute top-0 right-0 w-64 h-64 bg-sky-500/10 rounded-full blur-3xl pointer-events-none" />
 
-          {}
           <div className="flex items-center gap-3">
             <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-sky-400 via-indigo-500 to-purple-600 flex items-center justify-center text-white shadow-lg shadow-sky-500/30">
               <Sparkles size={22} />
@@ -162,7 +155,6 @@ export default function LoginView() {
             </div>
           </div>
 
-          {}
           <div className="my-8 space-y-6">
             <div>
               <h2 className="text-2xl font-black leading-tight text-slate-900 dark:bg-gradient-to-r dark:from-white dark:via-slate-200 dark:to-slate-400 dark:bg-clip-text dark:text-transparent">
@@ -206,7 +198,6 @@ export default function LoginView() {
             </div>
           </div>
 
-          {}
           <div className="flex items-center justify-between pt-4 border-t border-slate-200/80 dark:border-slate-800/80">
             <div className="flex items-center gap-2">
               <div className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
@@ -216,10 +207,8 @@ export default function LoginView() {
           </div>
         </div>
 
-        {}
         <div className="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-center bg-white/50 dark:bg-slate-900/60 backdrop-blur-xl">
           
-          {}
           <div className="lg:hidden flex items-center justify-between mb-6">
             <div className="flex items-center gap-2.5">
               <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-sky-400 to-indigo-500 flex items-center justify-center text-white shadow-md">
@@ -304,7 +293,6 @@ export default function LoginView() {
             </button>
           </form>
 
-          {}
           <div className="mt-6 pt-5 border-t border-slate-200/80 dark:border-slate-800/80 text-left">
             <div className="flex items-center justify-between mb-3">
               <span className="text-[11px] font-black text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1.5">

@@ -1,5 +1,6 @@
 import React from 'react';
 import { X, CheckSquare, Pencil } from 'lucide-react';
+import { useSelector } from 'react-redux';
 import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
 
 export default function WorkItemModal({
@@ -8,13 +9,13 @@ export default function WorkItemModal({
   onSubmit,
   workItemData,
   setWorkItemData,
-  mode = 'create',
-  projects = [],
-  people = [],
-  cycles = [],
-  modules = [],
-  globalLabels = []
+  mode = 'create'
 }) {
+  const projects = useSelector((state) => state.projects.list);
+  const people = useSelector((state) => state.people.list);
+  const cycles = useSelector((state) => state.cycles.list);
+  const modules = useSelector((state) => state.modules.list);
+  const globalLabels = useSelector((state) => state.settings?.labels || []);
   useBodyScrollLock(isOpen);
 
   if (!isOpen || !workItemData) return null;

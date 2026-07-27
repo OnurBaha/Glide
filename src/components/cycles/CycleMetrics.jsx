@@ -22,7 +22,6 @@ export default function CycleMetrics({
 
   return (
     <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-6 shadow-xl relative overflow-hidden text-left">
-      {}
       <div className="absolute top-0 right-0 w-48 h-48 bg-indigo-500/10 dark:bg-indigo-500/5 rounded-full blur-3xl pointer-events-none"></div>
 
       <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6">
@@ -54,10 +53,8 @@ export default function CycleMetrics({
           }
         </div>
 
-        {}
         <div className="flex flex-wrap items-center gap-3">
           
-          {}
           <div className="flex items-center gap-2 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 px-3 py-1.5 rounded-2xl">
             <Zap size={13} className="text-amber-500 shrink-0" />
             <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider shrink-0">HEDEF:</span>
@@ -71,7 +68,6 @@ export default function CycleMetrics({
             <span className="text-[10px] font-black text-slate-400">Puan</span>
           </div>
 
-          {}
           {canManage &&
           <>
               {isCurrentCycleActive ?
@@ -112,7 +108,6 @@ export default function CycleMetrics({
             </>
           }
 
-          {}
           {canManage &&
           <button
             type="button"
@@ -126,7 +121,6 @@ export default function CycleMetrics({
         </div>
       </div>
 
-      {}
       <div className="mb-6">
         <div className="flex justify-between items-center text-xs font-black mb-2">
           <span className="text-slate-500 dark:text-slate-400 uppercase tracking-wider text-[10px]">Tamamlanma Oranı</span>
@@ -142,7 +136,6 @@ export default function CycleMetrics({
         </div>
       </div>
 
-      {}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/80 p-3.5 rounded-2xl">
           <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider">Toplam İş</span>

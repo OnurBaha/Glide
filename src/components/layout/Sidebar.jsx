@@ -66,7 +66,6 @@ export default function Sidebar({ isOpen, onClose = () => {} }) {
         <div className="absolute top-0 left-0 right-0 h-32 bg-gradient-to-b from-sky-500/10 via-indigo-500/5 to-transparent pointer-events-none" />
 
         <div className="flex flex-col gap-6 relative z-10 overflow-y-auto no-scrollbar">
-          {}
           <div className={`flex items-center justify-between pt-1 pb-4 border-b border-white/10 ${isCollapsed ? 'justify-center' : ''}`}>
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 via-indigo-500 to-purple-600 flex items-center justify-center text-white shadow-lg shadow-sky-500/20 shrink-0">
@@ -86,7 +85,6 @@ export default function Sidebar({ isOpen, onClose = () => {} }) {
             </div>
           </div>
 
-          {}
           <nav className="flex flex-col gap-1.5">
             {topMenuItems.map((item) => {
               const Icon = item.icon;
@@ -118,7 +116,6 @@ export default function Sidebar({ isOpen, onClose = () => {} }) {
 
             })}
 
-            {}
             <div className="mt-2 flex flex-col gap-1">
               <button
                 type="button"
@@ -167,7 +164,6 @@ export default function Sidebar({ isOpen, onClose = () => {} }) {
               }
             </div>
 
-            {}
             <div className="mt-2 flex flex-col gap-1">
               {bottomMenuItems.map((item) => {
                 const Icon = item.icon;
@@ -217,7 +213,6 @@ export default function Sidebar({ isOpen, onClose = () => {} }) {
           </nav>
         </div>
 
-        {}
         <div className="pt-4 border-t border-white/10 flex flex-col gap-3 relative z-10">
           {!isCollapsed &&
           <div className="p-2.5 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between">

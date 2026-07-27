@@ -36,13 +36,7 @@ export default function DashboardView() {
   const [showAiChat, setShowAiChat] = useState(false);
   const [aiReportType, setAiReportType] = useState('full');
 
-  useEffect(() => {
-    dispatch(fetchProjects());
-    dispatch(fetchWorkItems());
-    dispatch(fetchCycles());
-    dispatch(fetchPeople());
-    dispatch(fetchRequests());
-  }, [dispatch]);
+
 
   const projectWorkItems = useMemo(() => {
     return filterWorkItemsByRole(workItems, activeRole, currentUser, projects);
@@ -80,7 +74,6 @@ export default function DashboardView() {
 
   return (
     <div className="glide-dashboard-container">
-      {}
       <div>
         <h1 className="glide-title">
           Hoş Geldiniz, {currentUser?.name || 'Onur Baha Koç'} <span className="text-2xl animate-bounce">👋</span>
@@ -90,28 +83,23 @@ export default function DashboardView() {
         </p>
       </div>
 
-      {}
       <DashboardStatsCards
         activeProjectsCount={activeProjectsCount}
         openWorkItemsCount={openWorkItemsCount}
         overdueCount={overdueCount}
         activeCycleCompletion={activeCycleCompletion} />
 
-      {}
       <DashboardAiAssistant onTriggerAiReport={handleTriggerAiReport} />
 
-      {}
       <div className="glide-dashboard-grid">
         <DashboardTaskList tasks={projectWorkItems} />
         <DashboardActiveCycle activeCycles={activeCycles} workItems={projectWorkItems} />
         <DashboardRecentUpdates recentUpdates={recentUpdates} />
       </div>
 
-      {}
       <DashboardProjectHealth projects={projects} projectsHealth={projectsHealth} people={people} />
 
-      {}
-      <DashboardMemberWorkload people={people} memberWorkloads={memberWorkloads} />
+      <DashboardMemberWorkload memberWorkloads={memberWorkloads} />
     </div>);
 
 }

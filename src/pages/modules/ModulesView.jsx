@@ -21,6 +21,8 @@ import CreateModuleModal from '../../components/modules/CreateModuleModal';
 
 export default function ModulesView() {
   const dispatch = useDispatch();
+  const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const activeRole = useSelector((state) => state.auth.activeRole);
   const currentUser = useSelector((state) => state.auth.currentUser);
@@ -38,6 +40,8 @@ export default function ModulesView() {
   const people = useSelector((state) => state.people.list);
 
   const [selectedProjectId, setSelectedProjectId] = useState(projects[0]?.id || '');
+  const [selectedModuleId, setSelectedModuleId] = useState('');
+  const [isDetailDrawerOpen, setIsDetailDrawerOpen] = useState(false);
 
   useEffect(() => {
     dispatch(fetchProjects());
@@ -52,17 +56,11 @@ export default function ModulesView() {
     }
   }, [projects, selectedProjectId]);
 
-  const location = useLocation();
-  const [searchParams, setSearchParams] = useSearchParams();
-
   useEffect(() => {
     if (location.state?.projectId) {
       setSelectedProjectId(location.state.projectId);
     }
   }, [location.state]);
-
-  const [selectedModuleId, setSelectedModuleId] = useState('');
-  const [isDetailDrawerOpen, setIsDetailDrawerOpen] = useState(false);
 
   const createParam = searchParams.get('create');
   const idParam = searchParams.get('id');
@@ -292,7 +290,6 @@ export default function ModulesView() {
   return (
     <div className="view-container">
       
-      {}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4 text-left">
         <div>
           <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
@@ -316,10 +313,8 @@ export default function ModulesView() {
         }
       </div>
 
-      {}
       <div className="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-200/80 dark:border-slate-800">
         <div className="flex flex-wrap items-center gap-3">
-          {}
           <div className="flex items-center gap-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl px-4 py-2 shadow-2xs">
             <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider shrink-0">PROJE:</span>
             <select
@@ -333,7 +328,6 @@ export default function ModulesView() {
             </select>
           </div>
 
-          {}
           <div className="flex bg-slate-100 dark:bg-slate-800/80 p-1 rounded-2xl border border-slate-200 dark:border-slate-700">
             <button
               onClick={() => setViewMode('list')}
@@ -420,18 +414,16 @@ export default function ModulesView() {
               activeRole={activeRole} />
 
                 <ModuleTasks
-              activeModuleTasks={activeModuleTasks}
-              people={people}
-              activeRole={activeRole}
-              backlogTaskIdToLink={backlogTaskIdToLink}
-              quickTaskTitle={quickTaskTitle}
-              backlogTasks={backlogTasks}
-              onToggleTask={handleToggleTask}
-              onUnlinkTask={handleUnlinkTask}
-              onLinkBacklogTask={handleLinkBacklogTask}
-              onQuickAddTaskSubmit={handleQuickAddTaskSubmit}
-              setBacklogTaskIdToLink={setBacklogTaskIdToLink}
-              setQuickTaskTitle={setQuickTaskTitle} />
+                activeModuleTasks={activeModuleTasks}
+                backlogTaskIdToLink={backlogTaskIdToLink}
+                quickTaskTitle={quickTaskTitle}
+                backlogTasks={backlogTasks}
+                onToggleTask={handleToggleTask}
+                onUnlinkTask={handleUnlinkTask}
+                onLinkBacklogTask={handleLinkBacklogTask}
+                onQuickAddTaskSubmit={handleQuickAddTaskSubmit}
+                setBacklogTaskIdToLink={setBacklogTaskIdToLink}
+                setQuickTaskTitle={setQuickTaskTitle} />
             
               </div> :
 
@@ -447,8 +439,6 @@ export default function ModulesView() {
       <ModuleTimeline
         projectModules={projectModules}
         activeModule={activeModule}
-        people={people}
-        activeRole={activeRole}
         isDetailDrawerOpen={isDetailDrawerOpen}
         activeModuleTasks={activeModuleTasks}
         onSelectModuleId={setSelectedModuleId}

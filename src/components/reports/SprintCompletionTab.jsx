@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Download, Search, ArrowUpDown, Repeat, Sparkles, Target, CheckCircle2, TrendingUp, Zap } from 'lucide-react';
+import { Download, Search, ArrowUpDown, Repeat, Sparkles, Target, TrendingUp, Zap } from 'lucide-react';
 
 export default function SprintCompletionTab({
   calculatedCycles = [],
@@ -23,7 +23,6 @@ export default function SprintCompletionTab({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 animate-in fade-in duration-300 text-left">
       
-      {}
       <div className="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl flex flex-col justify-between space-y-5">
         <div>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
@@ -42,7 +41,6 @@ export default function SprintCompletionTab({
               </div>
             </div>
 
-            {}
             <div className="flex items-center gap-3 text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-slate-800/80 px-3 py-1 rounded-2xl border border-slate-200/80 dark:border-slate-700 shrink-0">
               <div className="flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-sky-400 shadow-[0_0_6px_rgba(56,189,248,0.6)]"></span>
@@ -55,11 +53,9 @@ export default function SprintCompletionTab({
             </div>
           </div>
 
-          {}
           <div className="w-full bg-slate-900 dark:bg-slate-950 border border-slate-800 rounded-3xl p-5 shadow-inner relative overflow-hidden">
             <svg viewBox="0 0 460 230" className="w-full h-auto overflow-visible">
               
-              {}
               {[0, 0.33, 0.66, 1].map((ratio, idx) => {
                 const yVal = 20 + ratio * 170;
                 const ptVal = Math.round(maxPointsCount * (1 - ratio));
@@ -88,7 +84,6 @@ export default function SprintCompletionTab({
 
               })}
 
-              {}
               {calculatedCycles.slice(0, 4).map((c, idx) => {
                 const colWidth = 18;
                 const gapX = 95;
@@ -104,7 +99,6 @@ export default function SprintCompletionTab({
                     onMouseLeave={() => setHoveredSprint(null)}
                     className="group cursor-pointer select-none">
                     
-                    {}
                     <rect
                       x={x}
                       y={190 - targetH}
@@ -114,7 +108,6 @@ export default function SprintCompletionTab({
                       fill="url(#targetGrad)"
                       className="transition-all hover:opacity-90" />
 
-                    {}
                     <rect
                       x={x + colWidth + 4}
                       y={190 - compH}
@@ -124,7 +117,6 @@ export default function SprintCompletionTab({
                       fill="url(#sprintCompGrad)"
                       className="transition-all hover:opacity-90" />
 
-                    {}
                     <text
                       x={x + colWidth}
                       y="212"
@@ -136,7 +128,6 @@ export default function SprintCompletionTab({
                       {c.name.length > 14 ? `${c.name.substring(0, 12)}...` : c.name}
                     </text>
 
-                    {}
                     <text
                       x={x + colWidth}
                       y={Math.max(15, 190 - Math.max(targetH, compH) - 8)}
@@ -164,7 +155,6 @@ export default function SprintCompletionTab({
             </svg>
           </div>
 
-          {}
           <div className="h-10 mt-3 flex items-center justify-center text-xs font-semibold bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 rounded-2xl px-4 text-center">
             {hoveredSprint ?
             <div className="animate-in fade-in duration-150 text-slate-900 dark:text-white flex flex-wrap justify-center items-center gap-x-2">
@@ -180,7 +170,6 @@ export default function SprintCompletionTab({
             }
           </div>
 
-          {}
           <div className="grid grid-cols-3 gap-2.5 mt-4 pt-3 border-t border-slate-100 dark:border-slate-800">
             <div className="bg-sky-500/10 border border-sky-500/30 p-2.5 rounded-2xl flex flex-col items-center text-center">
               <span className="text-[9px] font-extrabold text-sky-600 dark:text-sky-400 uppercase tracking-wider flex items-center gap-1">
@@ -210,7 +199,6 @@ export default function SprintCompletionTab({
         </div>
       </div>
 
-      {}
       <div className="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl flex flex-col justify-between space-y-5">
         <div>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
@@ -268,7 +256,6 @@ export default function SprintCompletionTab({
                   key={c.id}
                   className="bg-slate-50/80 dark:bg-slate-800/40 hover:bg-purple-50/50 dark:hover:bg-slate-800/80 transition-all rounded-2xl border border-slate-200/60 dark:border-slate-700/60">
                   
-                      {}
                       <td className="py-2.5 px-3 rounded-l-2xl">
                         <div className="flex flex-col gap-0.5 min-w-0">
                           <span className="font-bold text-xs text-slate-800 dark:text-slate-100 truncate max-w-[180px]" title={c.name}>
@@ -280,14 +267,12 @@ export default function SprintCompletionTab({
                         </div>
                       </td>
 
-                      {}
                       <td className="py-2.5 px-3 text-center whitespace-nowrap">
                         <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                           <span className="text-sky-600 dark:text-sky-400 font-extrabold">{c.targetPoints} P</span> / <span className="text-purple-600 dark:text-purple-400 font-extrabold">{c.completedPoints} P</span>
                         </span>
                       </td>
 
-                      {}
                       <td className="py-2.5 px-2 text-center">
                         <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-[9px] font-extrabold uppercase border ${
                     c.status === 'completed' ?
@@ -300,7 +285,6 @@ export default function SprintCompletionTab({
                         </span>
                       </td>
 
-                      {}
                       <td className="py-2.5 px-3 text-right rounded-r-2xl">
                         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-purple-500/10 border border-purple-500/30 text-purple-600 dark:text-purple-400 text-xs font-extrabold">
                           %{c.progress}
@@ -314,7 +298,6 @@ export default function SprintCompletionTab({
           </div>
         </div>
 
-        {}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-3 border-t border-slate-100 dark:border-slate-800">
           <button
             type="button"

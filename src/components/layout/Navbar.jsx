@@ -20,8 +20,6 @@ import {
   User,
   Plus,
   Compass,
-  Search,
-  ArrowLeft,
   Settings,
   CheckCircle2,
   AlertTriangle,
@@ -382,7 +380,6 @@ export default function Navbar() {
             </button>
           </div>
 
-          {}
           {activeMegaMenu &&
         <div
           className="absolute left-0 right-0 top-full mt-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-2xl z-[105] text-left grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-6 animate-fadeIn"

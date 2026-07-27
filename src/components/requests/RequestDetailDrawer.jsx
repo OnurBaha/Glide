@@ -1,14 +1,11 @@
 import React from 'react';
 import { Paperclip, Send, Trash2, Clock, Archive, X, Check, Sparkles, Plus, CheckCircle2 } from 'lucide-react';
+import { useSelector } from 'react-redux';
 
 export default function RequestDetailDrawer({
   activeRequest,
   mobileView,
   setMobileView,
-  projects = [],
-  people = [],
-  currentUser,
-  activeRole,
   tabGroup,
   priorityColors = {},
   getPriorityLabel,
@@ -30,6 +27,10 @@ export default function RequestDetailDrawer({
   onRestoreRequest,
   onForwardToPM
 }) {
+  const projects = useSelector((state) => state.projects.list);
+  const people = useSelector((state) => state.people.list);
+  const { currentUser, activeRole } = useSelector((state) => state.auth);
+
   if (!activeRequest) {
     return (
       <div className={`md:col-span-7 flex-col h-full bg-slate-50/50 dark:bg-slate-900/50 rounded-2xl border border-slate-200/50 dark:border-slate-700/50 p-5 text-left relative overflow-y-auto ${mobileView === 'detail' ? 'flex' : 'hidden md:flex'}`}>

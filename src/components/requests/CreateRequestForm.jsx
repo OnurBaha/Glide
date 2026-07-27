@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
-import { FilePlus2, Send, AlertCircle, User, Mail, Paperclip, X } from 'lucide-react';
+import { FilePlus2, Send, AlertCircle, Paperclip } from 'lucide-react';
+import { useSelector } from 'react-redux';
 
 export default function CreateRequestForm({
   requestType,
@@ -19,19 +20,18 @@ export default function CreateRequestForm({
   setRequesterEmail,
   internalRequesterId,
   setInternalRequesterId,
-  projects = [],
-  people = [],
   errors = {},
   touched = {},
   onInputChange,
   onBlur,
   onSubmit,
   getPriorityLabel,
-  activeRole,
-  currentUser,
   attachments = [],
   setAttachments
 }) {
+  const projects = useSelector((state) => state.projects.list);
+  const people = useSelector((state) => state.people.list);
+  const { currentUser, activeRole } = useSelector((state) => state.auth);
 
   useEffect(() => {
     if (activeRole === 'Guest' && currentUser) {

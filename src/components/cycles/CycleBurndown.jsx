@@ -74,7 +74,6 @@ export default function CycleBurndown({
   return (
     <div className="w-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl space-y-6 animate-in fade-in duration-300 text-left">
       
-      {}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-5">
         <div className="flex items-center gap-3">
           <span className="p-3 rounded-2xl bg-gradient-to-br from-indigo-600 to-cyan-600 text-white shadow-md shadow-indigo-500/20 shrink-0">
@@ -91,7 +90,6 @@ export default function CycleBurndown({
           </div>
         </div>
 
-        {}
         <div className="flex items-center gap-4 text-xs font-extrabold text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-slate-800/80 px-4 py-2 rounded-2xl border border-slate-200/80 dark:border-slate-700 shrink-0">
           <div className="flex items-center gap-2">
             <span className="w-4 h-0.5 bg-indigo-400 border-t border-dashed"></span>
@@ -104,7 +102,6 @@ export default function CycleBurndown({
         </div>
       </div>
 
-      {}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-slate-50 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-700/60 rounded-2xl p-4 flex flex-col gap-1">
           <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider flex items-center gap-1">
@@ -143,7 +140,6 @@ export default function CycleBurndown({
         </div>
       </div>
 
-      {}
       {totalTasks === 0 ?
       <div className="py-16 text-center text-xs text-slate-400 font-bold bg-slate-50 dark:bg-slate-800/40 border border-dashed border-slate-200 dark:border-slate-700/60 rounded-3xl">
           <ShieldAlert size={32} className="mx-auto mb-2 text-slate-400" />
@@ -152,7 +148,6 @@ export default function CycleBurndown({
 
       <div className="w-full bg-slate-900 dark:bg-slate-950 border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-inner relative overflow-hidden">
           
-          {}
           <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
           <svg viewBox={`0 0 ${chartWidth} ${chartHeight}`} className="w-full h-auto overflow-visible">
@@ -173,7 +168,6 @@ export default function CycleBurndown({
               </filter>
             </defs>
 
-            {}
             {[0, 0.25, 0.5, 0.75, 1].map((ratio, idx) => {
             const yVal = paddingTop + ratio * innerHeight;
             const taskVal = Math.round(totalTasks * (1 - ratio));
@@ -202,7 +196,6 @@ export default function CycleBurndown({
 
           })}
 
-            {}
             <line
             x1={idealStart.x}
             y1={idealStart.y}
@@ -213,12 +206,10 @@ export default function CycleBurndown({
             strokeDasharray="6 6"
             strokeOpacity={0.6} />
 
-            {}
             {areaPath &&
           <path d={areaPath} fill="url(#burndownAreaGlow)" />
           }
 
-            {}
             {actualLinePath &&
           <path
             d={actualLinePath}
@@ -231,7 +222,6 @@ export default function CycleBurndown({
 
           }
 
-            {}
             {points.map((p, idx) => {
             const isLast = idx === points.length - 1;
             return (
@@ -245,7 +235,6 @@ export default function CycleBurndown({
                   strokeWidth={2.5}
                   className="transition-all duration-300 group-hover:r-7" />
 
-                  {}
                   {isLast &&
                 <g transform={`translate(${p.cx}, ${p.cy - 22})`}>
                       <rect
@@ -273,7 +262,6 @@ export default function CycleBurndown({
 
           })}
 
-            {}
             {tickDays.map((dayVal) => {
             const ratioX = dayVal / durationDays;
             const xVal = paddingLeft + ratioX * innerWidth;

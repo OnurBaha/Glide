@@ -1,6 +1,6 @@
 import React, { useMemo, useEffect } from 'react';
-import { Layers, User, Calendar, Flag, Sparkles, CheckCircle2, Clock, Zap } from 'lucide-react';
-import { statusTranslations } from '../../utils/moduleUtils';
+import { Layers, User, Calendar, Sparkles, Zap } from 'lucide-react';
+
 
 export default function ModuleDetails({
   activeModule,
@@ -35,7 +35,6 @@ export default function ModuleDetails({
   return (
     <div className="flex flex-col gap-6 text-left animate-in fade-in duration-300">
       
-      {}
       <div className="bg-slate-50/80 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-6 space-y-4">
         <div className="flex flex-wrap justify-between items-center gap-3">
           <span className="inline-flex items-center gap-1.5 text-xs font-black text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 px-3.5 py-1.5 rounded-2xl border border-indigo-500/30 tracking-wider uppercase">
@@ -95,10 +94,8 @@ export default function ModuleDetails({
         
       </div>
 
-      {}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         
-        {}
         <div className="flex flex-col justify-between gap-3 p-5 bg-white dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 rounded-3xl shadow-sm">
           <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
             <User size={13} className="text-indigo-500" /> Epic Sorumlusu
@@ -129,7 +126,6 @@ export default function ModuleDetails({
           </div>
         </div>
 
-        {}
         <div className="flex flex-col gap-3 p-5 bg-white dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 rounded-3xl shadow-sm justify-center">
           <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
             <Calendar size={13} className="text-indigo-500" /> Zaman Planlaması
@@ -159,7 +155,6 @@ export default function ModuleDetails({
         </div>
       </div>
 
-      {}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {activeRole !== 'Member' && activeRole !== 'Guest' &&
         <div className="flex flex-col gap-1.5">
@@ -187,7 +182,6 @@ export default function ModuleDetails({
         </div>
       </div>
 
-      {}
       <div className="bg-slate-900 dark:bg-slate-950 p-6 border border-slate-800 rounded-3xl flex flex-col sm:flex-row justify-between items-center gap-6 shadow-xl text-white">
         <div className="space-y-3 w-full sm:w-auto">
           <div className="flex items-center gap-2">
@@ -211,10 +205,8 @@ export default function ModuleDetails({
           </div>
         </div>
 
-        {}
         <div className="relative w-24 h-24 flex items-center justify-center shrink-0">
           <svg className="w-full h-full -rotate-90" viewBox="0 0 96 96">
-            {}
             <circle
               cx="48"
               cy="48"
@@ -223,7 +215,6 @@ export default function ModuleDetails({
               strokeWidth="7"
               fill="none" />
             
-            {}
             <circle
               cx="48"
               cy="48"

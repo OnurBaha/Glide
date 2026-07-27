@@ -95,6 +95,20 @@ export const updateModule = createAsyncThunk(
   }
 );
 
+export const deleteModule = createAsyncThunk(
+  'modules/deleteModule',
+  async (id, { rejectWithValue }) => {
+    try {
+      await apiFetch(`/modules/${id}`, {
+        method: 'DELETE'
+      });
+      return id;
+    } catch (error) {
+      return rejectWithValue(error.message);
+    }
+  }
+);
+
 const modulesSlice = createSlice({
   name: 'modules',
   initialState: {
@@ -125,6 +139,9 @@ const modulesSlice = createSlice({
       if (idx !== -1) {
         state.list[idx] = { ...state.list[idx], ...action.payload };
       }
+    })
+    .addCase(deleteModule.fulfilled, (state, action) => {
+      state.list = state.list.filter((m) => m.id !== action.payload);
     });
   }
 });

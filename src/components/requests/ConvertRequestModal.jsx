@@ -75,7 +75,6 @@ export default function ConvertRequestModal({
           </button>
         </div>
 
-        {}
         <div className="p-3 bg-slate-50 rounded-xl border border-slate-200/40 text-left flex justify-between items-start">
           <div className="flex-1 min-w-0 pr-2">
             <span className="text-[8px] font-extrabold px-1.5 py-0.5 bg-brand-teal/10 text-brand-teal rounded-sm">
@@ -101,9 +100,7 @@ export default function ConvertRequestModal({
           </button>
         </div>
 
-        {}
         <form onSubmit={onSubmit} className="flex flex-col gap-3 text-left">
-          {}
           <div className="flex flex-col gap-0.5">
             <span className="text-[8px] font-bold text-slate-400 uppercase tracking-wider">Hedef Proje</span>
             <span className="text-xs font-bold text-brand-teal">
@@ -111,7 +108,6 @@ export default function ConvertRequestModal({
             </span>
           </div>
 
-          {}
           <div className="flex flex-col gap-1">
             <label className="text-[9px] font-bold text-brand-teal uppercase tracking-wider">Sorumlu Kişi</label>
             <select
@@ -129,7 +125,6 @@ export default function ConvertRequestModal({
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-            {}
             <div className="flex flex-col gap-1">
               <label className="text-[9px] font-bold text-brand-teal uppercase tracking-wider">Başlangıç Durumu</label>
               <select
@@ -142,7 +137,6 @@ export default function ConvertRequestModal({
               </select>
             </div>
 
-            {}
             <div className="flex flex-col gap-1">
               <label className="text-[9px] font-bold text-brand-teal uppercase tracking-wider">Öncelik Seviyesi</label>
               <select
@@ -158,7 +152,6 @@ export default function ConvertRequestModal({
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-            {}
             <div className="flex flex-col gap-1">
               <label className="text-[9px] font-bold text-brand-teal uppercase tracking-wider">Hedef Bitiş Tarihi</label>
               <input
@@ -169,7 +162,6 @@ export default function ConvertRequestModal({
               
             </div>
 
-            {}
             <div className="flex flex-col gap-1">
               <label className="text-[9px] font-bold text-brand-teal uppercase tracking-wider">Etiketler (Virgülle ayır)</label>
               <input
@@ -182,7 +174,6 @@ export default function ConvertRequestModal({
             </div>
           </div>
 
-          {}
           <div className="flex justify-end gap-2 border-t border-slate-100 pt-3.5 mt-2">
             <button
               type="button"

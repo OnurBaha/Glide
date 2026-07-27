@@ -3,13 +3,8 @@ import { useSelector, useDispatch } from 'react-redux';
 import {
   Clock,
   Search,
-  Filter,
   CheckCircle2,
-  Repeat,
-  FileText,
-  MessageSquare,
-  Sparkles,
-  User } from
+  Sparkles } from
 'lucide-react';
 import { fetchWorkItems } from '../../store/slices/workItemsSlice';
 import { fetchProjects } from '../../store/slices/projectsSlice';
@@ -73,7 +68,6 @@ export default function ActivityStreamView() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 text-left space-y-6">
       
-      {}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
@@ -83,7 +77,6 @@ export default function ActivityStreamView() {
         </div>
       </div>
 
-      {}
       <div className="world-card p-4 flex flex-col sm:flex-row justify-between items-center gap-4">
         <div className="relative w-full sm:w-80">
           <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -121,7 +114,6 @@ export default function ActivityStreamView() {
         </div>
       </div>
 
-      {}
       <div className="world-card p-6 sm:p-8">
         {filteredActivities.length === 0 ?
         <div className="py-16 text-center text-slate-400 font-semibold">
@@ -135,12 +127,10 @@ export default function ActivityStreamView() {
 
             return (
               <div key={act.id} className="relative flex items-start gap-4 group">
-                  {}
                   <div className={`absolute -left-6 top-0 w-6 h-6 rounded-full flex items-center justify-center border-2 border-white dark:border-slate-900 shadow-md ${act.iconColor}`}>
                     <Icon size={12} />
                   </div>
 
-                  {}
                   <div className="flex-1 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200/60 dark:border-slate-700/60 hover:border-indigo-500/50 transition-all">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <div className="flex items-center gap-2">

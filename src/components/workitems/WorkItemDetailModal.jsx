@@ -1,19 +1,21 @@
 import React, { useState } from 'react';
 import { X, Calendar, User, Tag, Clock, Send, MessageSquare, Shield, Folder } from 'lucide-react';
+import { useSelector } from 'react-redux';
 import { priorityColors } from '../../utils/workItemUtils';
 
 export default function WorkItemDetailModal({
   isOpen,
   onClose,
   item,
-  projects = [],
-  people = [],
-  cycles = [],
-  modules = [],
-  currentUser,
   onAddComment,
   statuses = []
 }) {
+  const projects = useSelector((state) => state.projects.list);
+  const people = useSelector((state) => state.people.list);
+  const cycles = useSelector((state) => state.cycles.list);
+  const modules = useSelector((state) => state.modules.list);
+  const currentUser = useSelector((state) => state.auth.currentUser);
+
   const [commentText, setCommentText] = useState('');
 
   if (!isOpen || !item) return null;

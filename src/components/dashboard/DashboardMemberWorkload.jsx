@@ -2,7 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 
-export default function DashboardMemberWorkload({ people = [], memberWorkloads = [] }) {
+export default function DashboardMemberWorkload({ memberWorkloads = [] }) {
   const navigate = useNavigate();
 
   const team = memberWorkloads.slice(0, 3).map((m) => ({

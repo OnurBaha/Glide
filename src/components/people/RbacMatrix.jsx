@@ -10,7 +10,6 @@ export default function RbacMatrix({
   return (
     <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl mt-10 text-left animate-in fade-in duration-300">
       
-      {}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-100 dark:border-slate-800">
         <div className="flex items-center gap-3">
           <span className="p-2.5 rounded-2xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 shrink-0">
@@ -34,7 +33,6 @@ export default function RbacMatrix({
         }
       </div>
       
-      {}
       <div className="w-full overflow-x-auto pb-2">
         <table className="w-full border-separate border-spacing-y-2 text-xs min-w-[650px]">
           <thead>

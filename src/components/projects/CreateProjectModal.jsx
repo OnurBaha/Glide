@@ -24,7 +24,6 @@ export default function CreateProjectModal({
         onClick={(e) => e.stopPropagation()}
         className="bg-white dark:bg-slate-900 w-full max-w-lg shadow-2xl relative border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-7 max-h-[85vh] overflow-y-auto no-scrollbar my-auto text-left animate-in zoom-in-95 duration-200">
 
-        {}
         <button
           type="button"
           onClick={onClose}
@@ -33,7 +32,6 @@ export default function CreateProjectModal({
           <X size={18} />
         </button>
 
-        {}
         <div className="mb-6">
           <h3 className="text-xl font-black text-slate-900 dark:text-white flex items-center gap-2">
             Yeni Proje Oluştur <Sparkles size={18} className="text-indigo-500" />
@@ -43,7 +41,6 @@ export default function CreateProjectModal({
           </p>
         </div>
 
-        {}
         <form onSubmit={onSubmit} className="flex flex-col gap-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="flex flex-col gap-1.5">
@@ -145,7 +142,6 @@ export default function CreateProjectModal({
             </div>
           </div>
 
-          {}
           <div className="flex justify-end gap-3 pt-4 border-t border-slate-100 dark:border-slate-800 mt-2">
             <button
               type="button"

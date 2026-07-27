@@ -20,24 +20,8 @@ import { ShieldCheck, Plus } from 'lucide-react';
 export default function RequestsView() {
   const dispatch = useDispatch();
 
-  useEffect(() => {
-    dispatch(fetchRequests());
-    dispatch(fetchAutomations());
-  }, [dispatch]);
-
   const [searchParams, setSearchParams] = useSearchParams();
   const [selectedRequestId, setSelectedRequestId] = useState(null);
-
-  useEffect(() => {
-    const id = searchParams.get('id');
-    if (id) {
-      setSelectedRequestId(id);
-
-      const newParams = new URLSearchParams(searchParams);
-      newParams.delete('id');
-      setSearchParams(newParams, { replace: true });
-    }
-  }, [searchParams, setSearchParams]);
 
   const requests = useSelector((state) => state.requests.list);
   const automations = useSelector((state) => state.automations.list) || [];
@@ -65,6 +49,22 @@ export default function RequestsView() {
   const [requesterName, setRequesterName] = useState('');
   const [requesterEmail, setRequesterEmail] = useState('');
   const [attachments, setAttachments] = useState([]);
+
+  useEffect(() => {
+    dispatch(fetchRequests());
+    dispatch(fetchAutomations());
+  }, [dispatch]);
+
+  useEffect(() => {
+    const id = searchParams.get('id');
+    if (id) {
+      setSelectedRequestId(id);
+
+      const newParams = new URLSearchParams(searchParams);
+      newParams.delete('id');
+      setSearchParams(newParams, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
 
   useEffect(() => {
     if (currentUser) {
@@ -574,8 +574,6 @@ export default function RequestsView() {
       <div className="w-full flex-1 min-h-0">
         <RequestTable
           filteredRequests={filteredRequests}
-          projects={projects}
-          people={people}
           searchQuery={searchQuery}
           setSearchQuery={setSearchQuery}
           statusTab={statusTab}
@@ -593,7 +591,6 @@ export default function RequestsView() {
           onEmptyTrash={() => setIsConfirmEmptyTrashOpen(true)}
           priorityColors={priorityColors}
           getPriorityLabel={getPriorityLabel}
-          activeRole={activeRole}
           tabGroup={tabGroup}
           setTabGroup={setTabGroup}
           onMarkResponded={handleMarkResponded}
@@ -680,16 +677,12 @@ export default function RequestsView() {
               setRequesterName={setRequesterName}
               requesterEmail={requesterEmail}
               setRequesterEmail={setRequesterEmail}
-              projects={projects}
-              people={people}
               errors={errors}
               touched={touched}
               onBlur={handleBlur}
               onInputChange={handleInputChange}
               onSubmit={handleSubmit}
               getPriorityLabel={getPriorityLabel}
-              activeRole={activeRole}
-              currentUser={currentUser}
               attachments={attachments}
               setAttachments={setAttachments} /> :
 

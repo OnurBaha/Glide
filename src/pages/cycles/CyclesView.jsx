@@ -29,13 +29,6 @@ import { isOverdue } from '../../utils/dashboardUtils';
 export default function CyclesView() {
   const dispatch = useDispatch();
 
-  useEffect(() => {
-    dispatch(fetchCycles());
-    dispatch(fetchProjects());
-    dispatch(fetchWorkItems());
-    dispatch(fetchSettings());
-    dispatch(fetchModules());
-  }, [dispatch]);
   const activeRole = useSelector((state) => state.auth.activeRole);
   const currentUser = useSelector((state) => state.auth.currentUser);
 
@@ -90,6 +83,14 @@ export default function CyclesView() {
 
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
+
+  useEffect(() => {
+    dispatch(fetchCycles());
+    dispatch(fetchProjects());
+    dispatch(fetchWorkItems());
+    dispatch(fetchSettings());
+    dispatch(fetchModules());
+  }, [dispatch]);
 
   useEffect(() => {
     if (projects.length > 0 && !selectedProjectId) {
@@ -500,7 +501,6 @@ export default function CyclesView() {
         onCreateTrigger={() => setIsModalOpen(true)} />
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        {}
         <div className="xl:col-span-3 flex flex-col gap-4">
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-bold text-sky-400 tracking-wider uppercase">Tüm Döngüler</h3>
@@ -571,7 +571,6 @@ export default function CyclesView() {
           </div>
         </div>
 
-        {}
         <div className="xl:col-span-9 flex flex-col gap-5">
           {!selectedCycle ?
           <div className="premium-card p-12 text-center flex flex-col items-center justify-center">
@@ -598,7 +597,6 @@ export default function CyclesView() {
               hasActiveSprint={hasActiveSprint}
               activeSprintName={activeSprintObj?.name || ''} />
 
-              {}
               <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
                 <div className="flex items-center gap-2">
                   <button
@@ -637,7 +635,6 @@ export default function CyclesView() {
                 </div>
               </div>
 
-              {}
               {activeCycleTab === 'board' &&
             <CycleBoard
               cycleWorkItems={cycleWorkItems}

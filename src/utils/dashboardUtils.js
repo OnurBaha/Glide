@@ -62,7 +62,7 @@ export const filterRequestsByRole = (requests = [], activeRole, currentUser, pro
 };
 
 export const calculateKPIs = (projects = [], workItems = [], activeCycles = []) => {
-  const activeProjectsCount = projects.filter((p) => p.status === 'active' || p.status === 'in_progress').length;
+  const activeProjectsCount = projects.filter((p) => !p.archived && p.status !== 'Paused').length;
   const openWorkItemsCount = workItems.filter((w) => w.status !== 'done').length;
   const overdueCount = workItems.filter((w) => isOverdue(w.dueDate, w.status)).length;
 

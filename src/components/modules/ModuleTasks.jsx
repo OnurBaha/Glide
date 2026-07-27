@@ -1,10 +1,9 @@
 import React from 'react';
 import { Unlink, Link2, Plus, CheckSquare } from 'lucide-react';
+import { useSelector } from 'react-redux';
 
 export default function ModuleTasks({
   activeModuleTasks = [],
-  people = [],
-  activeRole,
   backlogTaskIdToLink,
   quickTaskTitle,
   backlogTasks = [],
@@ -15,6 +14,9 @@ export default function ModuleTasks({
   setBacklogTaskIdToLink,
   setQuickTaskTitle
 }) {
+  const people = useSelector((state) => state.people.list);
+  const activeRole = useSelector((state) => state.auth.activeRole);
+
   return (
     <div className="flex flex-col gap-4 text-left pt-2">
       <div className="flex justify-between items-center">

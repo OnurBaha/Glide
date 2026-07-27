@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useDispatch } from 'react-redux';
-import { Download, Search, ArrowUpDown, Users, Sparkles, CheckCircle2, Activity, Zap, AlertTriangle, ArrowRightLeft, Sliders, X, Check, Lightbulb } from 'lucide-react';
+import { Download, Search, ArrowUpDown, Users, Sparkles, CheckCircle2, Zap, AlertTriangle, ArrowRightLeft, Sliders, X, Check, Lightbulb } from 'lucide-react';
 import { updateWorkItem } from '../../store/slices/workItemsSlice';
 
 export default function WorkloadTab({
@@ -76,7 +76,6 @@ export default function WorkloadTab({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 animate-in fade-in duration-300 text-left">
       
-      {}
       <div className="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl flex flex-col justify-between space-y-5">
         <div>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
@@ -95,7 +94,6 @@ export default function WorkloadTab({
               </div>
             </div>
 
-            {}
             <div className="flex items-center gap-3 text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-slate-800/80 px-3 py-1 rounded-2xl border border-slate-200/80 dark:border-slate-700 shrink-0">
               <div className="flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-indigo-500 shadow-[0_0_6px_rgba(99,102,241,0.6)]"></span>
@@ -108,7 +106,6 @@ export default function WorkloadTab({
             </div>
           </div>
 
-          {}
           <div className="flex justify-between items-center bg-slate-50 dark:bg-slate-800/60 p-2.5 rounded-2xl border border-slate-200/60 dark:border-slate-700/60 mb-4 text-xs">
             <span className="font-extrabold text-slate-700 dark:text-slate-300 flex items-center gap-1.5 text-[11px]">
               <Sliders size={13} className="text-indigo-500" />
@@ -132,11 +129,9 @@ export default function WorkloadTab({
             </div>
           </div>
 
-          {}
           <div className="w-full bg-slate-900 dark:bg-slate-950 border border-slate-800 rounded-3xl p-5 shadow-inner relative overflow-hidden">
             <svg viewBox="0 0 460 210" className="w-full h-auto overflow-visible">
               
-              {}
               {[0, 0.33, 0.66, 1].map((ratio, idx) => {
                 const yVal = 20 + ratio * 150;
                 const taskVal = Math.round(maxTasksCount * (1 - ratio));
@@ -165,7 +160,6 @@ export default function WorkloadTab({
 
               })}
 
-              {}
               {calculatedWorkload.slice(0, 5).map((w, idx) => {
                 const colWidth = 22;
                 const gapX = 76;
@@ -182,7 +176,6 @@ export default function WorkloadTab({
                     onMouseLeave={() => setHoveredMember(null)}
                     className="group cursor-pointer select-none">
                     
-                    {}
                     {activeH > 0 &&
                     <rect
                       x={x}
@@ -195,7 +188,6 @@ export default function WorkloadTab({
 
                     }
 
-                    {}
                     {compH > 0 &&
                     <rect
                       x={x + colWidth + 4}
@@ -208,7 +200,6 @@ export default function WorkloadTab({
 
                     }
 
-                    {}
                     <text
                       x={x + colWidth}
                       y="192"
@@ -223,7 +214,6 @@ export default function WorkloadTab({
 
               })}
 
-              {}
               <defs>
                 <linearGradient id="activeGrad" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stopColor="#818cf8" />
@@ -240,7 +230,6 @@ export default function WorkloadTab({
               </defs>
             </svg>
 
-            {}
             <div className="mt-2 pt-2 border-t border-slate-800 text-[11px] font-semibold text-slate-400 text-center">
               {hoveredMember ?
               <span className="text-white animate-in fade-in duration-150">
@@ -253,7 +242,6 @@ export default function WorkloadTab({
             </div>
           </div>
 
-          {}
           <div className="grid grid-cols-3 gap-2.5 mt-4 pt-3 border-t border-slate-100 dark:border-slate-800">
             <div className="bg-indigo-500/10 border border-indigo-500/30 p-2.5 rounded-2xl flex flex-col items-center text-center">
               <span className="text-[9px] font-extrabold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider flex items-center gap-1">
@@ -277,7 +265,6 @@ export default function WorkloadTab({
             </div>
           </div>
 
-          {}
           <div className="mt-4 p-3.5 bg-gradient-to-r from-amber-500/10 via-indigo-500/10 to-sky-500/10 border border-amber-500/30 rounded-2xl flex items-start gap-3">
             <div className="p-2 rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5">
               <Lightbulb size={16} />
@@ -306,10 +293,8 @@ export default function WorkloadTab({
         </div>
       </div>
 
-      {}
       <div className="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl flex flex-col justify-between space-y-5">
         <div>
-          {}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
             <div>
               <h3 className="text-base font-extrabold text-slate-800 dark:text-slate-100 uppercase tracking-wider">
@@ -321,7 +306,6 @@ export default function WorkloadTab({
             </div>
 
             <div className="flex flex-col sm:flex-row items-center gap-2 w-full sm:w-auto">
-              {}
               <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-2xl w-full sm:w-auto">
                 <button
                   type="button"
@@ -352,7 +336,6 @@ export default function WorkloadTab({
                 </button>
               </div>
 
-              {}
               <div className="relative w-full sm:w-48">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={13} />
                 <input
@@ -441,7 +424,6 @@ export default function WorkloadTab({
                           </span>
                         </td>
 
-                        {}
                         <td className="py-2.5 px-3 text-right rounded-r-2xl">
                           {isOverloaded ?
                         <button
@@ -478,7 +460,6 @@ export default function WorkloadTab({
         </div>
       </div>
 
-      {}
       {rebalanceModal.isOpen && rebalanceModal.member &&
       <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-4 animate-in fade-in duration-200">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-7 max-w-md w-full shadow-2xl text-left space-y-5 relative">
@@ -514,7 +495,6 @@ export default function WorkloadTab({
 
           <form onSubmit={handleReassignSubmit} className="space-y-4">
                 
-                {}
                 <div className="space-y-1.5">
                   <label className="text-xs font-extrabold text-slate-700 dark:text-slate-300">
                     Aktarılacak Görev ({memberActiveTasks.length} Aktif Görev)
@@ -534,7 +514,6 @@ export default function WorkloadTab({
                   </select>
                 </div>
 
-                {}
                 <div className="space-y-1.5">
                   <label className="text-xs font-extrabold text-slate-700 dark:text-slate-300">
                     Yeni Atanacak Üye

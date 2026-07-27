@@ -146,10 +146,8 @@ export default function AiChatInterface({
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 w-full font-sans text-left items-stretch">
-      {}
       <div className="lg:col-span-9 flex flex-col h-full">
         <div className="premium-card flex flex-col h-[580px] overflow-hidden justify-between relative p-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xl rounded-3xl">
-          {}
           <div className="flex justify-between items-center pb-3 border-b border-slate-100 dark:border-slate-800 mb-4">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-full bg-indigo-500/10 dark:bg-indigo-500/20 flex items-center justify-center">
@@ -167,7 +165,6 @@ export default function AiChatInterface({
             }
           </div>
 
-          {}
           <div
             ref={containerRef}
             className="flex-1 overflow-y-auto pr-1 space-y-4 mb-4 text-left scrollbar-thin"
@@ -282,7 +279,6 @@ export default function AiChatInterface({
             }
           </div>
 
-          {}
           <div className="mb-4 text-left border-t border-slate-100 dark:border-slate-800/50 pt-3">
             <span className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest block mb-2.5 px-1">Önerilen Hızlı AI Eylemleri</span>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
@@ -303,7 +299,6 @@ export default function AiChatInterface({
             </div>
           </div>
 
-          {}
           <form onSubmit={onSendPrompt} className="flex gap-2.5">
             <input
               type="text"
@@ -324,9 +319,7 @@ export default function AiChatInterface({
         </div>
       </div>
 
-      {}
       <div className="lg:col-span-3 flex flex-col gap-5 h-full">
-        {}
         <div className="premium-card flex flex-col h-[280px] p-4 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-md text-left justify-between">
           <div>
             <h3 className="text-xs font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-3.5 flex items-center gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
@@ -365,7 +358,6 @@ export default function AiChatInterface({
           }
         </div>
 
-        {}
         <div className="premium-card flex flex-col h-[280px] p-4 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-md text-left">
           <h3 className="text-xs font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-3 flex items-center gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
             <History size={14} className="text-indigo-500" /> Sohbet Geçmişi

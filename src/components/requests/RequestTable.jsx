@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Inbox, ChevronRight, X, Check, Sparkles, Plus, CheckCircle2, Clock, Archive, Search, Trash2, Send } from 'lucide-react';
+import { Inbox, Trash2 } from 'lucide-react';
+import { useSelector } from 'react-redux';
 import RequestDetailDrawer from './RequestDetailDrawer';
 import RequestFilters from './RequestFilters';
 import RequestStatsRow from './RequestStatsRow';
@@ -22,8 +23,6 @@ const formatRequestDate = (dateStr) => {
 
 export default function RequestTable({
   filteredRequests = [],
-  projects = [],
-  people = [],
   searchQuery,
   setSearchQuery,
   statusTab,
@@ -37,7 +36,6 @@ export default function RequestTable({
   onRestoreRequest,
   priorityColors = {},
   getPriorityLabel,
-  activeRole,
   tabGroup,
   setTabGroup,
   onMarkResponded,
@@ -48,12 +46,15 @@ export default function RequestTable({
   onRestoreFromTrash,
   onDeletePermanently,
   onEmptyTrash,
-  currentUser,
   onAddComment,
   onForwardToPM,
   selectedId: selectedIdProp,
   setSelectedId: setSelectedIdProp
 }) {
+  const projects = useSelector((state) => state.projects.list);
+  const people = useSelector((state) => state.people.list);
+  const { currentUser, activeRole } = useSelector((state) => state.auth);
+
   const [localSelectedId, setLocalSelectedId] = useState(null);
 
   const selectedId = selectedIdProp !== undefined ? selectedIdProp : localSelectedId;
@@ -232,10 +233,6 @@ export default function RequestTable({
           activeRequest={activeRequest}
           mobileView={mobileView}
           setMobileView={setMobileView}
-          projects={projects}
-          people={people}
-          currentUser={currentUser}
-          activeRole={activeRole}
           tabGroup={tabGroup}
           priorityColors={priorityColors}
           getPriorityLabel={getPriorityLabel}

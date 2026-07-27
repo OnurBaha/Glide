@@ -10,28 +10,21 @@ import {
   ChevronDown,
   User,
   LogOut,
-  Settings,
   Inbox,
-  X,
   Building2,
-  Check,
   FileText,
   CheckSquare,
   FolderKanban,
   Repeat,
   Layers,
-  Sparkles,
-  AlertCircle,
   Clock,
-  ArrowRight,
-  Filter,
   Sun,
   Moon,
   Menu } from
 'lucide-react';
 import { useTheme } from '../../hooks/useTheme';
 
-import { CREATE_OPTIONS } from '../../constants/layout';
+
 import IntakeDrawer from './IntakeDrawer';
 import NotificationsPanel from './NotificationsPanel';
 import CreateDropdown from './CreateDropdown';

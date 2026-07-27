@@ -14,7 +14,6 @@ export default function ProjectCard({ project, people = [], workItems = [], onOp
       className="world-card p-6 hover:-translate-y-1.5 hover:shadow-xl cursor-pointer flex flex-col justify-between group min-h-[240px] text-left transition-all duration-300 relative border border-slate-200/80 dark:border-slate-800">
       
       <div>
-        {}
         <div className="flex justify-between items-start mb-4 gap-3">
           <div className="flex items-center gap-3.5 min-w-0">
             <div
@@ -35,16 +34,13 @@ export default function ProjectCard({ project, people = [], workItems = [], onOp
           </div>
         </div>
 
-        {}
         <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-medium mb-5 line-clamp-2">
           {project.desc || 'Proje açıklaması belirtilmemiş.'}
         </p>
       </div>
 
-      {}
       <div className="border-t border-slate-100 dark:border-slate-800/80 pt-4 flex flex-col gap-3">
         
-        {}
         <div className="flex justify-between items-center text-xs text-slate-400">
           <div className="flex items-center gap-2">
             {owner?.avatar ?
@@ -63,7 +59,6 @@ export default function ProjectCard({ project, people = [], workItems = [], onOp
           </div>
         </div>
 
-        {}
         <div>
           <div className="flex justify-between items-center mb-1.5 text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">
             <span>İLERLEME</span>
@@ -80,7 +75,6 @@ export default function ProjectCard({ project, people = [], workItems = [], onOp
           </div>
         </div>
 
-        {}
         <div className="flex justify-between items-center text-xs font-bold text-slate-500 dark:text-slate-400 pt-1">
           <span className="flex items-center gap-1">
             <CheckCircle2 size={13} className="text-emerald-500" /> {projectTasks.length} görev ({completedTasks} bitti)

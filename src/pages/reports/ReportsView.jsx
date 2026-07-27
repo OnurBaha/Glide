@@ -20,14 +20,6 @@ import OverdueReportTab from '../../components/reports/OverdueReportTab';
 export default function ReportsView() {
   const dispatch = useDispatch();
 
-  useEffect(() => {
-    dispatch(fetchProjects());
-    dispatch(fetchWorkItems());
-    dispatch(fetchCycles());
-    dispatch(fetchPeople());
-    dispatch(fetchReports());
-  }, [dispatch]);
-
   const activeRole = useSelector((state) => state.auth.activeRole);
   const currentUser = useSelector((state) => state.auth.currentUser);
 
@@ -43,7 +35,7 @@ export default function ReportsView() {
   const cycles = useSelector((state) => state.cycles.list);
   const people = useSelector((state) => state.people.list);
 
-  const todayStr = '2026-07-08';
+  const todayStr = new Date().toISOString().split('T')[0];
 
   const [searchParams, setSearchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState('project-progress');
@@ -60,6 +52,14 @@ export default function ReportsView() {
       setActiveTab('overdue-report');
     }
   }, [searchParams]);
+
+  useEffect(() => {
+    dispatch(fetchProjects());
+    dispatch(fetchWorkItems());
+    dispatch(fetchCycles());
+    dispatch(fetchPeople());
+    dispatch(fetchReports());
+  }, [dispatch]);
 
   const handleTabSelect = (tabId) => {
     setActiveTab(tabId);
@@ -349,7 +349,6 @@ export default function ReportsView() {
   return (
     <div className="view-container pb-8 relative select-none text-left">
       
-      {}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
         <div>
           <h2 className="text-2xl font-black text-slate-900 dark:text-white flex items-center gap-2">
@@ -359,7 +358,6 @@ export default function ReportsView() {
           <p className="text-xs font-semibold text-slate-400 mt-1">Haftalık analizleri, takım durumlarını ve gecikmeleri izleyin.</p>
         </div>
 
-        {}
         <div className="relative shrink-0">
           <button
             type="button"
@@ -432,7 +430,6 @@ export default function ReportsView() {
         activeWorkloadCount={calculatedWorkload.length}
         formatDate={formatDate} />
 
-      {}
       <div className="flex border-b border-slate-200 dark:border-slate-800 pb-px gap-2 mt-8 overflow-x-auto">
         {[
         { id: 'project-progress', label: 'Proje İlerlemesi' },
@@ -455,7 +452,6 @@ export default function ReportsView() {
         )}
       </div>
 
-      {}
       <div className="mt-6">
         {activeTab === 'project-progress' &&
         <ProjectProgressTab

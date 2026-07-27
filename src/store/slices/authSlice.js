@@ -24,7 +24,7 @@ const getInitialState = () => {
         isAuthenticated: parsed.isAuthenticated !== undefined ? parsed.isAuthenticated : true,
         error: parsed.error || null
       };
-    } catch (e) {}
+    } catch (e) { }
   }
   return {
     currentUser: null,

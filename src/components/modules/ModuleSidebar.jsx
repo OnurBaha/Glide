@@ -2,7 +2,7 @@ import React from 'react';
 import {
   ChevronDown, ChevronRight, Calendar, Info, Layers, Flag, Sparkles, CheckCircle2 } from
 'lucide-react';
-import { statusColors, statusTranslations } from '../../utils/moduleUtils';
+import { statusTranslations } from '../../utils/moduleUtils';
 
 export default function ModuleSidebar({
   groupedModules = {},
@@ -52,7 +52,6 @@ export default function ModuleSidebar({
         return (
           <div key={groupName} className="flex flex-col gap-3 bg-white/80 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 p-4.5 rounded-3xl shadow-sm">
               
-              {}
               <button
               type="button"
               onClick={() => onToggleGroupExpand(groupName)}
@@ -84,7 +83,6 @@ export default function ModuleSidebar({
                 </span>
               </button>
 
-              {}
               {isExpanded &&
             <div className="flex flex-col gap-3.5 pt-1">
                   {groupMods.map((mod) => {
@@ -129,7 +127,6 @@ export default function ModuleSidebar({
                           <ChevronRight size={18} className={`shrink-0 transition-transform ${isActive ? 'text-indigo-500 translate-x-1' : 'text-slate-300'}`} />
                         </div>
 
-                        {}
                         <div className="flex items-center gap-3 pt-1">
                           <div className="flex-1 bg-slate-100 dark:bg-slate-700/60 h-2 rounded-full overflow-hidden">
                             <div

@@ -9,8 +9,6 @@ import {
   Sparkles,
   AlertTriangle,
   CheckCircle2,
-  Calendar,
-  Tag,
   ArrowRight } from
 'lucide-react';
 import { fetchWorkItems, updateWorkItem } from '../../store/slices/workItemsSlice';
@@ -69,7 +67,6 @@ export default function MyWorkView() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 text-left space-y-8">
-      {}
       <div className="world-card p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 bg-gradient-to-r from-slate-900 via-indigo-950 to-purple-950 text-white">
         <div>
           <div className="inline-flex items-center gap-2 px-3 py-1 bg-sky-500/20 text-sky-300 border border-sky-500/30 rounded-full text-xs font-black uppercase mb-3">
@@ -83,7 +80,6 @@ export default function MyWorkView() {
           </p>
         </div>
 
-        {}
         <div className="flex gap-3 shrink-0 flex-wrap">
           <div className="bg-white/10 backdrop-blur-md border border-white/20 px-4 py-3 rounded-2xl text-center">
             <div className="text-2xl font-black text-sky-400">{activeTasks.length}</div>
@@ -100,10 +96,8 @@ export default function MyWorkView() {
         </div>
       </div>
 
-      {}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         
-        {}
         <div className="lg:col-span-2 space-y-6">
           <div className="world-card p-6 space-y-6">
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
@@ -114,7 +108,6 @@ export default function MyWorkView() {
                 <p className="text-xs font-semibold text-slate-400 mt-0.5">Üzerinde çalıştığınız sorumluluklarınız.</p>
               </div>
 
-              {}
               <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-full border border-slate-200 dark:border-slate-700">
                 <button
                   type="button"
@@ -146,7 +139,6 @@ export default function MyWorkView() {
               </div>
             </div>
 
-            {}
             {displayedTasks.length === 0 ?
             <div className="py-16 text-center text-slate-400 font-semibold space-y-2">
                 <CheckCircle2 size={40} className="mx-auto text-emerald-500 opacity-40" />
@@ -198,7 +190,6 @@ export default function MyWorkView() {
                         </div>
                       </div>
 
-                      {}
                       <div className="flex items-center gap-3 shrink-0">
                         {task.dueDate &&
                       <div className={`flex items-center gap-1.5 text-xs font-extrabold ${
@@ -224,10 +215,8 @@ export default function MyWorkView() {
           </div>
         </div>
 
-        {}
         <div className="space-y-6">
           
-          {}
           <div className="world-card p-6 space-y-4">
             <h3 className="font-black text-base text-slate-900 dark:text-white flex items-center gap-2">
               <Briefcase size={18} className="text-sky-500" /> Üye Olduğum Projeler
@@ -251,7 +240,6 @@ export default function MyWorkView() {
             </div>
           </div>
 
-          {}
           <div className="world-card p-6 space-y-4">
             <h3 className="font-black text-base text-slate-900 dark:text-white flex items-center gap-2">
               <Repeat size={18} className="text-purple-500" /> Aktif Sprintlerim

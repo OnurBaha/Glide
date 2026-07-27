@@ -29,7 +29,6 @@ export default function CycleBacklog({
   return (
     <div className="w-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-6 shadow-xl space-y-5 text-left animate-in fade-in duration-300">
       
-      {}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
         <div>
           <div className="flex items-center gap-2">
@@ -45,7 +44,6 @@ export default function CycleBacklog({
           </p>
         </div>
 
-        {}
         <div className="relative w-full sm:w-72">
           <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
@@ -58,7 +56,6 @@ export default function CycleBacklog({
         </div>
       </div>
 
-      {}
       <div className="flex flex-col gap-3 min-h-[300px]">
         {filteredBacklogItems.length === 0 ?
         <div className="py-16 text-center bg-slate-50 dark:bg-slate-800/40 border border-dashed border-slate-200 dark:border-slate-700 rounded-3xl text-slate-400">
@@ -80,7 +77,6 @@ export default function CycleBacklog({
               key={item.id}
               className="w-full p-4 bg-slate-50/70 dark:bg-slate-800/50 hover:bg-white dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-2xs hover:shadow-md transition-all duration-200">
               
-                {}
                 <div className="flex flex-col gap-2 min-w-0 flex-1">
                   <h4 className="text-xs font-extrabold text-slate-900 dark:text-slate-100 leading-snug truncate">
                     {item.title}
@@ -98,7 +94,6 @@ export default function CycleBacklog({
                   </div>
                 </div>
 
-                {}
                 <button
                 type="button"
                 onClick={() => onAddTaskToCycle(item.id)}
@@ -119,7 +114,6 @@ export default function CycleBacklog({
         }
       </div>
 
-      {}
       {filteredBacklogItems.length > 0 &&
       <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-slate-100 dark:border-slate-800 text-xs font-bold">
           <span className="text-slate-400 text-[11px]">

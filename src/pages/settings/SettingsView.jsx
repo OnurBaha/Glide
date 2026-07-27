@@ -6,7 +6,6 @@ import {
   Settings,
   FolderKanban,
   Cpu,
-  CheckCircle2,
   Building } from
 'lucide-react';
 import {

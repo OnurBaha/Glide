@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { UserPlus, CheckCircle2 } from 'lucide-react';
+import { UserPlus } from 'lucide-react';
 import { inviteMember, changeMemberRole, removeMember, fetchPeople } from '../../store/slices/peopleSlice';
 import { updateProject, fetchProjects, addProjectMember, removeProjectMember } from '../../store/slices/projectsSlice';
 

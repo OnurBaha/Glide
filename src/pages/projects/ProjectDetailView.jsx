@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { useParams, useSearchParams, useNavigate } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import {
@@ -9,8 +9,7 @@ import {
   FileText,
   Users,
   Settings,
-  ArrowLeft,
-  Sparkles } from
+  ArrowLeft } from
 'lucide-react';
 import { fetchProjects } from '../../store/slices/projectsSlice';
 import { fetchWorkItems } from '../../store/slices/workItemsSlice';
@@ -23,9 +22,7 @@ import ProjectOverviewTab from '../../components/projects/ProjectOverviewTab';
 import ProjectMembersTab from '../../components/projects/ProjectMembersTab';
 import ProjectSettingsTab from '../../components/projects/ProjectEditTab';
 import WorkItemKanban from '../../components/workitems/WorkItemKanban';
-import CycleBoard from '../../components/cycles/CycleBoard';
-import ModuleSidebar from '../../components/modules/ModuleSidebar';
-import DocSidebar from '../../components/docs/DocSidebar';
+
 
 export default function ProjectDetailView() {
   const dispatch = useDispatch();
@@ -76,7 +73,6 @@ export default function ProjectDetailView() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 text-left space-y-6">
       
-      {}
       <div className="world-card p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <button
@@ -106,7 +102,6 @@ export default function ProjectDetailView() {
           </div>
         </div>
 
-        {}
         <div className="flex gap-3">
           <div className="px-3.5 py-2 bg-slate-100 dark:bg-slate-800 rounded-2xl text-center">
             <div className="text-sm font-black text-indigo-500">{projectWorkItems.length}</div>
@@ -123,7 +118,6 @@ export default function ProjectDetailView() {
         </div>
       </div>
 
-      {}
       <div className="flex items-center gap-1.5 overflow-x-auto pb-2 flex-nowrap whitespace-nowrap no-scrollbar">
         {[
         { id: 'overview', label: 'Genel Bakış', icon: LayoutDashboard },
@@ -155,7 +149,6 @@ export default function ProjectDetailView() {
         })}
       </div>
 
-      {}
       <div className="min-h-[400px]">
         {activeTab === 'overview' &&
         <ProjectOverviewTab activeProject={project} workItems={projectWorkItems} people={people} />
@@ -164,16 +157,11 @@ export default function ProjectDetailView() {
         {activeTab === 'tasks' &&
         <WorkItemKanban
           sortedItems={projectWorkItems}
-          projects={[project]}
-          people={people}
-          activeRole={activeRole}
-          currentUser={currentUser}
           kanbanColumns={[
           { id: 'todo', name: 'YAPILACAK', color: 'bg-cyan-500' },
           { id: 'in_progress', name: 'DEVAM EDİYOR', color: 'bg-amber-500' },
           { id: 'done', name: 'TAMAMLANDI', color: 'bg-emerald-500' }]
           } />
-
         }
 
         {activeTab === 'cycles' &&

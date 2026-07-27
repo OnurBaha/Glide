@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CheckSquare, Square, ChevronLeft, ChevronRight, FolderKanban } from 'lucide-react';
+import { CheckSquare, Square, ChevronLeft, ChevronRight } from 'lucide-react';
 
 export default function CycleBoard({
   cycleWorkItems = [],
@@ -75,7 +75,6 @@ export default function CycleBoard({
               }>
               
               <div>
-                {}
                 <div className="flex items-center justify-between p-4 border-b border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md rounded-t-3xl">
                   <div className="flex items-center gap-3">
                     <span className={`w-3.5 h-3.5 rounded-full shrink-0 ${getVibrantDotColor(col)}`}></span>
@@ -86,7 +85,6 @@ export default function CycleBoard({
                   </span>
                 </div>
 
-                {}
                 <div className="p-4 space-y-3.5 no-scrollbar min-h-[300px]">
                   {colItems.length === 0 ?
                   <div className="py-12 text-center text-[10px] font-semibold text-slate-400 italic border border-dashed border-slate-200 dark:border-slate-800 rounded-2xl bg-white/40 dark:bg-slate-900/40">
@@ -166,7 +164,6 @@ export default function CycleBoard({
                 </div>
               </div>
 
-              {}
               {colItems.length > 0 &&
               <div className="flex items-center justify-between p-3.5 border-t border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md rounded-b-3xl text-xs font-bold mt-auto">
                   <span className="text-slate-400 text-[10px]">

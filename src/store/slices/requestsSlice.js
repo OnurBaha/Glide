@@ -1,15 +1,6 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import { apiFetch } from '../../services/api';
 
-const getStoredRequests = () => {
-  const stored = localStorage.getItem('plane_requests');
-  try {
-    return stored ? JSON.parse(stored) : [];
-  } catch (error) {
-    console.error("LocalStorage verisi ayrıştırılamadı:", error);
-    return [];
-  }
-};
 
 export const fetchRequests = createAsyncThunk('requests/fetchRequests', async () => {
   const response = await apiFetch('/customerRequests');
@@ -36,7 +27,6 @@ export const fetchRequests = createAsyncThunk('requests/fetchRequests', async ()
     attachments: req.attachments || []
   }));
 
-  localStorage.setItem('plane_requests', JSON.stringify(mappedData));
   return mappedData;
 });
 
@@ -67,10 +57,6 @@ export const createRequestAsync = createAsyncThunk('requests/createRequestAsync'
     body: JSON.stringify(newReq)
   });
 
-  const state = getState();
-  const newList = [...state.requests.list, response];
-  localStorage.setItem('plane_requests', JSON.stringify(newList));
-
   return response;
 });
 
@@ -88,9 +74,6 @@ export const updateRequestStatusAsync = createAsyncThunk('requests/updateRequest
     body: JSON.stringify(patchData)
   });
 
-  const newList = currentList.map((r) => r.id === id ? { ...r, ...updatedReq } : r);
-  localStorage.setItem('plane_requests', JSON.stringify(newList));
-
   return {
     id,
     status: updatedReq.status,
@@ -106,28 +89,16 @@ export const updateRequestStatusAsync = createAsyncThunk('requests/updateRequest
 
 export const deleteRequestAsync = createAsyncThunk('requests/deleteRequestAsync', async (id, { getState }) => {
   await apiFetch(`/customerRequests/${id}`, { method: 'DELETE' });
-  const state = getState();
-  const currentList = state.requests.list;
-  const newList = currentList.filter((r) => r.id !== id);
-  localStorage.setItem('plane_requests', JSON.stringify(newList));
   return id;
 });
 
 export const softDeleteRequestAsync = createAsyncThunk('requests/softDeleteRequestAsync', async (id, { getState }) => {
   await apiFetch(`/customerRequests/${id}`, { method: 'PATCH', body: JSON.stringify({ deleted: true }) });
-  const state = getState();
-  const currentList = state.requests.list;
-  const newList = currentList.map((r) => r.id === id ? { ...r, deleted: true } : r);
-  localStorage.setItem('plane_requests', JSON.stringify(newList));
   return id;
 });
 
 export const restoreRequestFromTrashAsync = createAsyncThunk('requests/restoreRequestFromTrashAsync', async (id, { getState }) => {
   await apiFetch(`/customerRequests/${id}`, { method: 'PATCH', body: JSON.stringify({ deleted: false }) });
-  const state = getState();
-  const currentList = state.requests.list;
-  const newList = currentList.map((r) => r.id === id ? { ...r, deleted: false } : r);
-  localStorage.setItem('plane_requests', JSON.stringify(newList));
   return id;
 });
 
@@ -140,15 +111,13 @@ export const emptyTrashAsync = createAsyncThunk('requests/emptyTrashAsync', asyn
     deletedRequests.map((req) => apiFetch(`/customerRequests/${req.id}`, { method: 'DELETE' }))
   );
 
-  const newList = currentList.filter((r) => !r.deleted);
-  localStorage.setItem('plane_requests', JSON.stringify(newList));
-  return newList;
+  return currentList.filter((r) => !r.deleted);
 });
 
 const requestsSlice = createSlice({
   name: 'requests',
   initialState: {
-    list: getStoredRequests(),
+    list: [],
     loading: false,
     error: null
   },

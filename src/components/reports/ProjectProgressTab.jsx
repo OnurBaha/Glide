@@ -1,5 +1,5 @@
 import React from 'react';
-import { Search, ArrowUpDown, TrendingUp, User, Building2, Calendar, CheckCircle2, Clock, Zap } from 'lucide-react';
+import { Search, ArrowUpDown, TrendingUp, User, Building2, Calendar, CheckCircle2 } from 'lucide-react';
 
 export default function ProjectProgressTab({
   calculatedProjects = [],
@@ -13,10 +13,8 @@ export default function ProjectProgressTab({
   return (
     <div className="w-full text-left animate-in fade-in duration-300">
       
-      {}
       <div className="w-full bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
         
-        {}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800/80 pb-6">
           <div>
             <div className="flex items-center gap-2.5 mb-1">
@@ -35,7 +33,6 @@ export default function ProjectProgressTab({
           </div>
 
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 shrink-0">
-            {}
             <div className="flex items-center gap-4 text-xs font-extrabold text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-slate-800/80 px-4 py-2 rounded-2xl border border-slate-200/80 dark:border-slate-700">
               <div className="flex items-center gap-2">
                 <span className="w-2.5 h-2.5 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.6)]"></span>
@@ -51,7 +48,6 @@ export default function ProjectProgressTab({
               </div>
             </div>
 
-            {}
             <div className="relative w-full sm:w-64">
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={15} />
               <input
@@ -65,7 +61,6 @@ export default function ProjectProgressTab({
           </div>
         </div>
 
-        {}
         <div className="w-full overflow-x-auto">
           <table className="w-full text-left border-separate border-spacing-y-3 min-w-[980px]">
             <thead>
@@ -117,7 +112,6 @@ export default function ProjectProgressTab({
                     key={p.id}
                     className="bg-slate-50/70 dark:bg-slate-800/40 hover:bg-gradient-to-r hover:from-blue-50/50 hover:to-indigo-50/30 dark:hover:bg-slate-800/90 transition-all duration-300 rounded-2xl group border border-slate-200/60 dark:border-slate-700/60 shadow-2xs hover:shadow-md">
 
-                      {}
                       <td className="py-4 px-5 rounded-l-2xl">
                         <div className="flex items-center gap-3.5">
                           <div
@@ -143,10 +137,8 @@ export default function ProjectProgressTab({
                         </div>
                       </td>
 
-                      {}
                       <td className="py-4 px-5">
                         <div className="flex flex-col gap-1.5 w-full max-w-[270px]">
-                          {}
                           <div className="flex justify-between items-center text-[10px] font-black tracking-tight">
                             <span className="text-blue-600 dark:text-blue-400 flex items-center gap-1">
                               <span className="w-1.5 h-1.5 rounded-full bg-blue-500"></span> {p.done} Biten
@@ -162,7 +154,6 @@ export default function ProjectProgressTab({
                             </span>
                           </div>
 
-                          {}
                           <div className="flex items-center gap-1.5 w-full h-2.5">
                             <div
                             style={{ flex: Math.max(donePct, 1.5) }}
@@ -183,7 +174,6 @@ export default function ProjectProgressTab({
                         </div>
                       </td>
 
-                      {}
                       <td className="py-4 px-5 text-center">
                         <span className="inline-flex items-center gap-1.5 bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 px-3.5 py-1.5 rounded-2xl shadow-2xs font-extrabold text-xs text-slate-900 dark:text-white">
                           <CheckCircle2 size={13} className="text-blue-500" />
@@ -191,14 +181,12 @@ export default function ProjectProgressTab({
                         </span>
                       </td>
 
-                      {}
                       <td className="py-4 px-4 text-center">
                         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700 text-xs font-extrabold text-slate-700 dark:text-slate-300 shadow-2xs">
                           <Calendar size={13} className="text-blue-500" /> {formatDate(p.dueDate)}
                         </span>
                       </td>
 
-                      {}
                       <td className="py-4 px-5 text-right rounded-r-2xl">
                         <span className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-2xl text-xs font-black border shadow-2xs ${
                       p.health === 'Kritik' ?

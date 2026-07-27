@@ -38,7 +38,6 @@ export default function DocEditor({
 
   return (
     <div className="flex flex-col h-full gap-4 text-left">
-      {}
       <div>
         <input
           type="text"
@@ -49,7 +48,6 @@ export default function DocEditor({
         
       </div>
 
-      {}
       <div className="flex flex-col gap-3 flex-1 min-h-0">
         <div className="flex items-center gap-1.5 p-2 bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 rounded-2xl flex-wrap relative">
           <button
@@ -206,7 +204,6 @@ export default function DocEditor({
           }
         </div>
 
-        {}
         <textarea
           id="wiki-textarea"
           ref={textareaRef}

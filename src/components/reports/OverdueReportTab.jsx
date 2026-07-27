@@ -29,7 +29,6 @@ export default function OverdueReportTab({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 animate-in fade-in duration-300 text-left">
       
-      {}
       <div className="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl flex flex-col justify-between space-y-5">
         <div>
           <div className="flex items-center gap-3 mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
@@ -55,7 +54,6 @@ export default function OverdueReportTab({
               </div> :
 
             <>
-                {}
                 <div className="relative w-44 h-44 flex items-center justify-center">
                   <svg viewBox="0 0 200 200" className="w-full h-full overflow-visible">
                     <defs>
@@ -160,7 +158,6 @@ export default function OverdueReportTab({
                   </div>
                 </div>
 
-                {}
                 <div className="grid grid-cols-3 gap-2 w-full pt-1">
                   <div className="bg-rose-500/10 border border-rose-500/30 p-2 rounded-xl flex flex-col items-center text-center">
                     <span className="text-[9px] font-extrabold text-rose-600 dark:text-rose-400 uppercase">Kritik</span>
@@ -185,11 +182,9 @@ export default function OverdueReportTab({
         </div>
       </div>
 
-      {}
       <div className="lg:col-span-8 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl flex flex-col justify-between space-y-5">
         
         <div>
-          {}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
             <div>
               <h3 className="text-base font-extrabold text-slate-800 dark:text-slate-100 uppercase tracking-wider">
@@ -212,7 +207,6 @@ export default function OverdueReportTab({
             </div>
           </div>
 
-          {}
           <div className="w-full pt-3">
             <table className="w-full text-left border-separate border-spacing-y-2">
               <thead>
@@ -252,7 +246,6 @@ export default function OverdueReportTab({
                   key={item.id}
                   className="bg-slate-50/80 dark:bg-slate-800/40 hover:bg-rose-50/50 dark:hover:bg-slate-800/80 transition-all rounded-2xl border border-slate-200/60 dark:border-slate-700/60">
                   
-                      {}
                       <td className="py-2.5 px-3 rounded-l-2xl">
                         <div className="flex flex-col gap-0.5">
                           <span className="font-bold text-xs text-slate-800 dark:text-slate-100 truncate max-w-[180px]" title={item.title}>
@@ -264,7 +257,6 @@ export default function OverdueReportTab({
                         </div>
                       </td>
 
-                      {}
                       <td className="py-2.5 px-3">
                         <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5" title={item.projName || item.projectName}>
                           <Building2 size={11} className="text-slate-400 shrink-0" />
@@ -272,7 +264,6 @@ export default function OverdueReportTab({
                         </span>
                       </td>
 
-                      {}
                       <td className="py-2.5 px-2 text-center">
                         <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-[9px] font-black uppercase border ${
                     item.priority === 'HIGH' ?
@@ -285,14 +276,12 @@ export default function OverdueReportTab({
                         </span>
                       </td>
 
-                      {}
                       <td className="py-2.5 px-2 text-center">
                         <span className="text-xs font-semibold text-slate-600 dark:text-slate-400 whitespace-nowrap">
                           {formatDate(item.dueDate)}
                         </span>
                       </td>
 
-                      {}
                       <td className="py-2.5 px-3 text-right rounded-r-2xl">
                         <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs font-bold whitespace-nowrap">
                           <ShieldAlert size={12} className="shrink-0" />
@@ -307,7 +296,6 @@ export default function OverdueReportTab({
           </div>
         </div>
 
-        {}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-3 border-t border-slate-100 dark:border-slate-800">
           <button
             type="button"

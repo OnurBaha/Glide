@@ -32,6 +32,7 @@ import WorkItemDetailModal from '../../components/workitems/WorkItemDetailModal'
 
 export default function WorkItemsView() {
   const dispatch = useDispatch();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const activeRole = useSelector((state) => state.auth.activeRole);
   const currentUser = useSelector((state) => state.auth.currentUser);
@@ -49,6 +50,25 @@ export default function WorkItemsView() {
   const [confirmModal, setConfirmModal] = useState({ isOpen: false, title: '', message: '', onConfirm: null, type: 'danger' });
   const [detailItemId, setDetailItemId] = useState(null);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
+  const [viewMode, setViewMode] = useState('kanban');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [projectFilter, setProjectFilter] = useState('');
+  const [assigneeFilter, setAssigneeFilter] = useState('');
+  const [priorityFilter, setPriorityFilter] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
+  const [cycleFilter, setCycleFilter] = useState('');
+  const [moduleFilter, setModuleFilter] = useState('');
+  const [overdueFilter, setOverdueFilter] = useState(false);
+
+  const [sortBy, setSortBy] = useState('dueDate');
+  const [sortOrder, setSortOrder] = useState('asc');
+
+  const [selectedItemIds, setSelectedItemIds] = useState([]);
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isFiltersOpen, setIsFiltersOpen] = useState(false);
+
+  const [draggedOverColumn, setDraggedOverColumn] = useState(null);
 
   const projects = useMemo(() => {
     return rawProjects.filter((p) => {
@@ -76,26 +96,6 @@ export default function WorkItemsView() {
     return workItems.find((t) => t.id === detailItemId) || null;
   }, [workItems, detailItemId]);
 
-  const [searchParams, setSearchParams] = useSearchParams();
-  const [viewMode, setViewMode] = useState('kanban');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [projectFilter, setProjectFilter] = useState('');
-  const [assigneeFilter, setAssigneeFilter] = useState('');
-  const [priorityFilter, setPriorityFilter] = useState('');
-  const [statusFilter, setStatusFilter] = useState('');
-  const [cycleFilter, setCycleFilter] = useState('');
-  const [moduleFilter, setModuleFilter] = useState('');
-  const [overdueFilter, setOverdueFilter] = useState(false);
-
-  const [sortBy, setSortBy] = useState('dueDate');
-  const [sortOrder, setSortOrder] = useState('asc');
-
-  const [selectedItemIds, setSelectedItemIds] = useState([]);
-  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const [isFiltersOpen, setIsFiltersOpen] = useState(false);
-
-  const [draggedOverColumn, setDraggedOverColumn] = useState(null);
 
   const handleColumnReorder = (newColumns) => {
     dispatch(reorderWorkflowStates(newColumns));
@@ -483,7 +483,6 @@ export default function WorkItemsView() {
 
           <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
             
-            {}
             <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-900 p-1 rounded-full border border-slate-200 dark:border-slate-800 shadow-2xs">
               <button
                 type="button"
@@ -697,38 +696,27 @@ export default function WorkItemsView() {
       {viewMode === 'kanban' ?
       <div className="mt-8">
           <WorkItemKanban
-          kanbanColumns={kanbanColumns}
-          sortedItems={sortedItems}
-          projects={projects}
-          people={people}
-          selectedItemIds={selectedItemIds}
-          activeRole={activeRole}
-          currentUser={currentUser}
-          draggedOverColumn={draggedOverColumn}
-          onSelectItem={handleSelectItem}
-          onStatusChange={handleStatusChange}
-          onAssigneeChange={handleAssigneeChange}
-          onEditClick={handleEditClick}
-          onDeleteItem={handleDeleteItem}
-          onDragStart={handleDragStart}
-          onDragEnd={handleDragEnd}
-          onDragOver={handleDragOver}
-          onDragEnter={handleDragEnter}
-          onDrop={handleDrop}
-          onCardClick={handleItemClick}
-          onDueDateChange={handleDueDateChange}
-          onColumnReorder={handleColumnReorder} />
+            kanbanColumns={kanbanColumns}
+            sortedItems={sortedItems}
+            selectedItemIds={selectedItemIds}
+            draggedOverColumn={draggedOverColumn}
+            onSelectItem={handleSelectItem}
+            onEditClick={handleEditClick}
+            onDeleteItem={handleDeleteItem}
+            onDragStart={handleDragStart}
+            onDragEnd={handleDragEnd}
+            onDragOver={handleDragOver}
+            onDragEnter={handleDragEnter}
+            onDrop={handleDrop}
+            onCardClick={handleItemClick}
+            onColumnReorder={handleColumnReorder} />
         
         </div> :
 
       <WorkItemTable
         kanbanColumns={kanbanColumns}
         sortedItems={sortedItems}
-        projects={projects}
-        people={people}
         selectedItemIds={selectedItemIds}
-        activeRole={activeRole}
-        currentUser={currentUser}
         onSelectAll={handleSelectAll}
         onSelectItem={handleSelectItem}
         onStatusChange={handleStatusChange}
@@ -752,13 +740,7 @@ export default function WorkItemsView() {
         onSubmit={handleCreateSubmit}
         workItemData={newWorkItem}
         setWorkItemData={setNewWorkItem}
-        mode="create"
-        projects={projects}
-        people={people}
-        cycles={cycles}
-        modules={modules}
-        activeRole={activeRole}
-        globalLabels={globalLabels} />
+        mode="create" />
 
       <WorkItemModal
         isOpen={isEditModalOpen}
@@ -769,13 +751,7 @@ export default function WorkItemsView() {
         onSubmit={handleEditSubmit}
         workItemData={editWorkItem}
         setWorkItemData={setEditWorkItem}
-        mode="edit"
-        projects={projects}
-        people={people}
-        cycles={cycles}
-        modules={modules}
-        activeRole={activeRole}
-        globalLabels={globalLabels} />
+        mode="edit" />
 
       <ConfirmModal
         isOpen={confirmModal.isOpen}
@@ -793,11 +769,6 @@ export default function WorkItemsView() {
           setDetailItemId(null);
         }}
         item={activeDetailItem}
-        projects={projects}
-        people={people}
-        cycles={cycles}
-        modules={modules}
-        currentUser={currentUser}
         onAddComment={handleAddComment} />
       
     </div>);

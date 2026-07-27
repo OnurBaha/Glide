@@ -1,6 +1,7 @@
 import React from 'react';
 import { ToggleLeft, ToggleRight, Trash2 } from 'lucide-react';
-import { getAutomationConditionKey, getAutomationActionType } from '../../utils/automationUtils';
+import { getAutomationConditionKey } from '../../utils/automationUtils';
+import { parseActionRule } from '../../utils/automationConfig';
 
 export default function AutomationList({
   automations = [],
@@ -33,35 +34,7 @@ export default function AutomationList({
           const isSelected = selectedRuleForTest && selectedRuleForTest.id === rule.id;
 
           const conditionVal = getAutomationConditionKey(rule);
-
-          let parsedAction = rule.action;
-          let actionDetail = '';
-
-          if (rule.action && typeof rule.action === 'object') {
-            parsedAction = rule.action.type;
-            if (parsedAction === 'send_slack_notification') {
-              actionDetail = rule.action.params?.channel || '#yazilim-ekibi';
-            } else if (parsedAction === 'assign_to_pm') {
-              actionDetail = rule.action.params?.pmName || 'PM (Belirtilmedi)';
-            } else if (parsedAction === 'update_fields' && rule.action.params?.assigneeId === 'u-1') {
-              actionDetail = 'Atanan Kullanıcı';
-              parsedAction = 'assign_to_pm';
-            } else if (parsedAction === 'change_state') {
-              actionDetail = rule.action.params?.status === 'review' ? 'Durumu İncelemede' : rule.action.params?.status;
-            } else if (parsedAction === 'add_labels') {
-              actionDetail = rule.action.params?.labels?.join(', ') || '';
-            } else if (parsedAction === 'convert_to_work_item') {
-              actionDetail = 'Backlog';
-            }
-          } else {
-            if (rule.action && rule.action.includes('slack')) {
-              parsedAction = 'send_slack_notification';
-              actionDetail = rule.actionParams?.channel || '#yazilim-ekibi';
-            } else if (rule.action && rule.action.includes('pm')) {
-              parsedAction = 'assign_to_pm';
-              actionDetail = rule.actionParams?.pmName || 'PM';
-            }
-          }
+          const { parsedAction, actionDetail } = parseActionRule(rule);
 
           return (
             <div

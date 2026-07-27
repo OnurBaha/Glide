@@ -33,6 +33,8 @@ import CreateDocModal from '../../components/docs/CreateDocModal';
 
 export default function DocsView() {
   const dispatch = useDispatch();
+  const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const docs = useSelector((state) => state.docs.list);
   const people = useSelector((state) => state.people.list);
@@ -60,9 +62,6 @@ export default function DocsView() {
     dispatch(fetchPeople());
     dispatch(fetchWorkItems());
   }, [dispatch]);
-
-  const location = useLocation();
-  const [searchParams, setSearchParams] = useSearchParams();
 
   useEffect(() => {
     if (location.state?.projectId) {
@@ -142,7 +141,7 @@ export default function DocsView() {
 
   const getTextSnippet = (md) => {
     if (!md) return 'İçerik yok';
-    const plain = md.replace(/[#*`\[\]()-]/g, '').trim();
+    const plain = md.replace(/[#*`[\]()-]/g, '').trim();
     return plain.length > 60 ? plain.slice(0, 60) + '...' : plain;
   };
 
@@ -455,7 +454,6 @@ export default function DocsView() {
 
   return (
     <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6 text-left">
-      {}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 rounded-3xl shadow-md backdrop-blur-md">
         <div>
           <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-3">
@@ -482,7 +480,6 @@ export default function DocsView() {
         </div>
       </div>
 
-      {}
       <DocSidebar
         projects={projects}
         projectFilter={projectFilter}
@@ -499,11 +496,9 @@ export default function DocsView() {
         getTextSnippet={getTextSnippet}
         onOpenCreateModal={() => setIsCreateModalOpen(true)} />
 
-      {}
       <div className="w-full bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-md rounded-3xl p-6 sm:p-10 min-h-[550px] text-left">
         {activeDoc ?
         <div className="flex flex-col h-full">
-            {}
             <div className="flex flex-wrap justify-between items-center border-b border-slate-100 dark:border-slate-800 pb-4 mb-6 gap-3">
               <div className="flex items-center gap-2">
                 <span className="text-xs font-black text-indigo-600 dark:text-indigo-400 uppercase tracking-widest bg-indigo-500/10 px-3 py-1 rounded-full border border-indigo-500/20">
@@ -511,9 +506,7 @@ export default function DocsView() {
                 </span>
               </div>
 
-              {}
               <div className="flex items-center gap-3">
-                {}
                 {activeRole !== 'Guest' &&
               <button
                 onClick={() =>
@@ -535,7 +528,6 @@ export default function DocsView() {
                   </button>
               }
 
-                {}
                 {activeRole !== 'Guest' &&
               <button
                 onClick={() => setEditMode(!editMode)}
@@ -630,7 +622,6 @@ export default function DocsView() {
         }
       </div>
 
-      {}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full items-stretch">
         <DocLinkedItems
           activeDoc={activeDoc}

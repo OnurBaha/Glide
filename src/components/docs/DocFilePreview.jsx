@@ -1,5 +1,5 @@
 import React from 'react';
-import { FileText, Image, FileArchive, File, Download, ExternalLink } from 'lucide-react';
+import { FileText, Image, FileArchive, File, Download } from 'lucide-react';
 
 export default function DocFilePreview({ activeDoc }) {
   if (!activeDoc) return null;

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Check, FileText, Upload, Sparkles } from 'lucide-react';
+import { Check, FileText, Sparkles } from 'lucide-react';
 
 export default function CreateDocModal({
   isOpen,

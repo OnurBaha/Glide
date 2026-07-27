@@ -41,7 +41,6 @@ export default function ProjectOverviewTab({ activeProject, workItems = [], peop
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
       
-      {}
       <div className="lg:col-span-1 flex flex-col gap-6">
         <div className="premium-card flex flex-col gap-5 text-left">
           <h3 className="text-xs font-bold text-brand-teal tracking-wider uppercase border-b border-slate-100 dark:border-slate-800 pb-2">
@@ -116,10 +115,8 @@ export default function ProjectOverviewTab({ activeProject, workItems = [], peop
         </div>
       </div>
 
-      {}
       <div className="lg:col-span-2 premium-card flex flex-col justify-between min-h-[460px] text-left">
         
-        {}
         <div>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4 mb-4">
             <div>
@@ -134,7 +131,6 @@ export default function ProjectOverviewTab({ activeProject, workItems = [], peop
               </p>
             </div>
 
-            {}
             <div className="flex items-center gap-2">
               <div className="relative">
                 <Search size={13} className="absolute left-3 top-2.5 text-slate-400" />
@@ -167,7 +163,6 @@ export default function ProjectOverviewTab({ activeProject, workItems = [], peop
             </div>
           </div>
 
-          {}
           <div className="overflow-x-auto">
             {projectTasks.length === 0 ?
             <div className="py-16 flex flex-col items-center justify-center text-slate-400 gap-2.5">
@@ -199,7 +194,6 @@ export default function ProjectOverviewTab({ activeProject, workItems = [], peop
                           {task.title}
                         </td>
                         
-                        {}
                         <td className="py-3.5 px-3 text-center">
                           <span className={`px-3 py-1 rounded-full text-[10px] font-extrabold whitespace-nowrap inline-flex items-center justify-center shadow-2xs border ${
                         task.status === 'done' ?
@@ -213,7 +207,6 @@ export default function ProjectOverviewTab({ activeProject, workItems = [], peop
                           </span>
                         </td>
 
-                        {}
                         <td className="py-3.5 px-3 text-center">
                           <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold whitespace-nowrap inline-flex items-center justify-center border ${
                         task.priority === 'HIGH' ?
@@ -227,7 +220,6 @@ export default function ProjectOverviewTab({ activeProject, workItems = [], peop
                           </span>
                         </td>
 
-                        {}
                         <td className="py-3.5 px-3">
                           <div className="flex items-center gap-2">
                             {assignee?.avatar ?
@@ -243,7 +235,6 @@ export default function ProjectOverviewTab({ activeProject, workItems = [], peop
                           </div>
                         </td>
 
-                        {}
                         <td className="py-3.5 px-4 text-right text-slate-500 dark:text-slate-400 font-medium whitespace-nowrap">
                           {task.dueDate ? new Date(task.dueDate).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }) : '-'}
                         </td>
@@ -256,7 +247,6 @@ export default function ProjectOverviewTab({ activeProject, workItems = [], peop
           </div>
         </div>
 
-        {}
         {filteredTasks.length > 0 &&
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-slate-100 dark:border-slate-800 mt-4 text-xs">
             <div className="text-slate-500 dark:text-slate-400 font-semibold text-[11px]">

@@ -25,7 +25,6 @@ export default function InviteMemberModal({
         onClick={(e) => e.stopPropagation()}
         className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 w-full max-w-md rounded-3xl p-6 sm:p-7 shadow-2xl relative max-h-[85vh] overflow-y-auto no-scrollbar my-auto text-left space-y-5 animate-in zoom-in-95 duration-200">
 
-        {}
         <div className="flex justify-between items-center border-b border-slate-100 dark:border-slate-800 pb-4">
           <div className="flex items-center gap-3">
             <span className="p-2.5 rounded-2xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 shrink-0">
@@ -50,10 +49,8 @@ export default function InviteMemberModal({
           </button>
         </div>
 
-        {}
         <form onSubmit={onSubmit} className="space-y-4">
           
-          {}
           <div className="space-y-1">
             <label className="text-xs font-extrabold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
               <User size={13} className="text-indigo-500" /> Ad Soyad *
@@ -68,7 +65,6 @@ export default function InviteMemberModal({
             
           </div>
 
-          {}
           <div className="space-y-1">
             <label className="text-xs font-extrabold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
               <Mail size={13} className="text-indigo-500" /> E-posta Adresi *
@@ -83,7 +79,6 @@ export default function InviteMemberModal({
             
           </div>
 
-          {}
           <div className="space-y-1">
             <label className="text-xs font-extrabold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
               <Lock size={13} className="text-indigo-500" /> Giriş Şifresi *
@@ -98,7 +93,6 @@ export default function InviteMemberModal({
             
           </div>
 
-          {}
           <div className="space-y-1">
             <label className="text-xs font-extrabold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
               <Shield size={13} className="text-indigo-500" /> Rol Tanımı *
@@ -117,7 +111,6 @@ export default function InviteMemberModal({
             </select>
           </div>
 
-          {}
           <div className="space-y-1.5">
             <label className="text-xs font-extrabold text-slate-700 dark:text-slate-300 block">İlk Proje Erişimleri</label>
             <div className="flex flex-col gap-2 max-h-[130px] overflow-y-auto no-scrollbar border border-slate-200 dark:border-slate-700 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60">
@@ -145,7 +138,6 @@ export default function InviteMemberModal({
             </div>
           </div>
 
-          {}
           <div className="flex justify-end gap-2 border-t border-slate-100 dark:border-slate-800 pt-4 mt-2">
             <button
               type="button"

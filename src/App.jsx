@@ -28,6 +28,10 @@ import { fetchModules } from './store/slices/modulesSlice';
 import { fetchDocs } from './store/slices/docsSlice';
 import { fetchPeople } from './store/slices/peopleSlice';
 import { fetchRequests } from './store/slices/requestsSlice';
+import { fetchSettings } from './store/slices/settingsSlice';
+import { fetchAutomations } from './store/slices/automationsSlice';
+import { fetchReports } from './store/slices/reportsSlice';
+import { fetchAiInteractions } from './store/slices/aiSlice';
 import { ToastProvider } from './contexts/ToastContext';
 import ErrorBoundary from './components/layout/ErrorBoundary';
 
@@ -44,6 +48,10 @@ function AppDataFetcher() {
       dispatch(fetchDocs());
       dispatch(fetchPeople());
       dispatch(fetchRequests());
+      dispatch(fetchSettings());
+      dispatch(fetchAutomations());
+      dispatch(fetchReports());
+      dispatch(fetchAiInteractions());
     }
   }, [dispatch, isAuthenticated]);
 
@@ -64,10 +72,8 @@ export default function App() {
           <Route path="/*" element={
             <ProtectedRoute>
             <div className="w-full min-h-screen flex flex-col bg-slate-50 dark:bg-[#060911] transition-colors duration-400">
-              {}
               <Navbar />
 
-              {}
               <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8 pb-16">
                 <Routes>
                   <Route path="/" element={<Navigate to="/panel" replace />} />

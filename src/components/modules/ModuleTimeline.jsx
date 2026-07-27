@@ -1,13 +1,12 @@
 import React, { useState, useMemo } from 'react';
-import { Calendar, Check, X, Unlink, Layers, Clock, Zap } from 'lucide-react';
+import { Calendar, Check, X, Unlink, Layers, Clock } from 'lucide-react';
+import { useSelector } from 'react-redux';
 import { getDynamicTimeHorizon, getDynamicBarPosition } from '../../utils/moduleUtils';
 import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
 
 export default function ModuleTimeline({
   projectModules = [],
   activeModule = null,
-  people = [],
-  activeRole,
   isDetailDrawerOpen,
   activeModuleTasks = [],
   onSelectModuleId,
@@ -17,6 +16,9 @@ export default function ModuleTimeline({
   onUnlinkTask,
   calculateModuleProgress
 }) {
+  const people = useSelector((state) => state.people.list);
+  const activeRole = useSelector((state) => state.auth.activeRole);
+
   const [timeframe, setTimeframe] = useState('6months');
 
   useBodyScrollLock(isDetailDrawerOpen && !!activeModule);
@@ -36,7 +38,6 @@ export default function ModuleTimeline({
   return (
     <div className="flex flex-col gap-5 text-left">
 
-      {}
       <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <h3 className="text-xs font-black text-slate-800 dark:text-slate-100 uppercase tracking-wider flex items-center gap-2">
@@ -72,10 +73,8 @@ export default function ModuleTimeline({
         </div>
       </div>
 
-      {}
       <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-xl p-6 overflow-x-auto flex flex-col relative select-none">
 
-        {}
         <div className="flex min-w-[980px] border-b border-slate-200 dark:border-slate-800 pb-3.5 font-extrabold text-[11px] text-slate-500 dark:text-slate-400 mb-4 sticky top-0 bg-white dark:bg-slate-900 z-10">
 
           <div className="w-[340px] px-3 flex items-center gap-2 uppercase tracking-wider text-indigo-600 dark:text-indigo-400 shrink-0">
@@ -98,10 +97,8 @@ export default function ModuleTimeline({
           </div>
         </div>
 
-        {}
         <div className="flex flex-col gap-3 min-w-[980px] relative min-h-[380px]">
 
-          {}
           <div className="absolute inset-0 flex pointer-events-none z-0">
             <div className="w-[340px] h-full shrink-0"></div>
             <div className="flex-1 relative flex h-full">
@@ -109,7 +106,6 @@ export default function ModuleTimeline({
               <div key={idx} className="flex-1 h-full border-r border-slate-100/80 dark:border-slate-800/60" />
               )}
 
-              {}
               {todayPosition &&
               <div
                 className="absolute top-0 bottom-0 w-[2px] bg-rose-500 z-20 shadow-[0_0_8px_rgba(244,63,94,0.8)]"
@@ -155,7 +151,6 @@ export default function ModuleTimeline({
                 'border border-transparent hover:bg-slate-50/60 dark:hover:bg-slate-800/40'}`
                 }>
 
-                  {}
                   <div
                   onClick={() => {
                     onSelectModuleId(mod.id);
@@ -181,7 +176,6 @@ export default function ModuleTimeline({
                       </div>
                     </div>
 
-                    {}
                     <div className="flex items-center gap-2 shrink-0">
                       {lead &&
                     <img
@@ -200,7 +194,6 @@ export default function ModuleTimeline({
                     </div>
                   </div>
 
-                  {}
                   <div className="flex-1 relative h-9 flex items-center">
 
                     <div
@@ -216,7 +209,6 @@ export default function ModuleTimeline({
                     }}
                     title={`${mod.name} (%${progress} Tamamlandı)`}>
                     
-                      {}
                       <div
                       className="absolute left-0 top-0 bottom-0 bg-white/20 pointer-events-none transition-all duration-500"
                       style={{ width: `${progress}%` }} />
@@ -239,15 +231,12 @@ export default function ModuleTimeline({
         </div>
       </div>
 
-      {}
       {isDetailDrawerOpen && activeModule &&
       <>
-          {}
           <div
           onClick={() => onSetIsDetailDrawerOpen(false)}
           className="fixed inset-0 bg-slate-900/15 backdrop-blur-xs z-[240] animate-in fade-in duration-200" />
 
-          {}
           <div className="fixed inset-y-0 right-0 w-full sm:w-[480px] bg-white dark:bg-slate-900 shadow-2xl z-[250] flex flex-col border-l border-slate-200 dark:border-slate-800 animate-in slide-in-from-right duration-200 text-left">
 
             <div className="p-5 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center bg-slate-50 dark:bg-slate-800/50">
