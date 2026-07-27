@@ -19,7 +19,7 @@ export const fetchWorkItems = createAsyncThunk(
           assigneeId: w.assigneeId || '',
           tags: w.type === 'bug' ? ['BUG'] : ['TASK'],
           dueDate: w.dueDate || '',
-          priority: w.priority === 'urgent' ? 'HIGH' : w.priority.toUpperCase(),
+          priority: w.priority === 'urgent' ? 'HIGH' : (w.priority || 'MEDIUM').toUpperCase(),
           timeSpent: w.timeSpent || '0dk',
           isRunning: w.isRunning || false,
           comments: itemComments

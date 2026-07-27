@@ -27,132 +27,6 @@ export function parseJsonContent(text) {
   }
 }
 
-function generateDynamicMockResponse(messages) {
-  const systemMsg = messages.find((m) => m.role === 'system')?.content || "";
-  const userMsg = messages.find((m) => m.role === 'user')?.content || "";
-
-  if (systemMsg.includes("PMO asistanısın")) {
-    const nameMatch = userMsg.match(/giriş yapan ([^(]+)/);
-    const name = nameMatch ? nameMatch[1].trim() : "Kullanıcı";
-
-    const overdueMatch = systemMsg.match(/Geciken görev sayısı:\s*(\d+)/);
-    const overdueCount = overdueMatch ? parseInt(overdueMatch[1]) : 0;
-
-    let text = `Merhaba ${name}.\n\n`;
-    if (overdueCount > 0) {
-      text += `${overdueCount} adet geciken işiniz bulunmaktadır, riskleri minimize etmek adına acil müdahale önerilir.`;
-    } else {
-      text += `Mevcut durumda geciken herhangi bir görev tespit edilmemiştir. Tüm süreçler planlanan takvime uygun olarak ilerlemektedir.`;
-    }
-    return text;
-  }
-
-  const query = userMsg.toLowerCase() || "";
-  if (query.includes("görev") || query.includes("üret") || query.includes("ekle") || query.includes("task") || query.includes("workitem")) {
-    return `\`\`\`json
-{
-  "type": "CREATE_TASK",
-  "title": "Veritabanı Optimizasyonu",
-  "description": "Sistem performansını artırmak için veritabanı sorgularının optimize edilmesi ve gereksiz yüklerin azaltılması.",
-  "priority": "HIGH"
-}
-\`\`\``;
-  }
-  if (query.includes("özet") || query.includes("durum")) {
-    return "### Proje Özeti\n\nMevcut projede süreçler genel hatlarıyla plana uygun şekilde ilerliyor. Görevlerin çoğunluğu tamamlanmış olup aktif çalışmalar devam etmektedir.";
-  }
-  if (query.includes("hafta") || query.includes("rapor") || query.includes("ilerleme") || query.includes("toplantı")) {
-    return "### Haftalık Rapor / Toplantı Özeti\n\n- **Tamamlanan İşler:** Arayüz güncellemeleri tamamlandı.\n- **Devam Eden İşler:** API entegrasyonu sürüyor.\n- **Riskler:** Belirgin bir gecikme veya risk bulunmamaktadır.";
-  }
-
-  return "Merhaba! Ben Glide Yapay Zeka Yardımcınız. Proje gidişatını analiz edebilir, haftalık ilerleme raporu hazırlayabilir veya projenize yeni görevler ekleyebilirim. Nasıl yardımcı olabilirim?";
-}
-
-function generateDynamicMockNonStreamResponse(messages) {
-  const systemMsg = messages.find((m) => m.role === 'system')?.content || "";
-  const userMsg = messages.find((m) => m.role === 'user')?.content || "";
-
-  if (systemMsg.includes("Break down") || systemMsg.includes("subtasks") || systemMsg.includes("task breakdown")) {
-    const projMatch = systemMsg.match(/"id"\s*:\s*"([^"]+)"/);
-    const userMatch = systemMsg.match(/"id"\s*:\s*"([^"]+)"/);
-    const projId = projMatch ? projMatch[1] : "p-1";
-    const userId = userMatch ? userMatch[1] : "u-1";
-
-    return JSON.stringify([
-    {
-      title: "Mimari Tasarım ve Veritabanı Şeması",
-      desc: "Veritabanı tablolarının oluşturulması ve API uç noktalarının şemasının çıkarılması.",
-      projectId: projId,
-      assigneeId: userId,
-      priority: "HIGH",
-      tags: ["backend"]
-    },
-    {
-      title: "Arayüz Tasarımı ve Responsive UI Geliştirilmesi",
-      desc: "Kullanıcı deneyimi yönergelerine uygun modern arayüz tasarımı ve kodlaması.",
-      projectId: projId,
-      assigneeId: userId,
-      priority: "MEDIUM",
-      tags: ["frontend"]
-    },
-    {
-      title: "Entegrasyon Testleri ve Hata Giderme",
-      desc: "Sistem bileşenleri arası entegrasyon testlerinin yapılması.",
-      projectId: projId,
-      assigneeId: userId,
-      priority: "LOW",
-      tags: ["bug"]
-    }]
-    );
-  }
-
-  if (systemMsg.includes("triage") || systemMsg.includes("triage suggestion")) {
-    const projMatch = systemMsg.match(/"id"\s*:\s*"([^"]+)"/);
-    const userMatch = systemMsg.match(/"id"\s*:\s*"([^"]+)"/);
-    const projId = projMatch ? projMatch[1] : "p-1";
-    const userId = userMatch ? userMatch[1] : "";
-    const inAWeek = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
-
-    return JSON.stringify({
-      priority: "MEDIUM",
-      assigneeId: userId,
-      projectId: projId,
-      dueDate: inAWeek,
-      tags: ["triage", "destek"]
-    });
-  }
-
-  if (systemMsg.includes("meeting notes") || systemMsg.includes("action items")) {
-    const projMatch = systemMsg.match(/"id"\s*:\s*"([^"]+)"/);
-    const userMatch = systemMsg.match(/"id"\s*:\s*"([^"]+)"/);
-    const projId = projMatch ? projMatch[1] : "p-1";
-    const userId = userMatch ? userMatch[1] : "";
-
-    return JSON.stringify([
-    {
-      title: "Toplantı Kararlarının Uygulanması",
-      desc: "Toplantıda kararlaştırılan eylem maddelerinin takibi.",
-      assigneeId: userId,
-      projectId: projId,
-      priority: "MEDIUM",
-      dueDate: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]
-    }]
-    );
-  }
-
-  if (systemMsg.includes("weekly status") || systemMsg.includes("weekly progress")) {
-    return `### Glide Haftalık Takım İlerleme Raporu
-Tarih: ${new Date().toLocaleDateString('tr-TR')}
-
-Genel ilerleme durumu stabil olup, haftalık hedeflere başarıyla ulaşılmaktadır. Tüm aktif süreçler planlanan takvime uygun olarak ilerlemektedir.`;
-  }
-
-  return `### Proje Sağlık Raporu
-Tarih: ${new Date().toLocaleDateString('tr-TR')}
-
-Proje hedefleri doğrultusunda ilerlemeye devam etmektedir. Geciken veya risk teşkil eden bir durum bulunmamaktadır.`;
-}
-
 let activeRequestPromise = Promise.resolve();
 
 async function executeRequest(args) {
@@ -290,23 +164,8 @@ async function executeRequestInternal({ messages, stream = false, onChunk, onDon
     }
   }
 
-  console.warn("All AI models failed, using local mock fallback.", lastError);
-
-  if (stream) {
-    const mockText = generateDynamicMockResponse(messages);
-    let idx = 0;
-    const timer = setInterval(() => {
-      const chunk = mockText.substring(idx, idx + 4);
-      onChunk(chunk);
-      idx += 4;
-      if (idx >= mockText.length) {
-        clearInterval(timer);
-        if (onDone) onDone();
-      }
-    }, 25);
-  } else {
-    return generateDynamicMockNonStreamResponse(messages);
-  }
+  console.warn("Tüm AI modelleri başarısız oldu.", lastError);
+  throw new Error(lastError?.message || "Tüm AI API bağlantıları başarısız oldu.");
 }
 
 export async function streamChatCompletion({ messages, onChunk, onDone, onError, max_tokens, temperature }) {

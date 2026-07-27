@@ -6,39 +6,7 @@ export default function DashboardProjectHealth({ projects = [], projectsHealth =
   const navigate = useNavigate();
   const [downloadNotification, setDownloadNotification] = useState(false);
 
-  const defaultProjects = [
-  {
-    id: '1',
-    name: 'Project Alpha',
-    color: '#6366f1',
-    health: 'YOLUNDA',
-    healthBg: 'bg-emerald-500/10 text-emerald-600 border-emerald-200',
-    progress: 68,
-    milestone: 'Beta Lansman • 24 Ekim',
-    members: ['p1', 'p2']
-  },
-  {
-    id: '2',
-    name: 'Kinetic Core',
-    color: '#8b5cf6',
-    health: 'RİSKLİ',
-    healthBg: 'bg-rose-500/10 text-rose-600 border-rose-200',
-    progress: 92,
-    milestone: 'API Entegrasyonu • 12 Kasım',
-    members: ['p3']
-  },
-  {
-    id: '3',
-    name: 'Nebula UI',
-    color: '#4f46e5',
-    health: 'İNCELEMEDE',
-    healthBg: 'bg-sky-500/10 text-sky-600 border-sky-200',
-    progress: 25,
-    milestone: 'Tasarım Onayı • Bugün',
-    members: ['p1', 'p4']
-  }];
-
-  const list = projectsHealth.length > 0 ? projectsHealth : defaultProjects;
+  const list = projectsHealth || [];
 
   const handleExportCSV = () => {
     const listToExport = list;
