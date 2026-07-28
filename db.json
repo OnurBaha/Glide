@@ -1215,6 +1215,120 @@
   },
   "reports": [],
   "$schema": "./node_modules/json-server/schema.json",
-  "automations": [],
+  "automations": [
+    {
+      "id": "auto-p2-1",
+      "projectId": "p-1",
+      "title": "Gecikmeye Yaklaşan Yüksek Öncelikli İşler",
+      "trigger": "due_date_approaching",
+      "conditions": {
+        "high_priority_only": true
+      },
+      "action": {
+        "type": "send_slack_notification",
+        "params": {
+          "channel": "#acil-durumlar"
+        }
+      },
+      "active": true
+    },
+    {
+      "id": "auto-p2-2",
+      "projectId": "p-1",
+      "title": "Uzun Süredir Devam Eden İşler",
+      "trigger": "item_stale",
+      "conditions": {
+        "in_progress_only": true
+      },
+      "action": {
+        "type": "add_comment",
+        "params": {
+          "comment": "Bu görev uzun süredir in_progress durumunda."
+        }
+      },
+      "active": true
+    },
+    {
+      "id": "auto-p2-3",
+      "projectId": "p-1",
+      "title": "Tamamlanan İşlerin PM'e Atanması",
+      "trigger": "state_changed",
+      "conditions": {
+        "status_done": true
+      },
+      "action": {
+        "type": "assign_to_pm",
+        "params": {
+          "pmId": "u-1"
+        }
+      },
+      "active": true
+    },
+    {
+      "id": "auto-p3-1",
+      "projectId": "p-2",
+      "title": "Test Aşamasında Kalan Hatalar",
+      "trigger": "item_stale",
+      "conditions": {
+        "in_progress_only": true
+      },
+      "action": {
+        "type": "send_slack_notification",
+        "params": {
+          "channel": "#qa-ekibi"
+        }
+      },
+      "active": true
+    },
+    {
+      "id": "auto-p2-new",
+      "projectId": "p-2",
+      "title": "Başlayan Yüksek Öncelikli İşler (Başarılı Örnek)",
+      "trigger": "state_changed",
+      "conditions": {
+        "in_progress_only": true,
+        "high_priority_only": true
+      },
+      "action": {
+        "type": "add_comment",
+        "params": {
+          "comment": "🎉 Tebrikler! Yüksek öncelikli görev tamamlandı."
+        }
+      },
+      "active": true
+    },
+    {
+      "id": "auto-p4-new",
+      "projectId": "p-4",
+      "title": "Yeni Başlayan İşleri Bildir",
+      "trigger": "state_changed",
+      "conditions": {
+        "in_progress_only": true
+      },
+      "action": {
+        "type": "send_slack_notification",
+        "params": {
+          "channel": "#proje-gelismeleri"
+        }
+      },
+      "active": true
+    },
+    {
+      "id": "auto-p5-new",
+      "projectId": "p-5",
+      "title": "Uzun Süren İşleri PM e Bildir (Stale Test)",
+      "trigger": "item_stale",
+      "conditions": {
+        "in_progress_only": true
+      },
+      "action": {
+        "type": "assign_to_pm",
+        "params": {
+          "pmId": "u-12"
+        }
+      },
+      "active": true
+    }
+  ],
   "aiInteractions": []
 }
