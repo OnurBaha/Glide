@@ -115,6 +115,13 @@ export default function CyclesView() {
   const [shouldSelectLatest, setShouldSelectLatest] = useState(false);
 
   const [selectedItemIds, setSelectedItemIds] = useState([]);
+  
+  const handleSelectItem = (id) => {
+    setSelectedItemIds((prev) =>
+      prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]
+    );
+  };
+  
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
