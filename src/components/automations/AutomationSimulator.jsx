@@ -58,7 +58,8 @@ export default function AutomationSimulator({
                   const task = projectTasks.find((t) => t.id === e.target.value);
                   if (task) setSelectedWorkItem(task);
                 }}
-                className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 py-1.5 px-2.5 rounded-xl text-[11px] text-slate-700 dark:text-slate-200 outline-none focus:border-sky-500 max-w-[200px]">
+                className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 py-2 px-3 pr-8 rounded-xl text-xs text-slate-700 dark:text-slate-200 outline-none focus:border-sky-500 w-[240px] appearance-none truncate relative"
+                style={{ backgroundImage: "url(\"data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e\")", backgroundRepeat: "no-repeat", backgroundPosition: "right 0.75rem center", backgroundSize: "1em" }}>
                 
                   <option value="">Görev seçin</option>
                   {projectTasks.length === 0 ?
@@ -167,10 +168,10 @@ export default function AutomationSimulator({
           type="button"
           onClick={onRunSimulation}
           disabled={isSimulating || !selectedWorkItem}
-          className={`w-full py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer border-none ${
+          className={`w-full py-3 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 cursor-pointer border-none ${
           isSimulating || !selectedWorkItem ?
-          'bg-slate-100 text-slate-400 cursor-not-allowed' :
-          'bg-brand-teal text-white shadow-sm hover:shadow hover:bg-brand-teal/95'}`
+          'bg-slate-200 text-slate-500 cursor-not-allowed shadow-inner' :
+          'bg-gradient-to-r from-brand-teal to-teal-400 text-white shadow-md hover:shadow-lg hover:-translate-y-0.5'}`
           }>
           
             {isSimulating ?

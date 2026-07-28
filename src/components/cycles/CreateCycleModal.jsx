@@ -5,16 +5,26 @@ import { useBodyScrollLock } from '../../hooks/useBodyScrollLock';
 export default function CreateCycleModal({
   isOpen,
   onClose,
-  onSubmit,
-  newCycleName,
-  setNewCycleName,
-  newCycleStartDate,
-  setNewCycleStartDate,
-  newCycleEndDate,
-  setNewCycleEndDate,
-  newCycleTargetPoints,
-  setNewCycleTargetPoints
+  onSubmit
 }) {
+  const [newCycleName, setNewCycleName] = React.useState('');
+  const [newCycleStartDate, setNewCycleStartDate] = React.useState('');
+  const [newCycleEndDate, setNewCycleEndDate] = React.useState('');
+  const [newCycleTargetPoints, setNewCycleTargetPoints] = React.useState(40);
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    onSubmit({
+      name: newCycleName,
+      startDate: newCycleStartDate,
+      endDate: newCycleEndDate,
+      targetPoints: Number(newCycleTargetPoints) || 40
+    });
+    setNewCycleName('');
+    setNewCycleStartDate('');
+    setNewCycleEndDate('');
+    setNewCycleTargetPoints(40);
+  };
   useBodyScrollLock(isOpen);
 
   if (!isOpen) return null;
@@ -44,7 +54,7 @@ export default function CreateCycleModal({
           </button>
         </div>
 
-        <form onSubmit={onSubmit} className="p-6 flex flex-col gap-4">
+        <form onSubmit={handleSubmit} className="p-6 flex flex-col gap-4">
           
           <div className="flex flex-col gap-1">
             <label className="text-[10px] font-bold text-slate-400 tracking-wide uppercase">Döngü Adı *</label>

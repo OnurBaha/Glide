@@ -75,21 +75,21 @@ export default function AutomationList({
                   </div>
                 </div>
 
-                <div className="flex flex-wrap gap-1.5 items-center text-[10px] text-slate-400 bg-slate-50/55 dark:bg-slate-900/60 px-3 py-2 rounded-xl border border-slate-100/60 dark:border-slate-700/50 font-light">
-                  <span className="font-bold text-sky-400 text-[9px] uppercase tracking-wide">EĞER</span>
-                  <span className="bg-white dark:bg-slate-700/60 border border-slate-100 dark:border-slate-600 px-2 py-0.5 rounded shadow-xs text-slate-700 dark:text-slate-200 flex items-center gap-1 font-medium">
+                <div className="flex flex-wrap gap-1.5 items-center text-[10px] text-slate-500 dark:text-slate-400 bg-slate-50/55 dark:bg-slate-900/60 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700/50 font-medium">
+                  <span className="font-extrabold text-sky-600 dark:text-sky-400 text-[10px] uppercase tracking-wide">EĞER</span>
+                  <span className="bg-white dark:bg-slate-700/60 border border-slate-200 dark:border-slate-600 px-2 py-0.5 rounded shadow-sm text-slate-800 dark:text-slate-200 flex items-center gap-1 font-semibold">
                     {getTriggerLabel(rule.trigger)}
                   </span>
-                  <span className="font-bold text-sky-400 text-[9px] uppercase tracking-wide">VE</span>
-                  <span className="bg-white dark:bg-slate-700/60 border border-slate-100 dark:border-slate-600 px-2 py-0.5 rounded shadow-xs text-slate-700 dark:text-slate-200 font-medium">
+                  <span className="font-extrabold text-sky-600 dark:text-sky-400 text-[10px] uppercase tracking-wide">VE</span>
+                  <span className="bg-white dark:bg-slate-700/60 border border-slate-200 dark:border-slate-600 px-2 py-0.5 rounded shadow-sm text-slate-800 dark:text-slate-200 font-semibold">
                     {getConditionLabel(conditionVal, rule)}
                   </span>
-                  <span className="font-bold text-sky-400 text-[9px] uppercase tracking-wide">O HALDE</span>
-                  <span className="bg-sky-500/10 border border-sky-500/20 px-2 py-0.5 rounded shadow-xs text-sky-300 font-medium flex items-center gap-1">
+                  <span className="font-extrabold text-sky-600 dark:text-sky-400 text-[10px] uppercase tracking-wide">O HALDE</span>
+                  <span className="bg-sky-50 dark:bg-sky-500/10 border border-sky-200 dark:border-sky-500/20 px-2.5 py-1 rounded shadow-sm text-sky-700 dark:text-sky-300 font-bold flex items-center gap-1.5">
                     {getActionIcon(parsedAction, rule)}
                     <span>{getActionLabel(parsedAction, rule)}</span>
                     {actionDetail &&
-                  <span className="text-[9px] text-slate-400 font-mono font-medium">({actionDetail})</span>
+                  <span className="text-[9px] text-slate-500 dark:text-slate-400 font-mono font-medium">({actionDetail})</span>
                   }
                   </span>
                 </div>
