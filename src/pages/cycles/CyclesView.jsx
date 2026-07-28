@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { useLocation, useSearchParams } from 'react-router-dom';
-import { Sparkles, AlertCircle } from 'lucide-react';
+import { Sparkles, AlertCircle, Trash2 } from 'lucide-react';
 import { createCycle } from '../../store/slices/cyclesSlice';
 import {
   updateWorkItem,
