@@ -119,16 +119,6 @@
       "password": "password123"
     },
     {
-      "id": "u-11",
-      "name": "Esra Sağın",
-      "email": "esra.sagin@marmara.tech",
-      "avatar": "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=120&auto=format&fit=crop&q=80",
-      "status": "active",
-      "role": "member",
-      "title": "Metin Yazarı & İçerik Stratejisti",
-      "password": "esra11"
-    },
-    {
       "id": "u-12",
       "name": "Burak Yılmaz",
       "email": "burak.yilmaz@marmara.tech",
@@ -209,13 +199,6 @@
       "role": "guest",
       "joinedAt": "2026-01-12T10:00:00Z",
       "id": "wm-10"
-    },
-    {
-      "workspaceId": "ws-1",
-      "userId": "u-11",
-      "role": "member",
-      "joinedAt": "2026-01-12T10:00:00Z",
-      "id": "wm-11"
     },
     {
       "workspaceId": "ws-1",
@@ -642,7 +625,7 @@
       "status": "todo",
       "priority": "LOW",
       "type": "improvement",
-      "assigneeId": "u-11",
+      "assigneeId": "u-1",
       "reporterId": "u-3",
       "dueDate": "2026-08-20",
       "createdAt": "2026-07-10T14:15:00Z"
@@ -779,7 +762,7 @@
       "status": "done",
       "priority": "MEDIUM",
       "type": "improvement",
-      "assigneeId": "u-11",
+      "assigneeId": "u-1",
       "reporterId": "u-5",
       "dueDate": "2026-06-12",
       "createdAt": "2026-05-20T10:00:00Z"
@@ -944,7 +927,7 @@
       "status": "done",
       "priority": "LOW",
       "type": "task",
-      "assigneeId": "u-11",
+      "assigneeId": "u-1",
       "reporterId": "u-1",
       "dueDate": "2026-07-18",
       "createdAt": "2026-07-10T15:30:00Z"
@@ -1034,7 +1017,7 @@
       "status": "in_progress",
       "priority": "MEDIUM",
       "type": "task",
-      "assigneeId": "u-11",
+      "assigneeId": "u-1",
       "reporterId": "u-5",
       "dueDate": "2026-08-05",
       "createdAt": "2026-07-23T08:30:00Z"
