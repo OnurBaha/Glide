@@ -68,10 +68,11 @@ export const calculateKPIs = (projects = [], workItems = [], activeCycles = []) 
 
   let activeCycleCompletion = 0;
   if (activeCycles.length > 0) {
-    const cycleTasks = workItems.filter((w) => w.cycleId === activeCycles[0].id);
+    const activeCycleIds = activeCycles.map((c) => c.id);
+    const cycleTasks = workItems.filter((w) => activeCycleIds.includes(w.cycleId));
     if (cycleTasks.length > 0) {
       const done = cycleTasks.filter((w) => w.status === 'done').length;
-      activeCycleCompletion = Math.round(done / cycleTasks.length * 100);
+      activeCycleCompletion = Math.round((done / cycleTasks.length) * 100);
     }
   }
 
