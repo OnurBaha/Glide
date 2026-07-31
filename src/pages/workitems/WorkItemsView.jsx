@@ -22,7 +22,7 @@ import {
 import { reorderWorkflowStates } from '../../store/slices/settingsSlice';
 
 import { priorityWeight, statuses } from '../../utils/workItemUtils';
-import { isOverdue } from '../../utils/dashboardUtils';
+import { isOverdue, filterWorkItemsByRole } from '../../utils/dashboardUtils';
 import WorkItemKanban from '../../components/workitems/WorkItemKanban';
 import WorkItemTable from '../../components/workitems/WorkItemTable';
 import BulkActionsBar from '../../components/workitems/BulkActionsBar';
@@ -45,7 +45,7 @@ export default function WorkItemsView() {
   const globalLabels = useSelector((state) => state.settings?.labels || []);
   const settingsStates = useSelector((state) => state.settings?.states || []);
 
-  const kanbanColumns = (settingsStates.length > 0 ? settingsStates : statuses).filter((col) => col.id !== 'backlog');
+  const kanbanColumns = settingsStates.length > 0 ? settingsStates : statuses;
 
   const [confirmModal, setConfirmModal] = useState({ isOpen: false, title: '', message: '', onConfirm: null, type: 'danger' });
   const [detailItemId, setDetailItemId] = useState(null);
@@ -59,6 +59,7 @@ export default function WorkItemsView() {
   const [cycleFilter, setCycleFilter] = useState('');
   const [moduleFilter, setModuleFilter] = useState('');
   const [overdueFilter, setOverdueFilter] = useState(false);
+  const [pendingFilter, setPendingFilter] = useState(false);
 
   const [sortBy, setSortBy] = useState('dueDate');
   const [sortOrder, setSortOrder] = useState('asc');
@@ -79,17 +80,7 @@ export default function WorkItemsView() {
   }, [rawProjects, activeRole, currentUser]);
 
   const workItems = useMemo(() => {
-    return rawWorkItems.filter((t) => {
-      const hasProjAccess = projects.some((p) => p.id === t.projectId);
-      if (!hasProjAccess) return false;
-
-      if (activeRole === 'Admin' || activeRole === 'Project Manager') return true;
-      if (activeRole === 'Member') {
-        return t.assigneeId === currentUser?.id;
-      }
-      if (activeRole === 'Guest') return true;
-      return true;
-    });
+    return filterWorkItemsByRole(rawWorkItems, activeRole, currentUser, projects);
   }, [rawWorkItems, projects, activeRole, currentUser]);
 
   const activeDetailItem = useMemo(() => {
@@ -171,11 +162,18 @@ export default function WorkItemsView() {
     const filterParam = searchParams.get('filter');
     if (filterParam === 'overdue') {
       setOverdueFilter(true);
+      setPendingFilter(false);
+    } else if (filterParam === 'pending') {
+      setPendingFilter(true);
+      setOverdueFilter(false);
     } else if (filterParam === 'mine') {
       setAssigneeFilter(currentUser?.id || '');
       setIsFiltersOpen(true);
+      setOverdueFilter(false);
+      setPendingFilter(false);
     } else {
       setOverdueFilter(false);
+      setPendingFilter(false);
     }
 
     const priorityParam = searchParams.get('priority');
@@ -221,6 +219,10 @@ export default function WorkItemsView() {
     if (moduleFilter && item.moduleId !== moduleFilter) return false;
 
     if (overdueFilter && !isOverdue(item.dueDate, item.status)) {
+      return false;
+    }
+    
+    if (pendingFilter && item.status === 'done') {
       return false;
     }
 
@@ -434,6 +436,7 @@ export default function WorkItemsView() {
     setModuleFilter('');
     setSearchQuery('');
     setOverdueFilter(false);
+    setPendingFilter(false);
     setSearchParams({});
   };
 
@@ -521,7 +524,7 @@ export default function WorkItemsView() {
               Gelişmiş Filtreler
             </button>
 
-            {(projectFilter || assigneeFilter || priorityFilter || statusFilter || cycleFilter || moduleFilter || searchQuery || overdueFilter) &&
+            {(projectFilter || assigneeFilter || priorityFilter || statusFilter || cycleFilter || moduleFilter || searchQuery || overdueFilter || pendingFilter) &&
             <button
               onClick={handleClearFilters}
               className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-rose-500 hover:bg-rose-50 rounded-xl transition-all border border-transparent">

@@ -22,7 +22,7 @@ export default function DashboardStatsCards({
     label: 'TOPLAM GÖREVLER',
     value: openWorkItemsCount,
     sub: 'Bekleyen',
-    path: '/is-ogeleri',
+    path: '/is-ogeleri?filter=pending',
     color: 'text-slate-900 dark:text-white'
   },
   {
