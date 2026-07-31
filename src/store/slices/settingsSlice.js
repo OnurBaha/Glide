@@ -177,8 +177,10 @@ const settingsSlice = createSlice({
   name: 'settings',
   initialState: {
     states: [
+    { id: 'backlog', name: 'Birikmiş İşler', color: 'bg-slate-100 text-slate-800' },
     { id: 'todo', name: 'Yapılacak', color: 'bg-gray-100 text-gray-800' },
     { id: 'in_progress', name: 'Devam Ediyor', color: 'bg-blue-100 text-blue-800' },
+    { id: 'in_review', name: 'İncelemede', color: 'bg-purple-100 text-purple-800' },
     { id: 'done', name: 'Tamamlandı', color: 'bg-green-100 text-green-800' }],
 
     labels: ['IOS APP', 'UI/UX', 'ANDROID', 'WEB', 'BACKEND', 'BUG', 'TASK'],

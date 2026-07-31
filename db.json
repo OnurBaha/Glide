@@ -2103,6 +2103,11 @@
     "notificationsEnabled": true,
     "states": [
       {
+        "id": "backlog",
+        "name": "Birikmiş İşler",
+        "color": "bg-slate-100 text-slate-800"
+      },
+      {
         "id": "todo",
         "name": "Yapılacak",
         "color": "bg-blue-100 text-blue-800"
@@ -2111,6 +2116,11 @@
         "id": "in_progress",
         "name": "Devam Ediyor",
         "color": "bg-amber-100 text-amber-800"
+      },
+      {
+        "id": "in_review",
+        "name": "İncelemede",
+        "color": "bg-purple-100 text-purple-800"
       },
       {
         "id": "done",
