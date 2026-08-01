@@ -11,6 +11,8 @@ node_modules
 dist
 dist-ssr
 *.local
+all_src_code.txt
+scratch/
 
 # Editor directories and files
 .vscode/*
