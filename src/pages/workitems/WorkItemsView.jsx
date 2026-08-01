@@ -1,15 +1,7 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { Link, useSearchParams } from 'react-router-dom';
-import {
-  Kanban,
-  List,
-  Plus,
-  Search,
-  Filter,
-  ArrowUpDown,
-  CheckSquare } from
-'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+import { Kanban, List, Plus, Search, Filter } from 'lucide-react';
 import {
   createWorkItem,
   updateWorkItem,
@@ -17,12 +9,16 @@ import {
   bulkUpdateStatus,
   bulkDelete,
   addComment,
-  fetchWorkItems } from
-'../../store/slices/workItemsSlice';
-import { reorderWorkflowStates } from '../../store/slices/settingsSlice';
-
-import { priorityWeight, statuses } from '../../utils/workItemUtils';
-import { isOverdue, filterWorkItemsByRole } from '../../utils/dashboardUtils';
+  fetchWorkItems
+} from '../../store/slices/workItemsSlice';
+import { fetchProjects } from '../../store/slices/projectsSlice';
+import { fetchPeople } from '../../store/slices/peopleSlice';
+import { fetchCycles } from '../../store/slices/cyclesSlice';
+import { fetchModules } from '../../store/slices/modulesSlice';
+import { selectFilteredWorkItemsForRole } from '../../store/selectors/workItemSelectors';
+import { useWorkItemFilters } from '../../hooks/useWorkItemFilters';
+import { useModal } from '../../hooks/useModal';
+import { useConfirmModal } from '../../hooks/useConfirmModal';
 import WorkItemKanban from '../../components/workitems/WorkItemKanban';
 import WorkItemTable from '../../components/workitems/WorkItemTable';
 import BulkActionsBar from '../../components/workitems/BulkActionsBar';
@@ -34,114 +30,42 @@ export default function WorkItemsView() {
   const dispatch = useDispatch();
   const [searchParams, setSearchParams] = useSearchParams();
 
+  useEffect(() => {
+    dispatch(fetchWorkItems());
+    dispatch(fetchProjects());
+    dispatch(fetchPeople());
+    dispatch(fetchCycles());
+    dispatch(fetchModules());
+  }, [dispatch]);
+
   const activeRole = useSelector((state) => state.auth.activeRole);
   const currentUser = useSelector((state) => state.auth.currentUser);
-
-  const rawWorkItems = useSelector((state) => state.workItems.list);
-  const rawProjects = useSelector((state) => state.projects.list);
+  const projects = useSelector((state) => state.projects.list);
   const people = useSelector((state) => state.people.list);
   const cycles = useSelector((state) => state.cycles.list);
   const modules = useSelector((state) => state.modules.list);
-  const globalLabels = useSelector((state) => state.settings?.labels || []);
   const settingsStates = useSelector((state) => state.settings?.states || []);
+  const kanbanColumns = settingsStates.length > 0 ? settingsStates : undefined;
 
-  const kanbanColumns = settingsStates.length > 0 ? settingsStates : statuses;
+  const roleWorkItems = useSelector(selectFilteredWorkItemsForRole);
 
-  const [confirmModal, setConfirmModal] = useState({ isOpen: false, title: '', message: '', onConfirm: null, type: 'danger' });
-  const [detailItemId, setDetailItemId] = useState(null);
-  const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
   const [viewMode, setViewMode] = useState('kanban');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [projectFilter, setProjectFilter] = useState('');
-  const [assigneeFilter, setAssigneeFilter] = useState('');
-  const [priorityFilter, setPriorityFilter] = useState('');
-  const [statusFilter, setStatusFilter] = useState('');
-  const [cycleFilter, setCycleFilter] = useState('');
-  const [moduleFilter, setModuleFilter] = useState('');
-  const [overdueFilter, setOverdueFilter] = useState(false);
-  const [pendingFilter, setPendingFilter] = useState(false);
-
-  const [sortBy, setSortBy] = useState('dueDate');
-  const [sortOrder, setSortOrder] = useState('asc');
-
-  const [selectedItemIds, setSelectedItemIds] = useState([]);
-  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [selectedIds, setSelectedIds] = useState([]);
   const [isFiltersOpen, setIsFiltersOpen] = useState(false);
 
-  const [draggedOverColumn, setDraggedOverColumn] = useState(null);
+  const createModal = useModal();
+  const detailModal = useModal();
+  const editModal = useModal();
+  const { confirmState, confirmAction, closeConfirm, handleConfirm } = useConfirmModal();
 
-  const projects = useMemo(() => {
-    return rawProjects.filter((p) => {
-      if (p.archived) return false;
-      if (activeRole === 'Admin') return true;
-      return p.members?.includes(currentUser?.id) || p.ownerId === currentUser?.id;
-    });
-  }, [rawProjects, activeRole, currentUser]);
-
-  const workItems = useMemo(() => {
-    return filterWorkItemsByRole(rawWorkItems, activeRole, currentUser, projects);
-  }, [rawWorkItems, projects, activeRole, currentUser]);
-
-  const activeDetailItem = useMemo(() => {
-    return workItems.find((t) => t.id === detailItemId) || null;
-  }, [workItems, detailItemId]);
-
-
-  const handleColumnReorder = (newColumns) => {
-    dispatch(reorderWorkflowStates(newColumns));
-  };
-
-  const [editWorkItem, setEditWorkItem] = useState({
-    id: '',
-    title: '',
-    desc: '',
-    projectId: '',
-    assigneeId: '',
-    cycleId: '',
-    moduleId: '',
-    priority: 'MEDIUM',
-    status: 'todo',
-    dueDate: '',
-    tags: []
-  });
-
-  const [newWorkItem, setNewWorkItem] = useState({
-    title: '',
-    desc: '',
-    projectId: projects[0]?.id || '',
-    assigneeId: people[0]?.id || '',
-    cycleId: '',
-    moduleId: '',
-    priority: 'MEDIUM',
-    dueDate: '',
-    tags: []
-  });
+  const filters = useWorkItemFilters(roleWorkItems);
 
   useEffect(() => {
-    dispatch(fetchWorkItems());
-  }, [dispatch]);
+    const createParam = searchParams.get('create');
+    const idParam = searchParams.get('id');
 
-  useEffect(() => {
-    if (activeRole === 'Member') {
-      setNewWorkItem((prev) => ({ ...prev, assigneeId: currentUser?.id || '' }));
-    } else {
-      setNewWorkItem((prev) => ({ ...prev, assigneeId: people[0]?.id || '' }));
-    }
-  }, [activeRole, currentUser, people]);
-
-  useEffect(() => {
-    if (projects.length > 0) {
-      setNewWorkItem((prev) => ({ ...prev, projectId: projects[0].id }));
-    }
-  }, [projects]);
-
-  const createParam = searchParams.get('create');
-  const idParam = searchParams.get('id');
-
-  useEffect(() => {
     if (createParam === 'true') {
-      setIsCreateModalOpen(true);
+      createModal.openModal();
       setSearchParams((prev) => {
         const next = new URLSearchParams(prev);
         next.delete('create');
@@ -150,630 +74,203 @@ export default function WorkItemsView() {
     }
 
     if (idParam) {
-      setDetailItemId(idParam);
-      setIsDetailModalOpen(true);
+      detailModal.openModal(idParam);
       setSearchParams((prev) => {
         const next = new URLSearchParams(prev);
         next.delete('id');
         return next;
       }, { replace: true });
     }
+  }, [searchParams, setSearchParams, createModal, detailModal]);
 
-    const filterParam = searchParams.get('filter');
-    if (filterParam === 'overdue') {
-      setOverdueFilter(true);
-      setPendingFilter(false);
-    } else if (filterParam === 'pending') {
-      setPendingFilter(true);
-      setOverdueFilter(false);
-    } else if (filterParam === 'mine') {
-      setAssigneeFilter(currentUser?.id || '');
-      setIsFiltersOpen(true);
-      setOverdueFilter(false);
-      setPendingFilter(false);
+  const handleSelectAll = () => {
+    if (selectedIds.length === filters.filteredWorkItems.length) {
+      setSelectedIds([]);
     } else {
-      setOverdueFilter(false);
-      setPendingFilter(false);
-    }
-
-    const priorityParam = searchParams.get('priority');
-    if (priorityParam) {
-      setPriorityFilter(priorityParam);
-      setIsFiltersOpen(true);
-    }
-
-    const statusParam = searchParams.get('status');
-    if (statusParam) {
-      setStatusFilter(statusParam);
-      setIsFiltersOpen(true);
-    }
-
-    const assigneeParam = searchParams.get('assignee');
-    if (assigneeParam) {
-      setAssigneeFilter(assigneeParam);
-      setIsFiltersOpen(true);
-    }
-
-    const projectParam = searchParams.get('project');
-    if (projectParam) {
-      setProjectFilter(projectParam);
-      setIsFiltersOpen(true);
-    }
-  }, [searchParams]);
-
-  const filteredItems = workItems.filter((item) => {
-
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase().trim();
-      const titleMatch = item.title.toLowerCase().includes(q);
-      const descMatch = item.desc && item.desc.toLowerCase().includes(q);
-      const tagMatch = item.tags && item.tags.some((tag) => tag.toLowerCase().includes(q));
-      if (!titleMatch && !descMatch && !tagMatch) return false;
-    }
-
-    if (projectFilter && item.projectId !== projectFilter) return false;
-    if (assigneeFilter && item.assigneeId !== assigneeFilter) return false;
-    if (priorityFilter && item.priority !== priorityFilter) return false;
-    if (statusFilter && item.status !== statusFilter) return false;
-    if (cycleFilter && item.cycleId !== cycleFilter) return false;
-    if (moduleFilter && item.moduleId !== moduleFilter) return false;
-
-    if (overdueFilter && !isOverdue(item.dueDate, item.status)) {
-      return false;
-    }
-    
-    if (pendingFilter && item.status === 'done') {
-      return false;
-    }
-
-    return true;
-  });
-
-  const sortedItems = [...filteredItems].sort((a, b) => {
-    let comparison = 0;
-
-    if (sortBy === 'priority') {
-      const weightA = priorityWeight[a.priority] || 0;
-      const weightB = priorityWeight[b.priority] || 0;
-      comparison = weightA - weightB;
-    } else if (sortBy === 'dueDate') {
-      if (!a.dueDate) return 1;
-      if (!b.dueDate) return -1;
-      comparison = a.dueDate.localeCompare(b.dueDate);
-    } else if (sortBy === 'title') {
-      comparison = a.title.localeCompare(b.title);
-    } else if (sortBy === 'project') {
-      const projA = projects.find((p) => p.id === a.projectId)?.name || '';
-      const projB = projects.find((p) => p.id === b.projectId)?.name || '';
-      comparison = projA.localeCompare(projB);
-    }
-
-    return sortOrder === 'asc' ? comparison : -comparison;
-  });
-
-  const handleSortToggle = (field) => {
-    if (sortBy === field) {
-      setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
-    } else {
-      setSortBy(field);
-      setSortOrder('asc');
+      setSelectedIds(filters.filteredWorkItems.map((item) => item.id));
     }
   };
 
-  const handleDragStart = (e, id) => {
-    e.dataTransfer.setData('text/plain', id);
-  };
-
-  const handleDragEnd = () => {
-    setDraggedOverColumn(null);
-  };
-
-  const handleDragOver = (e) => {
-    e.preventDefault();
-  };
-
-  const handleDragEnter = (e, colId) => {
-    e.preventDefault();
-    setDraggedOverColumn(colId);
-  };
-
-  const handleDrop = (e, colId) => {
-    e.preventDefault();
-    const id = e.dataTransfer.getData('text/plain');
-    if (id) {
-      handleStatusChange(id, colId);
-    }
-    setDraggedOverColumn(null);
-  };
-
-  const handleStatusChange = (id, newStatus) => {
-    dispatch(updateWorkItem({ id, status: newStatus }));
-  };
-
-  const handleAssigneeChange = (id, newAssigneeId) => {
-    dispatch(updateWorkItem({ id, assigneeId: newAssigneeId || null }));
-  };
-
-  const handleDueDateChange = (id, newDueDate) => {
-    dispatch(updateWorkItem({ id, dueDate: newDueDate || null }));
-  };
-
-  const handleItemClick = (item) => {
-    setDetailItemId(item.id);
-    setIsDetailModalOpen(true);
-  };
-
-  const handleAddComment = (taskId, text) => {
-    dispatch(addComment({
-      taskId,
-      userId: currentUser?.id || 'u-unknown',
-      userName: currentUser?.name || 'Anonim',
-      avatar: currentUser?.avatar || '',
-      text
-    }));
-  };
-
-  const handleSelectItem = (id) => {
-    setSelectedItemIds((prev) =>
-    prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+  const handleSelectOne = (id) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]
     );
   };
 
-  const handleSelectAll = () => {
-    if (selectedItemIds.length === sortedItems.length) {
-      setSelectedItemIds([]);
-    } else {
-      setSelectedItemIds(sortedItems.map((item) => item.id));
-    }
+  const handleBulkStatusChange = (status) => {
+    dispatch(bulkUpdateStatus({ ids: selectedIds, status }));
+    setSelectedIds([]);
   };
 
-  const handleBulkStatusChange = (newStatus) => {
-    if (selectedItemIds.length === 0) return;
-    dispatch(bulkUpdateStatus({ ids: selectedItemIds, status: newStatus }));
-    setSelectedItemIds([]);
-  };
-
-  const handleBulkDelete = () => {
-    if (selectedItemIds.length === 0) return;
-    setConfirmModal({
-      isOpen: true,
-      title: 'Toplu Silme İşlemini Onayla',
-      message: `Seçilen ${selectedItemIds.length} iş öğesini kalıcı olarak silmek istediğinize emin misiniz?`,
-      type: 'danger',
+  const handleBulkDeleteSubmit = () => {
+    confirmAction({
+      title: 'Toplu Silme',
+      message: `${selectedIds.length} görevi silmek istediğinize emin misiniz?`,
       onConfirm: () => {
-        dispatch(bulkDelete({ ids: selectedItemIds }));
-        setSelectedItemIds([]);
-        setConfirmModal((prev) => ({ ...prev, isOpen: false }));
+        dispatch(bulkDelete(selectedIds));
+        setSelectedIds([]);
       }
     });
   };
 
-  const handleDeleteItem = (id) => {
-    setConfirmModal({
-      isOpen: true,
-      title: 'İş Öğesini Sil',
-      message: 'Bu iş öğesini silmek istediğinize emin misiniz?',
-      type: 'danger',
-      onConfirm: () => {
-        dispatch(deleteWorkItem(id));
-        setSelectedItemIds((prev) => prev.filter((x) => x !== id));
-        setConfirmModal((prev) => ({ ...prev, isOpen: false }));
-      }
-    });
-  };
-
-  const handleEditClick = (item) => {
-    setEditingItem(item);
-    setEditWorkItem({
-      id: item.id,
-      title: item.title,
-      desc: item.desc || '',
-      projectId: item.projectId,
-      assigneeId: item.assigneeId || '',
-      cycleId: item.cycleId || '',
-      moduleId: item.moduleId || '',
-      priority: item.priority || 'MEDIUM',
-      status: item.status || 'todo',
-      dueDate: item.dueDate || '',
-      tags: item.tags || []
-    });
-    setIsEditModalOpen(true);
-  };
-
-  const handleEditSubmit = async (e) => {
-    e.preventDefault();
-    if (!editWorkItem.title.trim()) return;
-
-    await dispatch(updateWorkItem({
-      ...editWorkItem,
-      cycleId: editWorkItem.cycleId || null,
-      moduleId: editWorkItem.moduleId || null,
-      assigneeId: editWorkItem.assigneeId || null
-    }));
-
-    setIsEditModalOpen(false);
-    setEditingItem(null);
-  };
-
-  const handleCreateSubmit = async (e) => {
-    e.preventDefault();
-    if (!newWorkItem.title.trim() || !newWorkItem.projectId || !newWorkItem.dueDate) return;
-
-    await dispatch(createWorkItem({
-      title: newWorkItem.title,
-      desc: newWorkItem.desc,
-      projectId: newWorkItem.projectId,
-      assigneeId: newWorkItem.assigneeId || null,
-      cycleId: newWorkItem.cycleId || null,
-      moduleId: newWorkItem.moduleId || null,
-      priority: newWorkItem.priority,
-      status: 'todo',
-      dueDate: newWorkItem.dueDate,
-      tags: newWorkItem.tags,
-      creatorId: currentUser?.id || 'u-unknown'
-    }));
-
-    setNewWorkItem({
-      title: '',
-      desc: '',
-      projectId: projects[0]?.id || '',
-      assigneeId: activeRole === 'Member' ? currentUser?.id || '' : people[0]?.id || '',
-      cycleId: '',
-      moduleId: '',
-      priority: 'MEDIUM',
-      dueDate: '',
-      tags: []
-    });
-    setIsCreateModalOpen(false);
-  };
-
-  const handleClearFilters = () => {
-    setProjectFilter('');
-    setAssigneeFilter('');
-    setStatusFilter('');
-    setPriorityFilter('');
-    setCycleFilter('');
-    setModuleFilter('');
-    setSearchQuery('');
-    setOverdueFilter(false);
-    setPendingFilter(false);
-    setSearchParams({});
-  };
+  const detailItem = roleWorkItems.find((w) => w.id === detailModal.data);
 
   return (
-    <div className="glide-projects-container pb-12">
-      <div className="glide-view-header">
+    <div className="space-y-6">
+      {/* Page Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="glide-title">
-            <CheckSquare className="text-sky-500" size={26} />
-            <span>İş Öğeleri</span>
-          </h2>
-          <p className="text-xs font-semibold text-slate-400 mt-1">Çalışma alanındaki tüm aktif işleri planlayın ve izleyin.</p>
+          <h1 className="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+            İş Öğeleri
+          </h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+            Projelere ait tüm görevleri Kanban panosunda veya liste halinde yönetin
+          </p>
         </div>
 
-        {activeRole === 'Guest' ?
-        <Link
-          to="/talepler"
-          className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-sky-500 via-indigo-500 to-purple-600 hover:from-sky-400 hover:to-purple-500 text-white font-extrabold text-xs rounded-full shadow-lg hover:scale-105 transition-all text-decoration-none">
-          
-            <Plus size={15} />
-            <span>Yeni Talep Gönder</span>
-          </Link> :
+        <div className="flex items-center gap-3">
+          <div className="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
+            <button
+              onClick={() => setViewMode('kanban')}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
+                viewMode === 'kanban'
+                  ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+              }`}
+            >
+              <Kanban className="w-4 h-4" />
+              Pano
+            </button>
+            <button
+              onClick={() => setViewMode('table')}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
+                viewMode === 'table'
+                  ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+              }`}
+            >
+              <List className="w-4 h-4" />
+              Liste
+            </button>
+          </div>
+
+          <button
+            onClick={() => createModal.openModal()}
+            className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-md shadow-indigo-500/20 active:scale-95 transition-all"
+          >
+            <Plus className="w-4 h-4" />
+            Yeni Görev
+          </button>
+        </div>
+      </div>
+
+      {/* Filter Toolbar */}
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white dark:bg-[#0c101d] p-3 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm">
+        <div className="relative flex-1 max-w-md">
+          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <input
+            type="text"
+            value={filters.searchQuery}
+            onChange={(e) => filters.setSearchQuery(e.target.value)}
+            placeholder="Görev adı veya açıklama ile ara..."
+            className="w-full pl-9 pr-4 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+          />
+        </div>
 
         <button
-          type="button"
-          onClick={() => setIsCreateModalOpen(true)}
-          className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-sky-500 via-indigo-500 to-purple-600 hover:from-sky-400 hover:to-purple-500 text-white font-extrabold text-xs rounded-full shadow-lg hover:scale-105 transition-all cursor-pointer border-none">
-          
-            <Plus size={15} />
-            <span>İş Öğesi Oluştur</span>
-          </button>
-        }
+          onClick={() => setIsFiltersOpen(!isFiltersOpen)}
+          className={`flex items-center justify-center gap-2 px-3 py-2 border rounded-xl text-xs font-semibold transition-colors ${
+            isFiltersOpen
+              ? 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 border-indigo-200 dark:border-indigo-800'
+              : 'border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-900'
+          }`}
+        >
+          <Filter className="w-4 h-4" />
+          Filtreler
+        </button>
       </div>
 
-      <div className="flex flex-col gap-3.5 bg-white/60 dark:bg-slate-800/60 border border-white/10 dark:border-slate-700/50 p-4 rounded-2xl">
-        <div className="flex flex-col sm:flex-row justify-between items-center gap-3">
-          <div className="relative w-full sm:w-80">
-            <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              type="text"
-              placeholder="İş öğesi başlığı veya etiket ara..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-white dark:bg-slate-800 text-xs border border-slate-200 dark:border-slate-700 pl-10 pr-4 py-2.5 rounded-xl outline-none focus:border-sky-500 transition-all text-slate-700 dark:text-slate-200 font-medium shadow-inner" />
-            
-          </div>
+      {/* Bulk Actions */}
+      {selectedIds.length > 0 && (
+        <BulkActionsBar
+          selectedCount={selectedIds.length}
+          onClear={() => setSelectedIds([])}
+          onStatusChange={handleBulkStatusChange}
+          onDelete={handleBulkDeleteSubmit}
+        />
+      )}
 
-          <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
-            
-            <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-900 p-1 rounded-full border border-slate-200 dark:border-slate-800 shadow-2xs">
-              <button
-                type="button"
-                onClick={() => setViewMode('kanban')}
-                className={`px-3 py-1.5 rounded-full text-xs font-black transition-all cursor-pointer border-none flex items-center gap-1.5 ${
-                viewMode === 'kanban' ?
-                'bg-gradient-to-r from-sky-500 to-indigo-600 text-white shadow-md' :
-                'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}`
-                }
-                title="Pano Görünümü">
-                
-                <Kanban size={14} />
-                <span>Pano</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode('list')}
-                className={`px-3 py-1.5 rounded-full text-xs font-black transition-all cursor-pointer border-none flex items-center gap-1.5 ${
-                viewMode === 'list' ?
-                'bg-gradient-to-r from-sky-500 to-indigo-600 text-white shadow-md' :
-                'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}`
-                }
-                title="Liste Görünümü">
-                
-                <List size={14} />
-                <span>Liste</span>
-              </button>
-            </div>
+      {/* Main View Area */}
+      {viewMode === 'kanban' ? (
+        <WorkItemKanban
+          workItems={filters.filteredWorkItems}
+          kanbanColumns={kanbanColumns}
+          onCardClick={(item) => detailModal.openModal(item.id)}
+          onEditItem={(item) => editModal.openModal(item)}
+          onDeleteItem={(id) => {
+            confirmAction({
+              title: 'Görevi Sil',
+              message: 'Bu görevi silmek istediğinizden emin misiniz?',
+              onConfirm: () => dispatch(deleteWorkItem(id))
+            });
+          }}
+        />
+      ) : (
+        <WorkItemTable
+          workItems={filters.filteredWorkItems}
+          selectedIds={selectedIds}
+          onSelectAll={handleSelectAll}
+          onSelectOne={handleSelectOne}
+          onRowClick={(item) => detailModal.openModal(item.id)}
+        />
+      )}
 
-            <button
-              onClick={() => setIsFiltersOpen(!isFiltersOpen)}
-              className={`flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl border transition-all cursor-pointer ${isFiltersOpen ? 'bg-brand-teal/5 border-brand-teal text-brand-teal' : 'bg-white border-slate-200 text-slate-500 hover:bg-slate-50'}`
-              }>
-              
-              <Filter size={13} />
-              Gelişmiş Filtreler
-            </button>
+      {/* Modals */}
+      {createModal.isOpen && (
+        <WorkItemModal
+          isOpen={createModal.isOpen}
+          onClose={createModal.closeModal}
+          onSubmit={(data) => {
+            dispatch(createWorkItem(data));
+            createModal.closeModal();
+          }}
+        />
+      )}
 
-            {(projectFilter || assigneeFilter || priorityFilter || statusFilter || cycleFilter || moduleFilter || searchQuery || overdueFilter || pendingFilter) &&
-            <button
-              onClick={handleClearFilters}
-              className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-rose-500 hover:bg-rose-50 rounded-xl transition-all border border-transparent">
-              
-                Temizle
-              </button>
-            }
-          </div>
-        </div>
+      {editModal.isOpen && editModal.data && (
+        <WorkItemModal
+          isOpen={editModal.isOpen}
+          initialData={editModal.data}
+          onClose={editModal.closeModal}
+          onSubmit={(data) => {
+            dispatch(updateWorkItem(data));
+            editModal.closeModal();
+          }}
+        />
+      )}
 
-        {isFiltersOpen &&
-        <div className="grid grid-cols-2 md:grid-cols-7 gap-3 pt-3 border-t border-slate-100">
-            
-            <div className="flex flex-col gap-1">
-              <label className="text-[10px] font-bold text-slate-400 tracking-wide uppercase">Proje</label>
-              <select
-              value={projectFilter}
-              onChange={(e) => setProjectFilter(e.target.value)}
-              className="w-full bg-slate-50 border border-slate-200/85 p-2 rounded-xl text-xs text-slate-600 outline-none">
-              
-                <option value="">Tüm Projeler</option>
-                {projects.map((p) =>
-              <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-              )}
-              </select>
-            </div>
-
-            <div className="flex flex-col gap-1">
-              <label className="text-[10px] font-bold text-slate-400 tracking-wide uppercase">Atanan</label>
-              <select
-              value={assigneeFilter}
-              onChange={(e) => setAssigneeFilter(e.target.value)}
-              className="w-full bg-slate-50 border border-slate-200/85 p-2 rounded-xl text-xs text-slate-600 outline-none">
-              
-                <option value="">Herkes</option>
-                {people.filter((p) => p.role !== 'Guest' && p.role !== 'guest' && p.role !== 'Misafir').map((p) =>
-              <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-              )}
-              </select>
-            </div>
-
-            <div className="flex flex-col gap-1">
-              <label className="text-[10px] font-bold text-slate-400 tracking-wide uppercase">Durum</label>
-              <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="w-full bg-slate-50 border border-slate-200/85 p-2 rounded-xl text-xs text-slate-600 outline-none">
-              
-                <option value="">Tüm Durumlar</option>
-                {statuses.map((s) =>
-              <option key={s.id} value={s.id}>
-                    {s.name}
-                  </option>
-              )}
-              </select>
-            </div>
-
-            <div className="flex flex-col gap-1">
-              <label className="text-[10px] font-bold text-slate-400 tracking-wide uppercase">Öncelik</label>
-              <select
-              value={priorityFilter}
-              onChange={(e) => setPriorityFilter(e.target.value)}
-              className="w-full bg-slate-50 border border-slate-200/85 p-2 rounded-xl text-xs text-slate-600 outline-none">
-              
-                <option value="">Tüm Seviyeler</option>
-                <option value="HIGH">Yüksek</option>
-                <option value="MEDIUM">Orta</option>
-                <option value="LOW">Düşük</option>
-              </select>
-            </div>
-
-            <div className="flex flex-col gap-1">
-              <label className="text-[10px] font-bold text-slate-400 tracking-wide uppercase">Döngü / Sprint</label>
-              <select
-              value={cycleFilter}
-              onChange={(e) => setCycleFilter(e.target.value)}
-              className="w-full bg-slate-50 border border-slate-200/85 p-2 rounded-xl text-xs text-slate-600 outline-none">
-              
-                <option value="">Tüm Döngüler</option>
-                {cycles.
-              filter((c) => !projectFilter || c.projectId === projectFilter).
-              map((c) =>
-              <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-              )}
-              </select>
-            </div>
-
-            <div className="flex flex-col gap-1">
-              <label className="text-[10px] font-bold text-slate-400 tracking-wide uppercase">Modül / Epic</label>
-              <select
-              value={moduleFilter}
-              onChange={(e) => setModuleFilter(e.target.value)}
-              className="w-full bg-slate-50 border border-slate-200/85 p-2 rounded-xl text-xs text-slate-600 outline-none">
-              
-                <option value="">Tüm Modüller</option>
-                {modules.
-              filter((m) => !projectFilter || m.projectId === projectFilter).
-              map((m) =>
-              <option key={m.id} value={m.id}>
-                      {m.name}
-                    </option>
-              )}
-              </select>
-            </div>
-
-            <div className="flex flex-col gap-1">
-              <label className="text-[10px] font-bold text-slate-400 tracking-wide uppercase">Teslim Süresi</label>
-              <select
-              value={overdueFilter ? 'overdue' : ''}
-              onChange={(e) => {
-                const val = e.target.value;
-                if (val === 'overdue') {
-                  setOverdueFilter(true);
-                  setSearchParams({ filter: 'overdue' });
-                } else {
-                  setOverdueFilter(false);
-                  const newParams = Object.fromEntries(searchParams);
-                  delete newParams.filter;
-                  setSearchParams(newParams);
-                }
-              }}
-              className="w-full bg-slate-50 border border-slate-200/85 p-2 rounded-xl text-xs text-slate-600 outline-none">
-              
-                <option value="">Tüm Zamanlar</option>
-                <option value="overdue">Süresi Geçenler</option>
-              </select>
-            </div>
-          </div>
-        }
-
-        <div className="flex items-center gap-4 text-xs text-slate-500 pt-2 border-t border-slate-100 flex-wrap">
-          <span className="flex items-center gap-1 font-semibold text-slate-400">
-            <ArrowUpDown size={12} /> Sırala:
-          </span>
-          <button
-            onClick={() => handleSortToggle('priority')}
-            className={`px-2.5 py-1 rounded-lg border font-medium transition-all ${sortBy === 'priority' ? 'bg-slate-100 border-slate-300 text-brand-teal' : 'bg-transparent border-transparent hover:bg-slate-50'}`
-            }>
-            
-            Öncelik {sortBy === 'priority' && (sortOrder === 'asc' ? '↑' : '↓')}
-          </button>
-          <button
-            onClick={() => handleSortToggle('dueDate')}
-            className={`px-2.5 py-1 rounded-lg border font-medium transition-all ${sortBy === 'dueDate' ? 'bg-slate-100 border-slate-300 text-brand-teal' : 'bg-transparent border-transparent hover:bg-slate-50'}`
-            }>
-            
-            Bitiş Tarihi {sortBy === 'dueDate' && (sortOrder === 'asc' ? '↑' : '↓')}
-          </button>
-          <button
-            onClick={() => handleSortToggle('title')}
-            className={`px-2.5 py-1 rounded-lg border font-medium transition-all ${sortBy === 'title' ? 'bg-slate-100 border-slate-300 text-brand-teal' : 'bg-transparent border-transparent hover:bg-slate-50'}`
-            }>
-            
-            Başlık {sortBy === 'title' && (sortOrder === 'asc' ? '↑' : '↓')}
-          </button>
-          <button
-            onClick={() => handleSortToggle('project')}
-            className={`px-2.5 py-1 rounded-lg border font-medium transition-all ${sortBy === 'project' ? 'bg-slate-100 border-slate-300 text-brand-teal' : 'bg-transparent border-transparent hover:bg-slate-50'}`
-            }>
-            
-            Proje {sortBy === 'project' && (sortOrder === 'asc' ? '↑' : '↓')}
-          </button>
-        </div>
-      </div>
-
-      {viewMode === 'kanban' ?
-      <div className="mt-8">
-          <WorkItemKanban
-            kanbanColumns={kanbanColumns}
-            sortedItems={sortedItems}
-            selectedItemIds={selectedItemIds}
-            draggedOverColumn={draggedOverColumn}
-            onSelectItem={handleSelectItem}
-            onEditClick={handleEditClick}
-            onDeleteItem={handleDeleteItem}
-            onDragStart={handleDragStart}
-            onDragEnd={handleDragEnd}
-            onDragOver={handleDragOver}
-            onDragEnter={handleDragEnter}
-            onDrop={handleDrop}
-            onCardClick={handleItemClick}
-            onColumnReorder={handleColumnReorder} />
-        
-        </div> :
-
-      <WorkItemTable
-        kanbanColumns={kanbanColumns}
-        sortedItems={sortedItems}
-        selectedItemIds={selectedItemIds}
-        onSelectAll={handleSelectAll}
-        onSelectItem={handleSelectItem}
-        onStatusChange={handleStatusChange}
-        onAssigneeChange={handleAssigneeChange}
-        onEditClick={handleEditClick}
-        onDeleteItem={handleDeleteItem}
-        onRowClick={handleItemClick} />
-
-      }
-
-      <BulkActionsBar
-        selectedItemIds={selectedItemIds}
-        activeRole={activeRole}
-        onBulkStatusChange={handleBulkStatusChange}
-        onBulkDelete={handleBulkDelete}
-        onClearSelection={() => setSelectedItemIds([])} />
-
-      <WorkItemModal
-        isOpen={isCreateModalOpen}
-        onClose={() => setIsCreateModalOpen(false)}
-        onSubmit={handleCreateSubmit}
-        workItemData={newWorkItem}
-        setWorkItemData={setNewWorkItem}
-        mode="create" />
-
-      <WorkItemModal
-        isOpen={isEditModalOpen}
-        onClose={() => {
-          setIsEditModalOpen(false);
-          setEditingItem(null);
-        }}
-        onSubmit={handleEditSubmit}
-        workItemData={editWorkItem}
-        setWorkItemData={setEditWorkItem}
-        mode="edit" />
+      {detailModal.isOpen && detailItem && (
+        <WorkItemDetailModal
+          isOpen={detailModal.isOpen}
+          workItem={detailItem}
+          onClose={detailModal.closeModal}
+          onUpdate={(data) => dispatch(updateWorkItem(data))}
+          onDelete={(id) => {
+            dispatch(deleteWorkItem(id));
+            detailModal.closeModal();
+          }}
+          onAddComment={(comment) => dispatch(addComment({ workItemId: detailItem.id, comment }))}
+        />
+      )}
 
       <ConfirmModal
-        isOpen={confirmModal.isOpen}
-        title={confirmModal.title}
-        message={confirmModal.message}
-        confirmText={confirmModal.confirmText}
-        type={confirmModal.type}
-        onConfirm={confirmModal.onConfirm}
-        onCancel={() => setConfirmModal((prev) => ({ ...prev, isOpen: false }))} />
-
-      <WorkItemDetailModal
-        isOpen={isDetailModalOpen}
-        onClose={() => {
-          setIsDetailModalOpen(false);
-          setDetailItemId(null);
-        }}
-        item={activeDetailItem}
-        onAddComment={handleAddComment} />
-      
-    </div>);
-
+        isOpen={confirmState.isOpen}
+        title={confirmState.title}
+        message={confirmState.message}
+        type={confirmState.type}
+        onConfirm={handleConfirm}
+        onClose={closeConfirm}
+      />
+    </div>
+  );
 }

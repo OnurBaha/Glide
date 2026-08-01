@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo, useCallback } from 'react';
 import { CheckSquare, Square, Paperclip, Download, Image, FileText, FileArchive, File } from 'lucide-react';
 
 export default function DocPreview({
@@ -24,23 +24,27 @@ export default function DocPreview({
     return <File size={14} className="text-slate-400" />;
   };
 
-  const renderInline = (text, lineIndex) => {
+  const userRegex = useMemo(() => {
+    const userNames = [...people].
+      sort((a, b) => b.name.length - a.name.length).
+      map((p) => p.name.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&'));
+    return new RegExp('@(' + [...userNames, 'usr-\\d+'].join('|') + ')\\b', 'i');
+  }, [people]);
+
+  const renderInline = useCallback((text, lineIndex) => {
     let currentText = text;
     const nodes = [];
     let keyIdx = 0;
 
-    const userNames = [...people].
-    sort((a, b) => b.name.length - a.name.length).
-    map((p) => p.name.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&'));
-    const userRegexStr = '@(' + [...userNames, 'usr-\\d+'].join('|') + ')\\b';
-
     while (currentText) {
       const patterns = [
-      { type: 'bold', regex: /\*\*([^*]+)\*\*/ },
-      { type: 'italic', regex: /\*([^*]+)\*/ },
-      { type: 'link', regex: /\[([^\]]+)\]\(([^)]+)\)/ },
-      { type: 'task', regex: /#(task-\d+)\b/ },
-      { type: 'user', regex: new RegExp(userRegexStr, 'i') }];
+        { type: 'bold', regex: /\*\*([^*]+)\*\*/ },
+        { type: 'italic', regex: /\*([^*]+)\*/ },
+        { type: 'link', regex: /\[([^\]]+)\]\(([^)]+)\)/ },
+        { type: 'task', regex: /#(task-\d+)\b/ },
+        { type: 'user', regex: userRegex }
+      ];
+
 
       let closestIndex = -1;
       let match = null;
@@ -147,7 +151,7 @@ export default function DocPreview({
     }
 
     return nodes;
-  };
+  }, [userRegex, workItems, people, setHoveredTask]);
 
   const parseMarkdown = (text) => {
     if (!text || !text.trim()) {

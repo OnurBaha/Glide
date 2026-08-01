@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import {
-  FolderKanban, ChevronLeft, ChevronRight } from
-'lucide-react';
+import { FolderKanban, ChevronLeft, ChevronRight } from 'lucide-react';
 import WorkItemCard from './WorkItemCard';
+import { statuses as defaultStatuses } from '../../utils/workItemUtils';
 
 export default function WorkItemKanban({
   sortedItems = [],
+  workItems = [],
   selectedItemIds = [],
   draggedOverColumn,
   onSelectItem,
@@ -22,6 +22,9 @@ export default function WorkItemKanban({
 }) {
   const [columnPages, setColumnPages] = useState({});
   const ITEMS_PER_PAGE = 10;
+
+  const itemsToRender = workItems.length > 0 ? workItems : sortedItems;
+  const columnsToRender = kanbanColumns && kanbanColumns.length > 0 ? kanbanColumns : defaultStatuses;
 
   const handleColDragStart = (e, index) => {
     e.dataTransfer.setData('colIndex', index.toString());
@@ -57,10 +60,10 @@ export default function WorkItemKanban({
   return (
     <div
       className="grid gap-6 w-full items-stretch overflow-x-auto pb-6 text-left"
-      style={{ gridTemplateColumns: `repeat(${kanbanColumns.length || 3}, minmax(380px, 1fr))` }}>
+      style={{ gridTemplateColumns: `repeat(${columnsToRender.length || 5}, minmax(320px, 1fr))` }}>
       
-      {kanbanColumns.map((col, index) => {
-        const colItems = sortedItems.filter((item) => item.status === col.id);
+      {columnsToRender.map((col, index) => {
+        const colItems = itemsToRender.filter((item) => item.status === col.id);
         const isDraggedOver = draggedOverColumn === col.id;
 
         const totalPages = Math.max(1, Math.ceil(colItems.length / ITEMS_PER_PAGE));
