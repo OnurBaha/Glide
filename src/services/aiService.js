@@ -49,10 +49,10 @@ async function executeRequest(args) {
   }
 }
 
-async function executeRequestInternal({ messages, stream = false, onChunk, onDone, onError, max_tokens, temperature }) {
-  const token = aiConfig.huggingFaceToken || import.meta.env.VITE_HF_TOKEN;
-  const apiUrl = aiConfig.apiUrl || "https://router.huggingface.co/v1/chat/completions";
-  const models = aiConfig.models || ["Qwen/Qwen3-32B:groq"];
+async function executeRequestInternal({ messages, apiKey, stream = false, onChunk, onDone, onError, max_tokens, temperature }) {
+  const token = apiKey || aiConfig.openRouterKey || import.meta.env.VITE_OPENROUTER_KEY;
+  const apiUrl = aiConfig.apiUrl || "https://openrouter.ai/api/v1/chat/completions";
+  const models = aiConfig.models || ["google/gemini-2.0-flash-exp:free"];
 
   let lastError = null;
 
@@ -168,8 +168,8 @@ async function executeRequestInternal({ messages, stream = false, onChunk, onDon
   throw new Error(lastError?.message || "Tüm AI API bağlantıları başarısız oldu.");
 }
 
-export async function streamChatCompletion({ messages, onChunk, onDone, onError, max_tokens, temperature }) {
-  return executeRequest({ messages, stream: true, onChunk, onDone, onError, max_tokens, temperature });
+export async function streamChatCompletion({ messages, apiKey, onChunk, onDone, onError, max_tokens, temperature }) {
+  return executeRequest({ messages, apiKey, stream: true, onChunk, onDone, onError, max_tokens, temperature });
 }
 
 export async function generateTaskBreakdown({ prompt, projects, people }) {

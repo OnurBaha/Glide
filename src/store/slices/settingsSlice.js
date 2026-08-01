@@ -184,7 +184,7 @@ const settingsSlice = createSlice({
     { id: 'done', name: 'Tamamlandı', color: 'bg-green-100 text-green-800' }],
 
     labels: ['IOS APP', 'UI/UX', 'ANDROID', 'WEB', 'BACKEND', 'BUG', 'TASK'],
-    apiKey: 'pl_live_728f2da0bca1209fae48b8cd',
+    apiKey: '',
     workspaceName: 'Marmara Teknoloji Geliştirme Alanı',
     workspaceSlug: 'marmara-tech-hub',
     workspaceOrg: 'Marmara Tech Hub',

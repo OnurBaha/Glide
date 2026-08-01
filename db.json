@@ -2127,10 +2127,10 @@
         "name": "Tamamlandı",
         "color": "bg-emerald-100 text-emerald-800"
       }
-    ]
+    ],
+    "apiKey": ""
   },
   "reports": [],
-  "$schema": "./node_modules/json-server/schema.json",
   "automations": [
     {
       "id": "auto-p2-1",
@@ -2246,5 +2246,17 @@
       "active": true
     }
   ],
-  "aiInteractions": []
+  "aiInteractions": [
+    {
+      "id": "7gmYb37BLz8",
+      "userId": "u-1",
+      "projectId": "all",
+      "prompt": "Sıfırdan yeni bir proje başlatmak istiyorum. Bana proje adı, 3 adet modül (epic), 2 adet sprint ve bunlara bağlı görevleri içeren detaylı bir proje başlangıç yol haritası kurgula.",
+      "response": "# 🚀 Yeni Proje Başlangıç Yol Haritası\n\nMevcut workspace'inizdeki projeler incelendiğinde, bir **iç operasyon/verimlilik** odaklı proje eksikliği görülüyor. Buna uygun bir öneri:\n\n---\n\n## 📌 Proje Adı: **Glide İç Operasyon Dijitalleşme Projesi**\n\n---\n\n## 📦 Modüller (Epic'ler)\n\n| # | Modül Adı | Amaç |\n|---|-----------|-------|\n| 1 | **Süreç Otomasyonu** | Manuel iş akışlarının dijitalleştirilmesi |\n| 2 | **Raporlama & Analitik Paneli** | Gerçek zamanlı KPI takip sistemi |\n| 3 | **Ekip İletişim Altyapısı** | Bildirim ve iç iletişim entegrasyonu |\n\n---\n\n## 🏃 Sprint Planı\n\n### 🟢 Sprint 1 — \"Temel Altyapı\" *(2 Hafta)*\n\n| Görev | Modül | Öncelik |\n|-------|-------|---------|\n| Mevcut iş süreçlerinin haritalanması | Süreç Otomasyonu | 🔴 HIGH |\n| Otomasyon araç seçimi ve PoC çalışması | Süreç Otomasyonu | 🔴 HIGH |\n| Dashboard wireframe tasarımı | Raporlama & Analitik | 🟡 MEDIUM |\n| KPI metriklerinin belirlenmesi | Raporlama & Analitik | 🔴 HIGH |\n| İletişim kanalları ihtiyaç analizi | Ekip İletişim | 🟡 MEDIUM |\n\n### 🔵 Sprint 2 — \"Geliştirme & Entegrasyon\" *(2 Hafta)*\n\n| Görev | Modül | Öncelik |\n|-------|-------|---------|\n| İlk 3 sürecin otomasyon geliştirmesi | Süreç Otomasyonu | 🔴 HIGH |\n| Analitik panel backend API geliştirme | Raporlama & Analitik | 🔴 HIGH |\n| Dashboard frontend arayüz kodlaması | Raporlama & Analitik | 🟡 MEDIUM |\n| Slack/Teams bildirim entegrasyonu | Ekip İletişim | 🟡 MEDIUM |\n| UAT testleri ve geri bildirim toplama | Tümü | 🔴 HIGH |\n\n---\n\n## 📊 Özet\n\n> **3 Modül → 2 Sprint → 10 Görev → 4 Haftalık Yol Haritası**\n\nBu yapı, workspace'inizdeki **\"Marmara Co-Working\"** gibi henüz boş duran projelere de şablon ol",
+      "actionType": "chat",
+      "accepted": true,
+      "createdAt": "2026-08-01T00:34:11.462Z"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
 }

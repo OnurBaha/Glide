@@ -27,6 +27,7 @@ export default function AIAssistantView() {
 
   const activeRole = useSelector((state) => state.auth.activeRole);
   const currentUser = useSelector((state) => state.auth.currentUser);
+  const apiKey = useSelector((state) => state.settings?.apiKey);
   const rawProjects = useSelector((state) => state.projects?.list) || [];
 
   const projects = rawProjects.filter((p) => {
@@ -136,6 +137,7 @@ Cevabın sonuna ekle: "*Bu cevap hatalı olabilir, kaydetmeden önce kontrol edi
 
     streamChatCompletion({
       messages,
+      apiKey,
       onChunk: (chunk) => {
         accumulatedResponse += chunk;
 
