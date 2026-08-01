@@ -2,10 +2,13 @@
 export const aiConfig = {
   openRouterKey: "",
   models: [
-  "google/gemini-2.0-flash-exp:free",
-  "meta-llama/llama-3.3-70b-instruct:free",
-  "qwen/qwen-2.5-72b-instruct:free",
-  "openrouter/auto"],
+    "nvidia/nemotron-nano-9b-v2:free", // Extremely fast
+    "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free", // Fast reasoning model (shows thought process)
+    "poolside/laguna-xs-2.1:free", // Very fast
+    "cohere/north-mini-code:free",
+    "google/gemma-4-26b-a4b-it:free",
+    "openrouter/free"
+  ],
 
   timeout: 15000,
   apiUrl: "https://openrouter.ai/api/v1/chat/completions",

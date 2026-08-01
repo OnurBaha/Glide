@@ -50,7 +50,11 @@ async function executeRequest(args) {
 }
 
 async function executeRequestInternal({ messages, apiKey, stream = false, onChunk, onDone, onError, max_tokens, temperature }) {
-  const token = apiKey || aiConfig.openRouterKey || import.meta.env.VITE_OPENROUTER_KEY;
+  let token = apiKey || aiConfig.openRouterKey || import.meta.env.VITE_AI_API_KEY;
+  if (token) {
+    token = token.replace(/^["']|["']$/g, '');
+  }
+  console.log("USING TOKEN (First 10 chars):", token ? token.substring(0, 10) : "none");
   const apiUrl = aiConfig.apiUrl || "https://openrouter.ai/api/v1/chat/completions";
   const models = aiConfig.models || ["google/gemini-2.0-flash-exp:free"];
 
@@ -71,7 +75,7 @@ async function executeRequestInternal({ messages, apiKey, stream = false, onChun
           model: model,
           messages: messages,
           stream: stream,
-          max_tokens: max_tokens || (stream ? 800 : 1000),
+          max_tokens: max_tokens || (stream ? 4096 : 4096),
           temperature: temperature !== undefined ? temperature : stream ? 0.7 : 0.3
         })
       });
@@ -155,6 +159,10 @@ async function executeRequestInternal({ messages, apiKey, stream = false, onChun
         return content;
       }
     } catch (err) {
+      if (err.message && err.message.includes("401")) {
+        console.error(`API Key is invalid or unauthorized (401). Aborting all models.`);
+        throw err;
+      }
       if (err.message && (err.message.includes("429") || err.message.includes("rate-limited"))) {
         console.warn(`Model ${model} is temporarily rate-limited (429). Failover to next fallback model...`);
       } else {

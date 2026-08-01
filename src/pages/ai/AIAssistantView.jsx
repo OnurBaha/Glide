@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchAiInteractions, addAiInteractionAsync, addLocalUserMessage, startAiStreamMessage, updateCurrentAiMessageText, clearChatHistory, loadHistoryInteraction } from '../../store/slices/aiSlice';
-import { fetchCycles } from '../../store/slices/cyclesSlice';
-import { fetchModules } from '../../store/slices/modulesSlice';
+import { fetchCycles, createCycle } from '../../store/slices/cyclesSlice';
+import { fetchModules, createModule } from '../../store/slices/modulesSlice';
 import { createWorkItem, fetchWorkItems } from '../../store/slices/workItemsSlice';
-import { fetchProjects } from '../../store/slices/projectsSlice';
+import { fetchProjects, createProject } from '../../store/slices/projectsSlice';
 import { fetchPeople } from '../../store/slices/peopleSlice';
 import { Sparkles } from 'lucide-react';
 import AiChatInterface from '../../components/ai/AiChatInterface';
@@ -108,7 +108,7 @@ Yalnızca şu konularda yardımcı olabilirsin: Projects, Work Items, Modules, C
 Bu konular dışındaki her soruya yalnızca şu cevabı ver:
 "Ben yalnızca proje yönetimi ile ilgili yardımcı olabilirim."
 
-ÖZEL KURAL (GÖREV OLUŞTURMA): Kullanıcı senden yeni bir görev (work item) oluşturmanı veya eklemeni isterse, metin cevabı YERİNE sadece aşağıdaki formatta bir JSON döndür. Asla başka bir açıklama veya markdown ekleme:
+ÖZEL KURAL (GÖREV OLUŞTURMA): Kullanıcı senden yeni bir görev (work item) oluşturmanı veya eklemeni isterse, SADECE JSON KODU VERME! Önce normal bir insan, bir proje yöneticisi gibi açıklayıcı, sohbet havasında (ChatGPT gibi) bir metin yaz. Neden bu görevleri önerdiğini, ne işe yarayacaklarını açıkla. DAHA SONRA cevabının EN ALTINA aşağıdaki formatta bir JSON ekle. Kullanıcı arayüzü bu JSON'u otomatik yakalayacaktır:
 \`\`\`json
 {
   "type": "CREATE_TASK",
@@ -117,10 +117,31 @@ Bu konular dışındaki her soruya yalnızca şu cevabı ver:
   "priority": "HIGH"
 }
 \`\`\`
+(Birden fazla görev önereceksen bu objeleri bir dizi (array) içine koyabilirsin: [ { "type": "CREATE_TASK"... }, ... ])
+
+ÖZEL KURAL (SIFIRDAN PROJE KURGULAMA): Kullanıcı senden yeni bir proje planı, yol haritası vb. isterse SADECE JSON KODU VERME! Önce projenin çok güzel, motive edici ve detaylı bir özetini, ne gibi değerler katacağını anlatan normal bir sohbet metni yaz. DAHA SONRA cevabının EN ALTINA aşağıdaki formatta bir JSON ekle:
+\`\`\`json
+{
+  "type": "CREATE_PROJECT_PLAN",
+  "project": {
+    "name": "Önerilen Proje Adı",
+    "description": "Projenin detaylı hedefi ve açıklaması",
+    "modules": [
+      { "name": "Modül 1", "description": "Modül açıklaması" }
+    ],
+    "cycles": [
+      { "name": "Sprint 1", "durationDays": 14 }
+    ],
+    "workItems": [
+      { "title": "Görev 1", "description": "Görev açıklaması", "priority": "HIGH", "moduleIndex": 0, "cycleIndex": 0 }
+    ]
+  }
+}
+\`\`\`
 
 Kapsam: ${focusInstructions}
 Veriler: ${dataContext}
-Cevabını KESİNLİKLE Türkçe olarak ver. Asla İngilizce veya başka bir dilde yanıt yazma. Kısaca açıkla (maks. 250 kelime).
+Cevabını KESİNLİKLE Türkçe olarak ver. Asla İngilizce veya başka bir dilde yanıt yazma. İç düşünme sürecin (reasoning/think) dahi tamamen TÜRKÇE olmalıdır. 
 Cevabın sonuna ekle: "*Bu cevap hatalı olabilir, kaydetmeden önce kontrol edin.*"`;
 
     const messageHistory = chatMessages.slice(-6).map((msg) => ({
@@ -214,8 +235,73 @@ Cevabın sonuna ekle: "*Bu cevap hatalı olabilir, kaydetmeden önce kontrol edi
     }));
 
     setToast({ message: 'Görev başarıyla eklendi!', type: 'success' });
-
     dispatch(updateCurrentAiMessageText("Görev başarıyla eklendi ve projeye dâhil edildi. Başka nasıl yardımcı olabilirim?"));
+  };
+
+  const handleApproveProjectPlan = async (planData) => {
+    setLoading(true);
+    try {
+      let targetProjectId = selectedProjId;
+      const p = planData.project;
+      
+      if (selectedProjId === 'all') {
+        const projRes = await dispatch(createProject({
+          name: p.name,
+          desc: p.description,
+          key: p.name.substring(0, 3).toUpperCase(),
+          ownerId: currentUser?.id,
+        })).unwrap();
+        targetProjectId = projRes.id;
+      }
+
+      const moduleMap = {};
+      if (p.modules) {
+        for (const [idx, m] of p.modules.entries()) {
+          const res = await dispatch(createModule({
+            name: m.name,
+            desc: m.description,
+            projectId: targetProjectId,
+            status: 'planned'
+          })).unwrap();
+          moduleMap[idx] = res.id;
+        }
+      }
+
+      const cycleMap = {};
+      if (p.cycles) {
+        for (const [idx, c] of p.cycles.entries()) {
+          const res = await dispatch(createCycle({
+            name: c.name,
+            projectId: targetProjectId,
+            startDate: new Date().toISOString(),
+            endDate: new Date(Date.now() + (c.durationDays * 86400000)).toISOString()
+          })).unwrap();
+          cycleMap[idx] = res.id;
+        }
+      }
+
+      if (p.workItems) {
+        for (const t of p.workItems) {
+          await dispatch(createWorkItem({
+            title: t.title,
+            desc: t.description,
+            projectId: targetProjectId,
+            priority: t.priority || 'MEDIUM',
+            moduleId: t.moduleIndex !== undefined ? moduleMap[t.moduleIndex] : undefined,
+            cycleId: t.cycleIndex !== undefined ? cycleMap[t.cycleIndex] : undefined,
+            status: 'todo',
+            assigneeId: currentUser?.id
+          }));
+        }
+      }
+
+      setToast({ message: 'Proje, modüller, döngüler ve iş ögeleri başarıyla oluşturuldu!', type: 'success' });
+      dispatch(updateCurrentAiMessageText("Sihirli kurgulama tamamlandı! Tüm modüller, sprintler ve görevler ilgili yerlerde oluşturuldu. Başka ne yapalım?"));
+    } catch (err) {
+      setToast({ message: 'Proje oluşturulurken bir hata oluştu.', type: 'error' });
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -284,7 +370,9 @@ Cevabın sonuna ekle: "*Bu cevap hatalı olabilir, kaydetmeden önce kontrol edi
             onSaveOutput={handleSaveOutput}
             selectedProjName={selectedProjId === 'all' ? 'Tüm Workspace' : projects.find((p) => p.id === selectedProjId)?.name}
             onLoadHistoryItem={handleLoadHistoryItem}
-            onApproveTask={handleApproveTask} />
+            onApproveTask={handleApproveTask}
+            onApproveProjectPlan={handleApproveProjectPlan}
+            onClearChat={() => dispatch(clearChatHistory())} />
 
         </div>
       </div>

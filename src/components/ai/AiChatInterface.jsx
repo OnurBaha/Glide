@@ -21,22 +21,57 @@ const TypewriterText = ({ text, speed = 30 }) => {
   return <span>{displayedText}</span>;
 };
 
+const extractJsonBlock = (text) => {
+  const match = text.match(/```(?:json)?\s*([\s\S]*?)```/);
+  if (match) return match[1];
+  const rawMatch = text.match(/(\{\s*"type"\s*:\s*"(?:CREATE_TASK|CREATE_PROJECT_PLAN)"[\s\S]*\})/);
+  if (rawMatch) return rawMatch[1];
+  // Check for array of tasks
+  const arrayMatch = text.match(/(\[\s*\{\s*"type"\s*:\s*"CREATE_TASK"[\s\S]*\])/);
+  if (arrayMatch) return arrayMatch[1];
+  return null;
+};
+
 const safeParseTask = (text) => {
   try {
-    let clean = text.trim();
-    if (clean.startsWith('```json')) clean = clean.substring(7);
-    if (clean.startsWith('```')) clean = clean.substring(3);
-    if (clean.endsWith('```')) clean = clean.substring(0, clean.length - 3);
-    clean = clean.trim();
-    const parsed = JSON.parse(clean);
+    const jsonStr = extractJsonBlock(text);
+    if (!jsonStr) return null;
+    const parsed = JSON.parse(jsonStr.trim());
     if (parsed && parsed.type === 'CREATE_TASK') return parsed;
+    if (Array.isArray(parsed) && parsed[0]?.type === 'CREATE_TASK') return parsed[0];
+  } catch (e) {}
+  return null;
+};
+
+const safeParseProjectPlan = (text) => {
+  try {
+    const jsonStr = extractJsonBlock(text);
+    if (!jsonStr) return null;
+    const parsed = JSON.parse(jsonStr.trim());
+    if (parsed && parsed.type === 'CREATE_PROJECT_PLAN' && parsed.project) return parsed;
   } catch (e) {}
   return null;
 };
 
 const renderMarkdown = (text) => {
   if (!text) return null;
-  const lines = text.split("\n");
+  
+  let cleanText = text;
+
+  // Make reasoning models' <think> tags beautiful
+  cleanText = cleanText.replace(/<think>\n?/gi, '### 🧠 Düşünme Süreci\n');
+  cleanText = cleanText.replace(/<\/think>\n?/gi, '\n### 💡 Yanıt\n');
+
+  // Strip out completed and incomplete JSON blocks from the text to be rendered
+  cleanText = cleanText.replace(/```(?:json)?\s*[\s\S]*?```/gi, '');
+  cleanText = cleanText.replace(/```(?:json)?\s*[\s\S]*$/gi, '');
+  
+  cleanText = cleanText.replace(/\{\s*"type"\s*:\s*"(?:CREATE_TASK|CREATE_PROJECT_PLAN)"[\s\S]*\}/gi, '');
+  cleanText = cleanText.replace(/\[\s*\{\s*"type"\s*:\s*"CREATE_TASK"[\s\S]*\]/gi, '');
+  
+  if (!cleanText.trim()) return null; // If it was ONLY JSON, don't render empty space
+
+  const lines = cleanText.split("\n");
 
   return lines.map((line, i) => {
     const trimmed = line.trim();
@@ -77,10 +112,19 @@ export default function AiChatInterface({
   onSaveOutput,
   selectedProjName = 'Tüm Workspace',
   onLoadHistoryItem,
-  onApproveTask
+  onApproveTask,
+  onApproveProjectPlan,
+  onClearChat
 }) {
   const [showSaved, setShowSaved] = useState(false);
+  const [showSuggestions, setShowSuggestions] = useState(chatMessages.length <= 1);
+  const [actedMessages, setActedMessages] = useState({});
+  const [confirmMessages, setConfirmMessages] = useState({});
   const containerRef = useRef(null);
+
+  useEffect(() => {
+    if (chatMessages.length > 1) setShowSuggestions(false);
+  }, [chatMessages.length]);
 
   const scrollToBottom = () => {
     if (containerRef.current) {
@@ -115,8 +159,8 @@ export default function AiChatInterface({
     label: "Yapay Zeka ile Görev Öner",
     desc: "Projeye otomatik eklenebilecek yeni görev önerileri üretir.",
     text: selectedProjName === 'Tüm Workspace' ?
-    "Mevcut projelere eklenebilecek yeni, detaylı 3 adet iş öğesi (JSON formatında CREATE_TASK) öner." :
-    `"${selectedProjName}" projesine eklenebilecek yeni, detaylı 3 adet iş öğesi (JSON formatında CREATE_TASK) öner.`,
+    "Mevcut projelere eklenebilecek yeni, detaylı 3 adet iş öğesi (görev) öner." :
+    `"${selectedProjName}" projesine eklenebilecek yeni, detaylı 3 adet iş öğesi (görev) öner.`,
     icon: "✨"
   },
   {
@@ -147,7 +191,7 @@ export default function AiChatInterface({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 w-full font-sans text-left items-stretch">
       <div className="lg:col-span-9 flex flex-col h-full">
-        <div className="premium-card flex flex-col h-[580px] overflow-hidden justify-between relative p-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xl rounded-3xl">
+        <div className="premium-card flex flex-col h-[75vh] min-h-[600px] max-h-[850px] overflow-hidden justify-between relative p-5 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-xl rounded-3xl">
           <div className="flex justify-between items-center pb-3 border-b border-slate-100 dark:border-slate-800 mb-4">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-full bg-indigo-500/10 dark:bg-indigo-500/20 flex items-center justify-center">
@@ -158,11 +202,18 @@ export default function AiChatInterface({
                 <span className="text-[10px] text-slate-400">Aktif kapsam: {selectedProjName}</span>
               </div>
             </div>
-            {isLoading &&
-            <span className="text-[9px] font-bold px-2 py-0.5 bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 rounded-full animate-pulse border border-indigo-100 dark:border-indigo-500/20">
-                AI Düşünüyor...
-              </span>
-            }
+            {onClearChat && (
+              <button 
+                type="button"
+                onClick={() => {
+                  setActedMessages({});
+                  setConfirmMessages({});
+                  onClearChat();
+                }}
+                className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-[10px] font-bold rounded-lg border border-slate-200 dark:border-slate-700 transition-all cursor-pointer">
+                🧹 Yeni Sohbet
+              </button>
+            )}
           </div>
 
           <div
@@ -182,7 +233,7 @@ export default function AiChatInterface({
                       <Sparkles size={14} className="text-white animate-pulse" />
                     </div>
                   }
-                  <div className={`flex flex-col max-w-[80%] ${isUser ? 'items-end' : 'items-start'}`}>
+                  <div className={`flex flex-col max-w-[95%] ${isUser ? 'items-end' : 'items-start'}`}>
                     <div className={`p-4 rounded-2xl text-xs leading-relaxed shadow-3xs transition-all ${
                     isUser ?
                     'bg-gradient-to-tr from-indigo-500 to-indigo-600 dark:from-indigo-600 dark:to-indigo-700 text-white rounded-tr-none' :
@@ -195,45 +246,205 @@ export default function AiChatInterface({
                       <div className="font-medium"><TypewriterText text={msg.text} /></div> :
 
                       (() => {
+                        let conversationalText = msg.text;
+                        // Hızlı regex ile json kısımlarını temizleyelim ki karta dönüştürüldüğünde ekranda kalmasın
+                        conversationalText = conversationalText.replace(/```(?:json)?[\s\S]*?```/gi, '');
+                        conversationalText = conversationalText.replace(/```(?:json)?[\s\S]*/gi, '');
+                        conversationalText = conversationalText.replace(/\{\s*"type"\s*:\s*"(?:CREATE_TASK|CREATE_PROJECT_PLAN)"[\s\S]*\}/gi, '');
+                        conversationalText = conversationalText.replace(/\[\s*\{\s*"type"\s*:\s*"CREATE_TASK"[\s\S]*\]/gi, '');
+                        
                         const taskData = safeParseTask(msg.text);
                         if (taskData) {
                           return (
-                            <div className="border border-slate-200/80 dark:border-slate-700 rounded-2xl p-4 bg-white dark:bg-slate-900 mt-1 shadow-md w-full min-w-[280px]">
-                                  <div className="text-[10px] font-black text-indigo-500 dark:text-indigo-400 uppercase tracking-widest mb-2 flex items-center gap-1.5">
-                                    <Sparkles size={12} className="animate-spin-slow" /> Yeni Görev Önerisi
-                                  </div>
-                                  <div className="font-extrabold text-slate-800 dark:text-slate-100 text-sm mb-1.5">{taskData.title}</div>
-                                  <div className="text-slate-600 dark:text-slate-350 text-xs mb-4 whitespace-pre-wrap leading-relaxed">{taskData.description}</div>
-                                  <div className="flex gap-2">
-                                    <span className="px-2.5 py-0.5 bg-slate-50 dark:bg-slate-800 text-slate-650 dark:text-slate-300 rounded-lg text-[9px] font-black border border-slate-200/60 dark:border-slate-700/60">
-                                      Öncelik: {taskData.priority || 'MEDIUM'}
-                                    </span>
-                                  </div>
-                                  <div className="mt-4 flex gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
-                                    <button
-                                  type="button"
-                                  onClick={() => onApproveTask && onApproveTask(taskData)}
-                                  className="flex-1 py-2 bg-emerald-500 hover:bg-emerald-600 text-white hover:scale-105 text-[10px] font-black rounded-xl flex items-center justify-center gap-1 transition-all shadow-sm">
-                                  
-                                      <Check size={12} /> Onayla
-                                    </button>
-                                    <button
-                                  type="button"
-                                  onClick={() => onSaveOutput("Görev oluşturma reddedildi.")}
-                                  className="flex-1 py-2 bg-rose-50 text-rose-600 hover:bg-rose-100 text-[10px] font-black rounded-xl border border-rose-100 flex items-center justify-center gap-1 transition-all">
-                                  
-                                      <X size={12} /> Reddet
-                                    </button>
-                                  </div>
-                                </div>);
-
+                            <div className="flex flex-col gap-3 w-full">
+                              {conversationalText.trim() && <div>{renderMarkdown(conversationalText)}</div>}
+                              <div className="border border-slate-200/80 dark:border-slate-700 rounded-2xl p-4 bg-white dark:bg-slate-900 mt-1 shadow-md w-full min-w-[280px]">
+                                <div className="text-[10px] font-black text-indigo-500 dark:text-indigo-400 uppercase tracking-widest mb-2 flex items-center gap-1.5">
+                                  <Sparkles size={12} className="animate-spin-slow" /> Yeni Görev Önerisi
+                                </div>
+                                <div className="font-extrabold text-slate-800 dark:text-slate-100 text-sm mb-1.5">{taskData.title}</div>
+                                <div className="text-slate-600 dark:text-slate-350 text-xs mb-4 whitespace-pre-wrap leading-relaxed">{taskData.description}</div>
+                                <div className="flex gap-2">
+                                  <span className="px-2.5 py-0.5 bg-slate-50 dark:bg-slate-800 text-slate-650 dark:text-slate-300 rounded-lg text-[9px] font-black border border-slate-200/60 dark:border-slate-700/60">
+                                    Öncelik: {taskData.priority || 'MEDIUM'}
+                                  </span>
+                                </div>
+                                <div className="mt-4 flex gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+                                  {actedMessages[i] ? (
+                                    <div className={`flex-1 py-1.5 text-[10px] font-black rounded-lg border flex items-center justify-center gap-1 ${actedMessages[i] === 'approved' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-rose-50 text-rose-600 border-rose-100'}`}>
+                                      {actedMessages[i] === 'approved' ? <><Check size={12} /> Görev Onaylandı</> : <><X size={12} /> İptal Edildi</>}
+                                    </div>
+                                  ) : confirmMessages[i] ? (
+                                    <div className="flex-1 flex items-center justify-between gap-2 bg-slate-50 dark:bg-slate-800/50 p-1.5 rounded-xl border border-slate-200 dark:border-slate-700">
+                                      <span className="text-[10px] font-bold text-slate-600 dark:text-slate-400 px-2">Emin misiniz?</span>
+                                      <div className="flex gap-1">
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            onApproveTask && onApproveTask(taskData);
+                                            setActedMessages(prev => ({...prev, [i]: 'approved'}));
+                                            setConfirmMessages(prev => { const newC = {...prev}; delete newC[i]; return newC; });
+                                          }}
+                                          className="px-3 py-1.5 bg-emerald-500 hover:bg-emerald-600 text-white text-[10px] font-black rounded-lg flex items-center justify-center transition-all shadow-sm">
+                                          Evet, Onayla
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            setActedMessages(prev => ({...prev, [i]: 'rejected'}));
+                                            setConfirmMessages(prev => { const newC = {...prev}; delete newC[i]; return newC; });
+                                          }}
+                                          className="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-100 text-[10px] font-black rounded-lg flex items-center justify-center transition-all">
+                                          Vazgeç
+                                        </button>
+                                      </div>
+                                    </div>
+                                  ) : (
+                                    <>
+                                      <button
+                                        type="button"
+                                        onClick={() => setConfirmMessages(prev => ({...prev, [i]: 'approve_task'}))}
+                                        className="flex-1 py-2 bg-emerald-500 hover:bg-emerald-600 text-white hover:scale-105 text-[10px] font-black rounded-xl flex items-center justify-center gap-1 transition-all shadow-sm">
+                                        <Check size={12} /> Onayla
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => setConfirmMessages(prev => ({...prev, [i]: 'reject_task'}))}
+                                        className="flex-1 py-2 bg-rose-50 text-rose-600 hover:bg-rose-100 text-[10px] font-black rounded-xl border border-rose-100 flex items-center justify-center gap-1 transition-all">
+                                        <X size={12} /> Reddet
+                                      </button>
+                                    </>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                          );
                         }
+
+                        const planData = safeParseProjectPlan(msg.text);
+                        if (planData && planData.project) {
+                          return (
+                            <div className="flex flex-col gap-3 w-full">
+                              {conversationalText.trim() && <div>{renderMarkdown(conversationalText)}</div>}
+                              <div className="border border-slate-200/80 dark:border-slate-700 rounded-2xl p-4 bg-white dark:bg-slate-900 mt-1 shadow-md w-full min-w-[280px]">
+                              <div className="text-[10px] font-black text-indigo-500 dark:text-indigo-400 uppercase tracking-widest mb-2 flex items-center gap-1.5">
+                                <Sparkles size={12} className="animate-spin-slow" /> Proje Yol Haritası Önerisi
+                              </div>
+                              <div className="font-extrabold text-slate-800 dark:text-slate-100 text-sm mb-1.5">{planData.project.name}</div>
+                              <div className="text-slate-600 dark:text-slate-350 text-xs mb-3 leading-relaxed">{planData.project.description}</div>
+                              
+                              <div className="grid grid-cols-3 gap-2 mb-4">
+                                <div className="bg-slate-50 dark:bg-slate-800 rounded-lg p-2 text-center border border-slate-200/60 dark:border-slate-700/60">
+                                  <div className="text-[14px] font-black text-indigo-600 dark:text-indigo-400">{planData.project.modules?.length || 0}</div>
+                                  <div className="text-[8px] font-bold text-slate-500 uppercase">Modül</div>
+                                </div>
+                                <div className="bg-slate-50 dark:bg-slate-800 rounded-lg p-2 text-center border border-slate-200/60 dark:border-slate-700/60">
+                                  <div className="text-[14px] font-black text-emerald-600 dark:text-emerald-400">{planData.project.cycles?.length || 0}</div>
+                                  <div className="text-[8px] font-bold text-slate-500 uppercase">Sprint</div>
+                                </div>
+                                <div className="bg-slate-50 dark:bg-slate-800 rounded-lg p-2 text-center border border-slate-200/60 dark:border-slate-700/60">
+                                  <div className="text-[14px] font-black text-amber-600 dark:text-amber-400">{planData.project.workItems?.length || 0}</div>
+                                  <div className="text-[8px] font-bold text-slate-500 uppercase">Görev</div>
+                                </div>
+                              </div>
+
+                              {planData.project.workItems && planData.project.workItems.length > 0 && (
+                                <div className="mb-4 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-200/50 dark:border-slate-700/50 overflow-hidden">
+                                  <div className="text-[9px] font-black uppercase text-slate-500 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 border-b border-slate-200/50 dark:border-slate-700/50 flex justify-between">
+                                    <span>Planlanan Görevler</span>
+                                    <span>{planData.project.workItems.length} Adet</span>
+                                  </div>
+                                  <div className="max-h-[140px] overflow-y-auto p-2 space-y-1.5 scrollbar-thin">
+                                    {planData.project.workItems.map((item, idx) => (
+                                      <div key={idx} className="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-700/50 rounded-lg p-2 text-left shadow-3xs">
+                                        <div className="text-[10px] font-bold text-slate-800 dark:text-slate-200 truncate">{item.title}</div>
+                                        {item.description && <div className="text-[9px] text-slate-500 line-clamp-2 mt-0.5">{item.description}</div>}
+                                      </div>
+                                    ))}
+                                  </div>
+                                </div>
+                              )}
+
+                              <div className="mt-4 flex gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+                                  {actedMessages[i] ? (
+                                    <div className={`flex-1 py-1.5 text-[10px] font-black rounded-lg border flex items-center justify-center gap-1 ${actedMessages[i] === 'approved' ? 'bg-indigo-50 text-indigo-600 border-indigo-100' : 'bg-rose-50 text-rose-600 border-rose-100'}`}>
+                                      {actedMessages[i] === 'approved' ? <><Check size={12} /> Plan Onaylandı</> : <><X size={12} /> Plan İptal Edildi</>}
+                                    </div>
+                                  ) : confirmMessages[i] ? (
+                                    <div className="flex-1 flex items-center justify-between gap-2 bg-slate-50 dark:bg-slate-800/50 p-1.5 rounded-xl border border-slate-200 dark:border-slate-700">
+                                      <span className="text-[10px] font-bold text-slate-600 dark:text-slate-400 px-2">Planı başlatmaya emin misiniz?</span>
+                                      <div className="flex gap-1">
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            onApproveProjectPlan && onApproveProjectPlan(planData);
+                                            setActedMessages(prev => ({...prev, [i]: 'approved'}));
+                                            setConfirmMessages(prev => { const newC = {...prev}; delete newC[i]; return newC; });
+                                          }}
+                                          className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-black rounded-lg flex items-center justify-center transition-all shadow-sm">
+                                          Evet, Başlat
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            setActedMessages(prev => ({...prev, [i]: 'rejected'}));
+                                            setConfirmMessages(prev => { const newC = {...prev}; delete newC[i]; return newC; });
+                                          }}
+                                          className="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-100 text-[10px] font-black rounded-lg flex items-center justify-center transition-all">
+                                          Vazgeç
+                                        </button>
+                                      </div>
+                                    </div>
+                                  ) : (
+                                    <>
+                                      <button
+                                        type="button"
+                                        onClick={() => setConfirmMessages(prev => ({...prev, [i]: 'approve_plan'}))}
+                                        className="flex-1 py-2 bg-indigo-600 hover:bg-indigo-700 text-white hover:scale-105 text-[10px] font-black rounded-xl flex items-center justify-center gap-1 transition-all shadow-sm">
+                                        <Check size={12} /> Planı Onayla ve Başlat
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => setConfirmMessages(prev => ({...prev, [i]: 'reject_plan'}))}
+                                        className="flex-1 py-2 bg-rose-50 text-rose-600 hover:bg-rose-100 text-[10px] font-black rounded-xl border border-rose-100 flex items-center justify-center gap-1 transition-all">
+                                        <X size={12} /> İptal Et
+                                      </button>
+                                    </>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        }
+
+                        const hasJson = /```(?:json)?/i.test(msg.text) || /\{\s*"type"\s*:\s*"(?:CREATE_TASK|CREATE_PROJECT_PLAN)"/i.test(msg.text);
+                        if (hasJson && !planData && !taskData) {
+                          return (
+                            <div className="flex flex-col gap-3 w-full">
+                              {conversationalText.trim() && <div>{renderMarkdown(conversationalText)}</div>}
+                              
+                              {isLoading ? (
+                                <div className="border border-indigo-200/50 dark:border-indigo-500/30 rounded-2xl p-4 bg-indigo-50/30 dark:bg-indigo-900/10 mt-1 flex items-center justify-center gap-3 w-full shadow-3xs">
+                                  <div className="w-4 h-4 rounded-full border-2 border-indigo-500/30 border-t-indigo-500 animate-spin"></div>
+                                  <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400">Veri oluşturuluyor, lütfen bekleyin...</span>
+                                </div>
+                              ) : (
+                                <div className="border border-rose-200/80 dark:border-rose-800/50 rounded-2xl p-4 bg-rose-50/50 dark:bg-rose-950/20 mt-1 flex flex-col items-center justify-center gap-2 w-full text-center shadow-3xs">
+                                  <span className="text-rose-500"><X size={20} /></span>
+                                  <span className="text-xs font-bold text-rose-600 dark:text-rose-400">Yapay Zeka planı oluştururken bir format hatası yaptı.</span>
+                                  <span className="text-[10px] text-rose-500/70">JSON çok uzun olduğu için yarım kesilmiş veya bozuk üretilmiş olabilir. Lütfen işlemi tekrarlayın.</span>
+                                </div>
+                              )}
+                            </div>
+                          );
+                        }
+
                         return renderMarkdown(msg.text);
                       })()
 
                       }
                     </div>
-                    {!isUser && msg.text && !msg.isInitial && !safeParseTask(msg.text) &&
+                    {!isUser && msg.text && !msg.isInitial && !safeParseTask(msg.text) && !safeParseProjectPlan(msg.text) &&
                     <div className="flex gap-2 mt-1.5 px-1 items-center">
                         <button
                         type="button"
@@ -280,23 +491,37 @@ export default function AiChatInterface({
           </div>
 
           <div className="mb-4 text-left border-t border-slate-100 dark:border-slate-800/50 pt-3">
-            <span className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest block mb-2.5 px-1">Önerilen Hızlı AI Eylemleri</span>
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
-              {suggestionChips.map((chip, idx) =>
-              <button
-                key={idx}
-                type="button"
-                onClick={() => setPromptInput(chip.text)}
-                className="p-2.5 text-left bg-slate-50/70 hover:bg-indigo-50/40 dark:bg-slate-800/30 dark:hover:bg-indigo-950/10 border border-slate-200/60 dark:border-slate-800 rounded-2xl transition-all duration-200 hover:scale-[1.02] flex items-start gap-2.5 shadow-3xs hover:shadow-xs group cursor-pointer">
-                
-                  <span className="text-base bg-white dark:bg-slate-800 p-1.5 rounded-xl border border-slate-200/50 dark:border-slate-700/50 group-hover:scale-110 transition-transform">{chip.icon}</span>
-                  <div className="min-w-0">
-                    <div className="text-[9px] font-black text-slate-800 dark:text-slate-200 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">{chip.label}</div>
-                    <div className="text-[8px] text-slate-450 dark:text-slate-500 leading-normal mt-0.5 line-clamp-2">{chip.desc}</div>
-                  </div>
-                </button>
-              )}
+            <div className="flex justify-between items-center mb-2.5 px-1">
+              <span className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">Önerilen Hızlı AI Eylemleri</span>
+              <button 
+                type="button" 
+                onClick={() => setShowSuggestions(!showSuggestions)}
+                className="text-[10px] font-bold text-indigo-500 hover:text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-500/10 px-2 py-1 rounded-lg transition-colors flex items-center gap-1">
+                {showSuggestions ? <><X size={10}/> Gizle</> : <><Plus size={10}/> Göster</>}
+              </button>
             </div>
+            
+            {showSuggestions && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
+                {suggestionChips.map((chip, idx) =>
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => {
+                    setPromptInput(chip.text);
+                    setShowSuggestions(false);
+                  }}
+                  className="p-2.5 text-left bg-slate-50/70 hover:bg-indigo-50/40 dark:bg-slate-800/30 dark:hover:bg-indigo-950/10 border border-slate-200/60 dark:border-slate-800 rounded-2xl transition-all duration-200 hover:scale-[1.02] flex items-start gap-2.5 shadow-3xs hover:shadow-xs group cursor-pointer">
+                  
+                    <span className="text-base bg-white dark:bg-slate-800 p-1.5 rounded-xl border border-slate-200/50 dark:border-slate-700/50 group-hover:scale-110 transition-transform">{chip.icon}</span>
+                    <div className="min-w-0">
+                      <div className="text-[9px] font-black text-slate-800 dark:text-slate-200 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">{chip.label}</div>
+                      <div className="text-[8px] text-slate-450 dark:text-slate-500 leading-normal mt-0.5 line-clamp-2">{chip.desc}</div>
+                    </div>
+                  </button>
+                )}
+              </div>
+            )}
           </div>
 
           <form onSubmit={onSendPrompt} className="flex gap-2.5">
