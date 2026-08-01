@@ -1,0 +1,20 @@
+export const ROUTES = {
+  HOME: '/',
+  LOGIN: '/giris',
+  DASHBOARD: '/panel',
+  MY_WORK: '/benim-islerim',
+  ACTIVITIES: '/aktiviteler',
+  PROJECTS: '/projeler',
+  PROJECT_DETAIL: '/projeler/:projectId',
+  WORK_ITEMS: '/is-ogeleri',
+  CYCLES: '/donguler',
+  MODULES: '/moduller',
+  DOCS: '/dokumanlar',
+  REQUESTS: '/talepler',
+  AI_ASSISTANT: '/yapay-zeka',
+  AUTOMATIONS: '/otomasyonlar',
+  PEOPLE: '/ekip',
+  REPORTS: '/raporlar',
+  SETTINGS: '/ayarlar',
+  PROFILE: '/profil'
+};
