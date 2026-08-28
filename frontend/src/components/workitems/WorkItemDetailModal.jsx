@@ -14,7 +14,6 @@ export default function WorkItemDetailModal({
   const people = useSelector((state) => state.people.list);
   const cycles = useSelector((state) => state.cycles.list);
   const modules = useSelector((state) => state.modules.list);
-  const currentUser = useSelector((state) => state.auth.currentUser);
 
   const [commentText, setCommentText] = useState('');
 

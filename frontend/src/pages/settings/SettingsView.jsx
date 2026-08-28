@@ -95,7 +95,7 @@ export default function SettingsView() {
         desc: ''
       });
     }
-  }, [selectedProjectId, projects]);
+  }, [selectedProj]);
 
   const [newStateName, setNewStateName] = useState('');
   const stateColors = [

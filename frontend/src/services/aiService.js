@@ -13,17 +13,12 @@ export function parseJsonContent(text) {
   cleanText = cleanText.trim();
   try {
     return JSON.parse(cleanText);
-  } catch (e) {
-    try {
-
-      let cleaned = cleanText.
-      replace(/,\s*([\]}])/g, '$1').
-      replace(/'([^']*)'\s*:/g, '"$1":').
-      replace(/:\s*'([^']*)'/g, ':"$1"');
-      return JSON.parse(cleaned);
-    } catch (e2) {
-      throw e2;
-    }
+  } catch (_e) {
+    const cleaned = cleanText
+      .replace(/,\s*([\]}])/g, '$1')
+      .replace(/'([^']*)'\s*:/g, '"$1":')
+      .replace(/:\s*'([^']*)'/g, ':"$1"');
+    return JSON.parse(cleaned);
   }
 }
 

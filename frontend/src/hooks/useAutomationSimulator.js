@@ -2,7 +2,7 @@ import { useState, useCallback } from 'react';
 import { useDispatch } from 'react-redux';
 import { toggleAutomationActive, deleteAutomationRule } from '../store/slices/automationsSlice';
 
-export function useAutomationSimulator(automations = []) {
+export function useAutomationSimulator() {
   const dispatch = useDispatch();
 
   const [simulationLogs, setSimulationLogs] = useState([]);

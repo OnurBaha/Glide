@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Send, History, Plus, Sparkles, User, Trash, BookmarkCheck, Check } from 'lucide-react';
+import { Send, History, Sparkles, User, Trash } from 'lucide-react';
 import { safeParseTask, safeParseProjectPlan } from '../../utils/aiParsers';
 import { renderMarkdownText } from '../../utils/markdownRenderer';
 import { SUGGESTION_CHIPS } from '../../constants/aiSuggestions';

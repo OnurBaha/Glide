@@ -3,11 +3,8 @@ import { FilePlus2, Send, AlertCircle, Paperclip } from 'lucide-react';
 import { useSelector } from 'react-redux';
 
 export default function CreateRequestForm({
-  requestType,
-  setRequestType,
   submitSuccess,
   targetProjectId,
-  setTargetProjectId,
   title,
   setTitle,
   desc,
@@ -18,8 +15,6 @@ export default function CreateRequestForm({
   setRequesterName,
   email,
   setRequesterEmail,
-  internalRequesterId,
-  setInternalRequesterId,
   errors = {},
   touched = {},
   onInputChange,

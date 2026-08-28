@@ -131,8 +131,8 @@ export default function Navbar() {
       icon: Users,
       links: [
       { label: 'Ekip Üyeleri', path: '/ekip', icon: Users },
-      { label: 'Roller & Yetkiler', path: '/ayarlar?tab=roles', icon: Settings },
-      { label: 'Ekip İş Yükü', path: '/ekip?tab=workload', icon: Users }]
+      { label: 'Roller & Yetkiler (RBAC)', path: '/ekip', icon: Settings },
+      { label: 'Ekip İş Yükü Raporu', path: '/raporlar?tab=workload', icon: BarChart3 }]
 
     },
     ai: {

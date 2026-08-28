@@ -20,7 +20,6 @@ export default function MyWorkView() {
   const dispatch = useDispatch();
 
   const currentUser = useSelector((state) => state.auth.currentUser);
-  const activeRole = useSelector((state) => state.auth.activeRole);
 
   const workItems = useSelector((state) => state.workItems?.list || []);
   const projects = useSelector((state) => state.projects?.list || []);

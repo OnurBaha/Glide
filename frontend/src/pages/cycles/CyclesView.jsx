@@ -124,7 +124,6 @@ export default function CyclesView() {
   
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
-  const [editingItem, setEditingItem] = useState(null);
   const [detailItemId, setDetailItemId] = useState(null);
   const [confirmModal, setConfirmModal] = useState({ isOpen: false, title: '', message: '', onConfirm: null, type: 'danger', confirmText: '' });
 
@@ -254,19 +253,6 @@ export default function CyclesView() {
     }));
   };
 
-  const handleDeleteItem = (id) => {
-    setConfirmModal({
-      isOpen: true,
-      title: 'İş Öğesini Sil',
-      message: 'Bu iş öğesini silmek istediğinize emin misiniz?',
-      type: 'danger',
-      onConfirm: () => {
-        dispatch(deleteWorkItem(id));
-        setSelectedItemIds((prev) => prev.filter((x) => x !== id));
-        setConfirmModal((prev) => ({ ...prev, isOpen: false }));
-      }
-    });
-  };
 
   const handleBulkStatusChange = (newStatus) => {
     if (selectedItemIds.length === 0) return;
@@ -353,7 +339,10 @@ export default function CyclesView() {
                 return (
                   <div key={c.id} onClick={() => setSelectedCycleId(c.id)} className={`p-3.5 rounded-xl border transition-all duration-200 cursor-pointer ${isSelected ? 'bg-white dark:bg-slate-800 border-sky-500 ring-2 ring-sky-500/20 shadow-md' : 'bg-white/40 dark:bg-slate-900/40 border-slate-200/60 dark:border-slate-800'}`}>
                     <div className="flex justify-between items-start mb-2">
-                      <h4 className={`text-xs font-bold ${isSelected ? 'text-sky-400' : 'text-slate-800 dark:text-slate-200'}`}>{c.name}</h4>
+                      <div>
+                        <h4 className={`text-xs font-bold ${isSelected ? 'text-sky-400' : 'text-slate-800 dark:text-slate-200'}`}>{c.name}</h4>
+                        <span className="text-[10px] text-slate-400 font-medium">%{cPercent} Tamamlandı ({cDone}/{cItems.length})</span>
+                      </div>
                       <div className="flex flex-col items-end gap-1.5">
                         <span className={`text-[8px] font-bold px-2 py-0.5 rounded-full uppercase border ${c.status === 'completed' ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300' : c.status === 'active' ? 'bg-sky-500/15 border-sky-500/30 text-sky-300 animate-pulse' : 'bg-slate-500/15 border-slate-500/30 text-slate-400'}`}>
                           {c.status === 'completed' ? 'Tamamlandı' : c.status === 'active' ? 'Aktif' : 'Gelecek'}

@@ -7,7 +7,9 @@ import {
   Sparkles,
   Calendar,
   Search,
-  Download
+  Download,
+  FileText,
+  X
 } from 'lucide-react';
 import {
   addAutomation,
@@ -18,7 +20,7 @@ import {
 
 import AutomationList from '../../components/automations/AutomationList';
 import AutomationSimulator from '../../components/automations/AutomationSimulator';
-import CreateAutomationForm from '../../components/automations/CreateAutomationForm';
+import { useToast } from '../../contexts/ToastContext';
 import { useAutomationActions } from '../../hooks/useAutomationActions';
 import { useAutomationSimulator } from '../../hooks/useAutomationSimulator';
 import { triggersList, actionsList, getConditionsForTrigger } from '../../utils/automationConfig';
@@ -27,6 +29,7 @@ import { getTriggerLabel, getConditionLabel, getActionLabel, getActionIcon } fro
 export default function AutomationsView() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const { toast: triggerToast } = useToast();
 
   const automations = useSelector((state) => state.automations.list);
   const people = useSelector((state) => state.people.list);
@@ -49,12 +52,6 @@ export default function AutomationsView() {
   const [selectedTargetItemId, setSelectedTargetItemId] = useState('');
   const [showPdfModal, setShowPdfModal] = useState(false);
   const [pdfBlobUrl, setPdfBlobUrl] = useState('');
-  const [toastMessage, setToastMessage] = useState(null);
-
-  const triggerToast = (msg, type = 'success') => {
-    setToastMessage({ msg, type });
-    setTimeout(() => setToastMessage(null), 3000);
-  };
 
   const { handleFreezeOverdue, handleGenerateAIReport } = useAutomationActions({
     workItems,

@@ -3,7 +3,6 @@ import { AlertCircle, Trash2, X } from 'lucide-react';
 
 export default function BulkActionsBar({
   selectedItemIds = [],
-  activeRole,
   onBulkStatusChange,
   onBulkDelete,
   onClearSelection

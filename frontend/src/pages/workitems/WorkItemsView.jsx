@@ -38,12 +38,6 @@ export default function WorkItemsView() {
     dispatch(fetchModules());
   }, [dispatch]);
 
-  const activeRole = useSelector((state) => state.auth.activeRole);
-  const currentUser = useSelector((state) => state.auth.currentUser);
-  const projects = useSelector((state) => state.projects.list);
-  const people = useSelector((state) => state.people.list);
-  const cycles = useSelector((state) => state.cycles.list);
-  const modules = useSelector((state) => state.modules.list);
   const settingsStates = useSelector((state) => state.settings?.states || []);
   const kanbanColumns = settingsStates.length > 0 ? settingsStates : undefined;
 

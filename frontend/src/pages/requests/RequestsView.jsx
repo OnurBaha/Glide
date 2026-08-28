@@ -19,7 +19,7 @@ import ConfirmModal from '../../components/common/ConfirmModal';
 import { useRequestFilters } from '../../hooks/useRequestFilters';
 import { useModal } from '../../hooks/useModal';
 import { useConfirmModal } from '../../hooks/useConfirmModal';
-import { Plus, Inbox, Send, Archive, Trash2, Search, Filter } from 'lucide-react';
+import { Plus, Inbox, Send, Archive, Trash2, Search } from 'lucide-react';
 
 export default function RequestsView() {
   const dispatch = useDispatch();

@@ -187,7 +187,7 @@ export default function ModulesView() {
       initialExpanded[key] = true;
     });
     setExpandedGroups(initialExpanded);
-  }, [groupBy, selectedProjectId]);
+  }, [groupedModules]);
 
   const toggleGroupExpand = (key) => {
     setExpandedGroups((prev) => ({
