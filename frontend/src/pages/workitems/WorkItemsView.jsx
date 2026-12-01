@@ -52,11 +52,31 @@ export default function WorkItemsView() {
   const editModal = useModal();
   const { confirmState, confirmAction, closeConfirm, handleConfirm } = useConfirmModal();
 
+  const currentUser = useSelector((state) => state.auth.currentUser);
   const filters = useWorkItemFilters(roleWorkItems);
 
   useEffect(() => {
     const createParam = searchParams.get('create');
     const idParam = searchParams.get('id');
+    const filterParam = searchParams.get('filter');
+    const priorityParam = searchParams.get('priority');
+
+    if (filterParam === 'mine' && currentUser?.id) {
+      filters.setAssigneeFilter(currentUser.id);
+      filters.setOverdueFilter(false);
+    } else if (filterParam === 'overdue') {
+      filters.setOverdueFilter(true);
+      filters.setAssigneeFilter('');
+    } else if (!filterParam) {
+      filters.setOverdueFilter(false);
+      filters.setAssigneeFilter('');
+    }
+
+    if (priorityParam) {
+      filters.setPriorityFilter(priorityParam.toUpperCase());
+    } else {
+      filters.setPriorityFilter('');
+    }
 
     if (createParam === 'true') {
       createModal.openModal();
@@ -75,7 +95,7 @@ export default function WorkItemsView() {
         return next;
       }, { replace: true });
     }
-  }, [searchParams, setSearchParams, createModal, detailModal]);
+  }, [searchParams, currentUser?.id]);
 
   const handleSelectAll = () => {
     if (selectedIds.length === filters.filteredWorkItems.length) {

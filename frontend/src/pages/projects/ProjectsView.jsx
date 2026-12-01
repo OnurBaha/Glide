@@ -93,8 +93,13 @@ export default function ProjectsView() {
   { name: 'Amber', value: '#f59e0b' },
   { name: 'Emerald', value: '#10b981' }];
 
+  const statusParam = searchParams.get('status');
+  const filterParam = searchParams.get('filter');
+
   const filteredProjects = projects.filter((p) => {
     if (p.archived) return false;
+    if (filterParam === 'starred' && !p.starred) return false;
+    if (statusParam === 'active' && p.status === 'Paused') return false;
     const nameMatch = p.name.toLowerCase().includes(searchQuery.toLowerCase());
     const orgMatch = p.org && p.org.toLowerCase().includes(searchQuery.toLowerCase());
     return nameMatch || orgMatch;

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import { useSearchParams } from 'react-router-dom';
 import { fetchAiInteractions, addAiInteractionAsync, addLocalUserMessage, startAiStreamMessage, updateCurrentAiMessageText, clearChatHistory, loadHistoryInteraction } from '../../store/slices/aiSlice';
 import { fetchCycles, createCycle } from '../../store/slices/cyclesSlice';
 import { fetchModules, createModule } from '../../store/slices/modulesSlice';
@@ -15,9 +16,16 @@ import { buildProjectFocusPrompt, buildGlobalFocusPrompt } from '../../utils/aiP
 export default function AIAssistantView() {
 
   const dispatch = useDispatch();
+  const [searchParams] = useSearchParams();
 
   const [selectedProjId, setSelectedProjId] = useState('all');
   const [promptInput, setPromptInput] = useState('');
+
+  useEffect(() => {
+    if (searchParams.get('mode') === 'analysis') {
+      setPromptInput('Tüm çalışma alanındaki projelerin güncel durumunu, geciken görevleri ve darboğazları özetle.');
+    }
+  }, [searchParams]);
   const [loading, setLoading] = useState(false);
   const [toast, setToast] = useState({ message: '', type: '' });
   const [savedOutputs, setSavedOutputs] = useState(() => {

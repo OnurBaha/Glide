@@ -18,7 +18,7 @@ export function useWorkItemFilters(workItems = []) {
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
         const titleMatch = item.title?.toLowerCase().includes(q);
-        const descMatch = item.description?.toLowerCase().includes(q);
+        const descMatch = (item.desc || item.description)?.toLowerCase().includes(q);
         if (!titleMatch && !descMatch) return false;
       }
       if (projectFilter && item.projectId !== projectFilter) return false;

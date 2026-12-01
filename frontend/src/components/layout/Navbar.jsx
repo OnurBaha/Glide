@@ -131,8 +131,11 @@ export default function Navbar() {
       icon: Users,
       links: [
       { label: 'Ekip Üyeleri', path: '/ekip', icon: Users },
-      { label: 'Roller & Yetkiler (RBAC)', path: '/ekip', icon: Settings },
-      { label: 'Ekip İş Yükü Raporu', path: '/raporlar?tab=workload', icon: BarChart3 }]
+      { label: 'Roller & Yetkiler (RBAC)', path: '/ekip?tab=rbac', icon: Settings },
+      { label: 'Ekip İş Yükü Raporu', path: '/raporlar?tab=workload', icon: BarChart3 },
+      ...(activeRole === 'Admin' || activeRole === 'Project Manager'
+        ? [{ label: 'Çalışma Alanı Ayarları', path: '/ayarlar', icon: Settings, badge: 'Admin' }]
+        : [])]
 
     },
     ai: {

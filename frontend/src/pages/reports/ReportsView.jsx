@@ -51,7 +51,7 @@ export default function ReportsView() {
       setActiveTab('workload');
     } else if (tab === 'sprints' || tab === 'sprint-completion' || tab === 'cycle-completion') {
       setActiveTab('cycle-completion');
-    } else if (tab === 'overdue') {
+    } else if (tab === 'overdue' || tab === 'overdue-report') {
       setActiveTab('overdue');
     }
   }, [searchParams]);

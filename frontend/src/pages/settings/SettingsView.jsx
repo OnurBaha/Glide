@@ -27,6 +27,7 @@ import LabelsTab from '../../components/settings/LabelsTab';
 import ApiMockSettingsTab from '../../components/settings/ApiMockSettingsTab';
 import ConfirmModal from '../../components/common/ConfirmModal';
 import { useToast } from '../../contexts/ToastContext';
+import { apiFetch } from '../../services/api';
 
 export default function SettingsView() {
   const dispatch = useDispatch();
@@ -258,12 +259,16 @@ export default function SettingsView() {
     triggerToast('Mock entegrasyon ayarları başarıyla kaydedildi.');
   };
 
-  const testMockConnection = () => {
+  const testMockConnection = async () => {
     setIsTestingConnection(true);
-    setTimeout(() => {
+    try {
+      const health = await apiFetch('/settings/health');
+      triggerToast(`Bağlantı başarılı! ${health.database} aktif (${health.projectCount} proje, ${health.workItemCount} görev).`);
+    } catch (err) {
+      triggerToast(`Sunucu bağlantı hatası: ${err.message}`, 'error');
+    } finally {
       setIsTestingConnection(false);
-      triggerToast('Bağlantı başarılı! Mock sunucu aktif (200 OK)');
-    }, 1200);
+    }
   };
 
   return (
