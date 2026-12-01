@@ -1,6 +1,6 @@
 using FluentValidation.Results;
 
-namespace BankingCreditSystem.Core.CrossCuttingConcerns.Exceptions.Types;
+namespace Core.CrossCuttingConcerns.Exceptions.Types;
 
 public class ValidationException : Exception
 {

@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Http;
 
-namespace BankingCreditSystem.Core.CrossCuttingConcerns.Exceptions.Handlers;
+namespace Core.CrossCuttingConcerns.Exceptions.Handlers;
 
 public interface IHttpExceptionHandler
 {

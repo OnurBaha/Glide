@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using BankingCreditSystem.Core.CrossCuttingConcerns.Exceptions.HttpProblemDetails;
-using BankingCreditSystem.Core.CrossCuttingConcerns.Exceptions.Types;
+using Core.CrossCuttingConcerns.Exceptions.HttpProblemDetails;
+using Core.CrossCuttingConcerns.Exceptions.Types;
 
-namespace BankingCreditSystem.Core.CrossCuttingConcerns.Exceptions.Handlers;
+namespace Core.CrossCuttingConcerns.Exceptions.Handlers;
 
 public class HttpExceptionHandler : ExceptionHandler, IHttpExceptionHandler
 {

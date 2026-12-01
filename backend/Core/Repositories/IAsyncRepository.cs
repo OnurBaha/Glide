@@ -3,6 +3,8 @@ using Microsoft.EntityFrameworkCore.Query;
 
 public interface IAsyncRepository<TEntity, TId> where TEntity : Entity<TId>
 {
+    IQueryable<TEntity> Query();
+
     // Get
     Task<TEntity?> GetAsync(
         Expression<Func<TEntity, bool>> predicate,

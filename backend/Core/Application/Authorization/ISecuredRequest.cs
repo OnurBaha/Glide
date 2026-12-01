@@ -1,4 +1,4 @@
-namespace BankingCreditSystem.Core.Application.Authorization;
+namespace Core.Application.Authorization;
 
 public interface ISecuredRequest
 {

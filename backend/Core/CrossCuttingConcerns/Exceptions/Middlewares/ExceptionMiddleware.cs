@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
-using BankingCreditSystem.Core.CrossCuttingConcerns.Exceptions.Handlers;
+using Core.CrossCuttingConcerns.Exceptions.Handlers;
 
-namespace BankingCreditSystem.Core.CrossCuttingConcerns.Exceptions.Middlewares;
+namespace Core.CrossCuttingConcerns.Exceptions.Middlewares;
 
 public class ExceptionMiddleware
 {

@@ -1,9 +1,7 @@
-using BankingCreditSystem.Core.Security.Entities;
-
-namespace BankingCreditSystem.Core.Security;
+namespace Core.Security;
 
 public interface ITokenHelper
 {
-    Task<AccessToken> CreateToken(User user);
-    string GetUserIdFromToken(string token);
-} 
+    AccessToken CreateToken(TokenUserInfo user);
+    string? GetUserIdFromToken(string token);
+}

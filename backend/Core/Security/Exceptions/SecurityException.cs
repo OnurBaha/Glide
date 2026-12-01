@@ -1,4 +1,4 @@
-namespace BankingCreditSystem.Core.Security.Exceptions;
+namespace Core.Security.Exceptions;
 
 public class SecurityException : Exception
 {

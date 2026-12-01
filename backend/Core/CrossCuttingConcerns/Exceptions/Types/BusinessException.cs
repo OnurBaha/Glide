@@ -1,4 +1,4 @@
-namespace BankingCreditSystem.Core.CrossCuttingConcerns.Exceptions.Types;
+namespace Core.CrossCuttingConcerns.Exceptions.Types;
 
 public class BusinessException : Exception
 {

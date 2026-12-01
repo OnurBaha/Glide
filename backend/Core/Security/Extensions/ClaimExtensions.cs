@@ -1,6 +1,6 @@
 using System.Security.Claims;
 
-namespace BankingCreditSystem.Core.Security.Extensions;
+namespace Core.Security.Extensions;
 
 public static class ClaimExtensions
 {

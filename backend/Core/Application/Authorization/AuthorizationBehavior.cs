@@ -1,37 +1,28 @@
-using BankingCreditSystem.Core.Security;
+using System.Security.Claims;
+using Core.CrossCuttingConcerns.Exceptions.Types;
 using MediatR;
 using Microsoft.AspNetCore.Http;
-using System.Security.Claims;
 
-namespace BankingCreditSystem.Core.Application.Authorization;
+namespace Core.Application.Authorization;
 
-public class AuthorizationBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, TResponse>
+public class AuthorizationBehavior<TRequest, TResponse>(IHttpContextAccessor httpContextAccessor)
+    : IPipelineBehavior<TRequest, TResponse>
     where TRequest : IRequest<TResponse>, ISecuredRequest
 {
-    private readonly IHttpContextAccessor _httpContextAccessor;
-    private readonly ITokenHelper _tokenHelper;
-
-    public AuthorizationBehavior(IHttpContextAccessor httpContextAccessor, ITokenHelper tokenHelper)
+    public async Task<TResponse> Handle(
+        TRequest request,
+        RequestHandlerDelegate<TResponse> next,
+        CancellationToken cancellationToken)
     {
-        _httpContextAccessor = httpContextAccessor;
-        _tokenHelper = tokenHelper;
-    }
+        var user = httpContextAccessor.HttpContext?.User;
+        var userRole = user?.FindFirst(ClaimTypes.Role)?.Value;
 
-    public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
-    {
-        var userRole = _httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.Role)?.Value;
-        var userId = _httpContextAccessor.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-
-        if (!request.Roles.Contains(userRole))
-            throw new UnauthorizedAccessException("You are not authorized for this operation.");
-
-        // Eğer müşteri ise ve kendi verisi değilse erişimi engelle
-        if (userRole == "Customer" && request is ICustomerSpecificRequest customerRequest)
+        if (string.IsNullOrWhiteSpace(userRole) ||
+            !request.Roles.Any(r => r.Equals(userRole, StringComparison.OrdinalIgnoreCase)))
         {
-            if (customerRequest.CustomerId.ToString() != userId)
-                throw new UnauthorizedAccessException("You can only access your own data.");
+            throw new AuthorizationException("Bu işlem için yetkiniz bulunmuyor.");
         }
 
         return await next();
     }
-} 
+}

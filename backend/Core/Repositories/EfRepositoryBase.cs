@@ -13,6 +13,8 @@ public class EfRepositoryBase<TEntity, TId, TContext> : IAsyncRepository<TEntity
         Context = context;
     }
 
+    public IQueryable<TEntity> Query() => Context.Set<TEntity>();
+
     public async Task<TEntity?> GetAsync(
         Expression<Func<TEntity, bool>> predicate,
         Func<IQueryable<TEntity>, IIncludableQueryable<TEntity, object>>? include = null,
