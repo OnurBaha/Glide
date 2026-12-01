@@ -16,18 +16,15 @@ export const addReport = createAsyncThunk(
   'reports/addReport',
   async (payload, { rejectWithValue }) => {
     try {
-      const newReport = {
-        id: `rep-${Date.now()}`,
-        ...payload,
-        generatedAt: new Date().toISOString()
-      };
-
-      await apiFetch('/reports', {
+      return await apiFetch('/reports', {
         method: 'POST',
-        body: JSON.stringify(newReport)
+        body: JSON.stringify({
+          title: payload.title || 'Haftalık Rapor',
+          type: payload.type || 'weekly',
+          content: payload.content || '',
+          projectId: payload.projectId || null
+        })
       });
-
-      return newReport;
     } catch (error) {
       return rejectWithValue(error.message);
     }
@@ -48,32 +45,15 @@ export const deleteReport = createAsyncThunk(
 
 const reportsSlice = createSlice({
   name: 'reports',
-  initialState: {
-    list: [],
-    status: 'idle',
-    error: null
-  },
+  initialState: { list: [], status: 'idle', error: null },
   reducers: {},
   extraReducers: (builder) => {
-    builder.
-    addCase(fetchReports.pending, (state) => {
-      state.status = 'loading';
-      state.error = null;
-    }).
-    addCase(fetchReports.fulfilled, (state, action) => {
-      state.status = 'succeeded';
-      state.list = action.payload;
-    }).
-    addCase(fetchReports.rejected, (state, action) => {
-      state.status = 'failed';
-      state.error = action.payload;
-    }).
-    addCase(addReport.fulfilled, (state, action) => {
-      state.list.push(action.payload);
-    }).
-    addCase(deleteReport.fulfilled, (state, action) => {
-      state.list = state.list.filter((r) => r.id !== action.payload);
-    });
+    builder
+      .addCase(fetchReports.pending, (state) => { state.status = 'loading'; state.error = null; })
+      .addCase(fetchReports.fulfilled, (state, action) => { state.status = 'succeeded'; state.list = action.payload || []; })
+      .addCase(fetchReports.rejected, (state, action) => { state.status = 'failed'; state.error = action.payload; })
+      .addCase(addReport.fulfilled, (state, action) => { state.list.unshift(action.payload); })
+      .addCase(deleteReport.fulfilled, (state, action) => { state.list = state.list.filter((r) => r.id !== action.payload); });
   }
 });
 

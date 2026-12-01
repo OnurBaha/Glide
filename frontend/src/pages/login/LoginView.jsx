@@ -47,28 +47,29 @@ export default function LoginView() {
   }, [location.state]);
 
   useEffect(() => {
-    apiFetch('/users').
-    then((usersData) => {
-      if (Array.isArray(usersData)) setUsers(usersData);
-    }).
-    catch((err) => console.error("Login verileri yüklenemedi:", err));
+    apiFetch('/auth/demo-accounts')
+      .then((usersData) => {
+        if (Array.isArray(usersData)) setUsers(usersData);
+      })
+      .catch((err) => console.error('Demo hesapları yüklenemedi:', err));
   }, []);
 
   const rolesData = useMemo(() => {
     return users.slice(0, 4).map((user) => {
+      const roleKey = (user.role || '').toLowerCase();
       let icon = User;
       let badgeColor = 'bg-slate-500/10 text-slate-700 dark:text-slate-400 border-slate-500/30';
       let trName = 'Ekip Üyesi';
 
-      if (user.role === 'admin') {
+      if (roleKey === 'admin') {
         icon = Shield;
         badgeColor = 'bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/30';
         trName = 'Yönetici';
-      } else if (user.role === 'manager') {
+      } else if (roleKey === 'manager' || roleKey === 'project manager') {
         icon = Briefcase;
         badgeColor = 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30';
         trName = 'Proje Yöneticisi';
-      } else if (user.role === 'guest') {
+      } else if (roleKey === 'guest') {
         icon = User;
         badgeColor = 'bg-slate-500/10 text-slate-700 dark:text-slate-400 border-slate-500/30';
         trName = 'Misafir';
@@ -79,11 +80,11 @@ export default function LoginView() {
       }
 
       return {
-        role: user.role,
+        role: user.email,
         trName,
         icon,
         email: user.email,
-        password: user.password,
+        password: 'password123',
         badgeColor,
         name: user.name,
         avatar: user.avatar

@@ -1,119 +1,65 @@
 import { createSlice, createAsyncThunk, current } from '@reduxjs/toolkit';
-import { apiFetch } from '../../services/api';
-import db from '../../../db.json';
-
-const mappedPeople = (db.users || []).map((u) => ({
-  id: u.id,
-  name: u.name,
-  email: u.email,
-  avatar: u.avatar && u.avatar.startsWith('http') ? u.avatar : '',
-  role: u.role === 'admin' ? 'Admin' : u.role === 'manager' ? 'Project Manager' : u.role === 'member' ? 'Member' : 'Guest',
-  password: u.password
-}));
+import { apiFetch, AUTH_STORAGE_KEY, TOKEN_STORAGE_KEY } from '../../services/api';
 
 const getInitialState = () => {
-  const saved = localStorage.getItem('plane_auth');
-  if (saved) {
+  const saved = localStorage.getItem(AUTH_STORAGE_KEY);
+  const token = localStorage.getItem(TOKEN_STORAGE_KEY);
+  if (saved && token) {
     try {
       const parsed = JSON.parse(saved);
       return {
-        currentUser: parsed.currentUser !== undefined ? parsed.currentUser : mappedPeople[0],
-        activeRole: parsed.activeRole || 'Admin',
-        activeProjectId: parsed.activeProjectId || 'p-1',
+        currentUser: parsed.currentUser || null,
+        activeRole: parsed.activeRole || parsed.currentUser?.role || 'Member',
+        activeProjectId: parsed.activeProjectId || '',
         workspaces: parsed.workspaces || ['Marmara Teknoloji Geliştirme Alanı'],
-        isAuthenticated: parsed.isAuthenticated !== undefined ? parsed.isAuthenticated : true,
-        error: parsed.error || null
+        isAuthenticated: Boolean(parsed.currentUser && token),
+        error: null
       };
-    } catch (e) { }
+    } catch {
+      localStorage.removeItem(AUTH_STORAGE_KEY);
+      localStorage.removeItem(TOKEN_STORAGE_KEY);
+    }
   }
   return {
     currentUser: null,
-    activeRole: 'Admin',
-    activeProjectId: 'p-1',
+    activeRole: 'Member',
+    activeProjectId: '',
     workspaces: ['Marmara Teknoloji Geliştirme Alanı'],
     isAuthenticated: false,
     error: null
   };
 };
 
-export const changeRole = createAsyncThunk(
-  'auth/changeRole',
-  async (role, { rejectWithValue }) => {
+export const login = createAsyncThunk(
+  'auth/login',
+  async ({ email, password }, { rejectWithValue }) => {
     try {
-      const mapping = {
-        'Admin': 'u-1',
-        'Project Manager': 'u-2',
-        'Member': 'u-3',
-        'Guest': 'u-9'
-      };
-      const userId = mapping[role] || 'u-1';
-      const user = await apiFetch(`/users/${userId}`);
-
-      const roleMapping = {
-        admin: 'Admin',
-        manager: 'Project Manager',
-        member: 'Member',
-        guest: 'Guest'
-      };
-
+      const res = await apiFetch('/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ email: (email || '').trim(), password })
+      });
+      if (res?.token) {
+        localStorage.setItem(TOKEN_STORAGE_KEY, res.token);
+      }
       return {
-        role, user: {
-          id: user.id,
-          name: user.name,
-          email: user.email,
-          avatar: user.avatar && user.avatar.startsWith('http') ? user.avatar : '',
-          role: roleMapping[user.role] || 'Guest',
-          password: user.password
-        }
+        role: res.role,
+        user: res.user
       };
     } catch (error) {
-      return rejectWithValue(error.message);
+      return rejectWithValue(error.message || 'Giriş yapılamadı.');
     }
   }
 );
 
-export const login = createAsyncThunk(
-  'auth/login',
-  async (payload, { rejectWithValue }) => {
+export const changeRole = createAsyncThunk(
+  'auth/changeRole',
+  async (role, { getState, rejectWithValue }) => {
     try {
-      const { email, password } = payload;
-      let users = [];
-      try {
-        users = await apiFetch('/users');
-      } catch (e) {
-        users = db.users || [];
-      }
-
-      const normEmail = (email || '').trim().toLowerCase();
-      const baseEmail = normEmail.replace('.tech.hub', '').replace('.tech', '');
-
-      const user = users.find((u) => {
-        const uNorm = (u.email || '').trim().toLowerCase();
-        const uBase = uNorm.replace('.tech.hub', '').replace('.tech', '');
-        return (uNorm === normEmail || uBase === baseEmail) && u.password === password;
-      });
-
-      if (!user) {
-        throw new Error('E-posta adresi veya şifre hatalı.');
-      }
-
-      const roleMapping = {
-        admin: 'Admin',
-        manager: 'Project Manager',
-        member: 'Member',
-        guest: 'Guest'
-      };
-
+      const currentUser = getState().auth.currentUser;
+      if (!currentUser) throw new Error('Aktif kullanıcı bulunamadı.');
       return {
-        role: roleMapping[user.role] || 'Member',
-        user: {
-          id: user.id,
-          name: user.name,
-          email: user.email,
-          avatar: user.avatar && user.avatar.startsWith('http') ? user.avatar : '',
-          role: roleMapping[user.role] || 'Member',
-          password: user.password
-        }
+        role,
+        user: { ...currentUser, role }
       };
     } catch (error) {
       return rejectWithValue(error.message);
@@ -129,69 +75,57 @@ const authSlice = createSlice({
       state.isAuthenticated = false;
       state.currentUser = null;
       state.error = null;
-      localStorage.setItem('plane_auth', JSON.stringify(current(state)));
+      localStorage.removeItem(TOKEN_STORAGE_KEY);
+      localStorage.removeItem(AUTH_STORAGE_KEY);
     },
     setRole: (state, action) => {
       state.activeRole = action.payload;
-      const mapping = {
-        'Admin': 'u-1',
-        'Project Manager': 'u-2',
-        'Member': 'u-3',
-        'Guest': 'u-9'
-      };
-      const userId = mapping[action.payload] || 'u-1';
-      const user = mappedPeople.find((p) => p.id === userId);
-      state.currentUser = user || mappedPeople[0];
+      if (state.currentUser) {
+        state.currentUser = { ...state.currentUser, role: action.payload };
+      }
       if (state.isAuthenticated) {
-        localStorage.setItem('plane_auth', JSON.stringify(current(state)));
+        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(current(state)));
       }
     },
     setActiveProject: (state, action) => {
       state.activeProjectId = action.payload;
       if (state.isAuthenticated) {
-        localStorage.setItem('plane_auth', JSON.stringify(current(state)));
+        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(current(state)));
       }
     },
     updateProfile: (state, action) => {
-      const { name, email, avatar, password } = action.payload;
+      const { name, email, avatar } = action.payload;
       if (state.currentUser) {
         state.currentUser.name = name || state.currentUser.name;
         state.currentUser.email = email || state.currentUser.email;
         state.currentUser.avatar = avatar || state.currentUser.avatar;
-        if (password) {
-          state.currentUser.password = password;
-        }
-        localStorage.setItem('plane_auth', JSON.stringify(current(state)));
+        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(current(state)));
       }
     }
   },
   extraReducers: (builder) => {
-    builder.addCase(login.pending, (state) => {
-      state.error = null;
-    });
-    builder.addCase(login.fulfilled, (state, action) => {
-      const { role, user } = action.payload;
-      state.activeRole = role;
-      state.isAuthenticated = true;
-      state.currentUser = user;
-      state.error = null;
-      localStorage.setItem('plane_auth', JSON.stringify(current(state)));
-    });
-    builder.addCase(login.rejected, (state, action) => {
-      state.error = action.payload || 'Giriş yapılamadı.';
-    });
-    builder.addCase(changeRole.fulfilled, (state, action) => {
-      const { role, user } = action.payload;
-      state.activeRole = role;
-      state.currentUser = user;
-      state.error = null;
-      if (state.isAuthenticated) {
-        localStorage.setItem('plane_auth', JSON.stringify(current(state)));
-      }
-    });
-    builder.addCase(changeRole.rejected, (state, action) => {
-      state.error = action.payload || 'Rol değiştirilemedi.';
-    });
+    builder
+      .addCase(login.pending, (state) => {
+        state.error = null;
+      })
+      .addCase(login.fulfilled, (state, action) => {
+        const { role, user } = action.payload;
+        state.activeRole = role;
+        state.isAuthenticated = true;
+        state.currentUser = user;
+        state.error = null;
+        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(current(state)));
+      })
+      .addCase(login.rejected, (state, action) => {
+        state.error = action.payload || 'Giriş yapılamadı.';
+      })
+      .addCase(changeRole.fulfilled, (state, action) => {
+        state.activeRole = action.payload.role;
+        state.currentUser = action.payload.user;
+        if (state.isAuthenticated) {
+          localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(current(state)));
+        }
+      });
   }
 });
 

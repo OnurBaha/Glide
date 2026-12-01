@@ -11,19 +11,15 @@ export const fetchAiInteractions = createAsyncThunk('ai/fetchAiInteractions', as
 });
 
 export const addAiInteractionAsync = createAsyncThunk('ai/addAiInteractionAsync', async (payload) => {
-  const newInteraction = {
-    id: payload.id || `ai-${Date.now()}`,
-    userId: payload.userId || 'u-1',
-    projectId: payload.projectId || 'p-1',
-    prompt: payload.prompt,
-    response: payload.response,
-    actionType: payload.actionType || 'chat',
-    accepted: payload.accepted !== undefined ? payload.accepted : true,
-    createdAt: new Date().toISOString()
-  };
   return await apiFetch('/aiInteractions', {
     method: 'POST',
-    body: JSON.stringify(newInteraction)
+    body: JSON.stringify({
+      projectId: payload.projectId && payload.projectId !== 'all' ? payload.projectId : null,
+      prompt: payload.prompt,
+      response: payload.response,
+      actionType: payload.actionType || 'chat',
+      accepted: payload.accepted !== undefined ? payload.accepted : true
+    })
   });
 });
 
