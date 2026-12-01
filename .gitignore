@@ -5,7 +5,9 @@
 **/dist/
 **/dist-ssr/
 *.local
+frontend/.env
 frontend/.env.local
+backend/WebAPI/appsettings.Development.json
 all_src_code.txt
 
 # Logs
