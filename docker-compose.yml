@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: glide_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: GlideDb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${GLIDE_DB_PASSWORD:-glide_dev_pass}
+    ports:
+      - "5433:5432"
+    volumes:
+      - glide_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d GlideDb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  glide_pgdata:

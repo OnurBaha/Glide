@@ -13,8 +13,8 @@ Full-stack project management platform built with **.NET 10 Clean Architecture (
 
 ## Quick Start (Single Command)
 
-1. Copy `backend/WebAPI/appsettings.Example.json` to `backend/WebAPI/appsettings.Development.json` (git-ignored) and set your PostgreSQL password.
-2. Ensure your local PostgreSQL service (`postgresql-x64-18`) is running.
+1. Copy `backend/WebAPI/appsettings.Example.json` to `backend/WebAPI/appsettings.Development.json` (git-ignored).
+2. Ensure Docker Desktop is running — `start-glide.ps1` automatically launches PostgreSQL 16 on port `5433` (`docker compose up -d`).
 3. From the repository root, run:
    ```powershell
    .\start-glide.ps1
