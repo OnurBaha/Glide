@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:full": "concurrently -n API,WEB -c blue,green \"dotnet run --project ../backend/WebAPI/WebAPI.csproj --launch-profile http\" \"vite\"",
     "server": "json-server --watch db.json --port 3001",
     "build": "vite build",
     "lint": "oxlint",
