@@ -1,5 +1,5 @@
 import React from 'react';
-import { Plus, FolderKanban } from 'lucide-react';
+import { Plus } from 'lucide-react';
 
 export default function CycleSelector({
   projects = [],
@@ -9,45 +9,40 @@ export default function CycleSelector({
   onCreateTrigger
 }) {
   return (
-    <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6 pb-4 border-b border-slate-200/80 dark:border-slate-800 text-left">
+    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-4 border-b border-slate-200/80 dark:border-slate-800/80 text-left">
       <div>
-        <h2 className="text-2xl font-black text-slate-900 dark:text-white flex items-center gap-2 tracking-tight">
-          <FolderKanban className="text-sky-500" size={24} />
-          <span>Döngüler & Sprintler</span>
-        </h2>
-        <p className="text-xs font-semibold text-slate-400 mt-1">
-          Sprintlerinizi koordine edin, iş yükünü planlayın ve tamamlanma grafiklerini izleyin.
+        <h1 className="text-xl font-semibold text-slate-900 dark:text-white tracking-tight">
+          Sprintler & Döngüler
+        </h1>
+        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          Sprint döngülerini yönetin, backlog görevlerini planlayın ve ilerlemeyi izleyin.
         </p>
       </div>
-      
-      <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
-        
-        <div className="flex items-center gap-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl px-4 py-2 shadow-sm">
-          <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider shrink-0">PROJE:</span>
-          <select
-            value={selectedProjectId}
-            onChange={onProjectChange}
-            className="text-xs font-black text-slate-900 dark:text-white bg-transparent border-none outline-none cursor-pointer pr-2 focus:ring-0">
-            
-            {projects.map((proj) =>
-            <option key={proj.id} value={proj.id} className="text-slate-900 bg-white dark:bg-slate-900 dark:text-white">
-                {proj.name}
-              </option>
-            )}
-          </select>
-        </div>
 
-        {(activeRole === 'Admin' || activeRole === 'Project Manager') &&
-        <button
-          type="button"
-          onClick={onCreateTrigger}
-          className="px-5 py-2.5 bg-gradient-to-r from-sky-500 via-indigo-500 to-purple-600 hover:from-sky-400 text-white font-extrabold text-xs rounded-full shadow-lg hover:scale-105 transition-all cursor-pointer border-none flex items-center gap-2 whitespace-nowrap shrink-0">
-          
-            <Plus size={16} />
-            <span>Döngü Oluştur</span>
+      <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+        <select
+          value={selectedProjectId}
+          onChange={onProjectChange}
+          className="text-xs font-medium text-slate-800 dark:text-slate-200 bg-white dark:bg-[#11141c] border border-slate-200/80 dark:border-slate-800 rounded-lg px-3 py-2 outline-none focus:border-indigo-500 cursor-pointer"
+        >
+          {projects.map((proj) => (
+            <option key={proj.id} value={proj.id} className="bg-white dark:bg-slate-900">
+              {proj.name}
+            </option>
+          ))}
+        </select>
+
+        {(activeRole === 'Admin' || activeRole === 'Project Manager') && (
+          <button
+            type="button"
+            onClick={onCreateTrigger}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-xs rounded-lg transition-colors cursor-pointer border-0 whitespace-nowrap shrink-0"
+          >
+            <Plus size={14} />
+            <span>Yeni Sprint</span>
           </button>
-        }
+        )}
       </div>
-    </div>);
-
+    </div>
+  );
 }

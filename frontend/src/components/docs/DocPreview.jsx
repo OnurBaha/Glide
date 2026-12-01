@@ -18,16 +18,18 @@ export default function DocPreview({
   };
 
   const getFileIcon = (fileType) => {
-    if (fileType?.startsWith('image/')) return <Image size={14} className="text-brand-teal" />;
+    if (fileType?.startsWith('image/')) return <Image size={14} className="text-indigo-500" />;
     if (fileType === 'application/pdf') return <FileText size={14} className="text-rose-500" />;
-    if (fileType?.includes('zip') || fileType?.includes('rar') || fileType?.includes('archive')) return <FileArchive size={14} className="text-amber-500" />;
+    if (fileType?.includes('zip') || fileType?.includes('rar') || fileType?.includes('archive')) {
+      return <FileArchive size={14} className="text-amber-500" />;
+    }
     return <File size={14} className="text-slate-400" />;
   };
 
   const userRegex = useMemo(() => {
-    const userNames = [...people].
-      sort((a, b) => b.name.length - a.name.length).
-      map((p) => p.name.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&'));
+    const userNames = [...people]
+      .sort((a, b) => b.name.length - a.name.length)
+      .map((p) => p.name.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&'));
     return new RegExp('@(' + [...userNames, 'usr-\\d+'].join('|') + ')\\b', 'i');
   }, [people]);
 
@@ -38,13 +40,13 @@ export default function DocPreview({
 
     while (currentText) {
       const patterns = [
+        { type: 'code', regex: /`([^`]+)`/ },
         { type: 'bold', regex: /\*\*([^*]+)\*\*/ },
         { type: 'italic', regex: /\*([^*]+)\*/ },
         { type: 'link', regex: /\[([^\]]+)\]\(([^)]+)\)/ },
-        { type: 'task', regex: /#(task-\d+)\b/ },
+        { type: 'task', regex: /#(task-\d+|w-\d+)\b/ },
         { type: 'user', regex: userRegex }
       ];
-
 
       let closestIndex = -1;
       let match = null;
@@ -75,9 +77,18 @@ export default function DocPreview({
       const matchedText = match[0];
       const key = `inline-${lineIndex}-${keyIdx++}`;
 
-      if (matchedPattern.type === 'bold') {
+      if (matchedPattern.type === 'code') {
         nodes.push(
-          <strong key={key} className="font-extrabold text-slate-900 dark:text-white">
+          <code
+            key={key}
+            className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-indigo-700 dark:text-indigo-300 font-mono text-[12px] border border-slate-200/80 dark:border-slate-700"
+          >
+            {match[1]}
+          </code>
+        );
+      } else if (matchedPattern.type === 'bold') {
+        nodes.push(
+          <strong key={key} className="font-semibold text-slate-900 dark:text-white">
             {match[1]}
           </strong>
         );
@@ -94,8 +105,8 @@ export default function DocPreview({
             href={match[2]}
             target="_blank"
             rel="noreferrer"
-            className="text-indigo-600 dark:text-indigo-400 hover:underline font-bold inline-flex items-center gap-0.5">
-            
+            className="text-indigo-600 dark:text-indigo-400 hover:underline font-medium"
+          >
             {match[1]}
           </a>
         );
@@ -107,16 +118,13 @@ export default function DocPreview({
             <span
               key={key}
               onMouseEnter={(e) => {
+                if (!setHoveredTask) return;
                 const rect = e.currentTarget.getBoundingClientRect();
-                setHoveredTask({
-                  task,
-                  x: rect.left + window.scrollX,
-                  y: rect.top + window.scrollY - 130
-                });
+                setHoveredTask({ task, x: rect.left, y: rect.top });
               }}
-              onMouseLeave={() => setHoveredTask(null)}
-              className="inline-flex items-center gap-1 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-600 dark:text-cyan-400 px-2 py-0.5 rounded-lg font-extrabold text-xs cursor-pointer transition-colors border border-cyan-500/20">
-              
+              onMouseLeave={() => setHoveredTask && setHoveredTask(null)}
+              className="inline-flex items-center px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 font-mono text-xs cursor-pointer"
+            >
               #{taskId}
             </span>
           );
@@ -136,10 +144,10 @@ export default function DocPreview({
           nodes.push(
             <span
               key={key}
-              className="inline-flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 px-2 py-0.5 rounded-full font-bold text-xs border border-slate-200 dark:border-slate-700 cursor-pointer">
-              
-              <img src={user.avatar} alt={user.name} className="w-4 h-4 rounded-full object-cover" />
-              {user.name}
+              className="inline-flex items-center gap-1 bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 px-2 py-0.5 rounded-full font-medium text-xs"
+            >
+              {user.avatar && <img src={user.avatar} alt={user.name} className="w-3.5 h-3.5 rounded-full object-cover" />}
+              @{user.name}
             </span>
           );
         } else {
@@ -155,7 +163,11 @@ export default function DocPreview({
 
   const parseMarkdown = (text) => {
     if (!text || !text.trim()) {
-      return <p className="text-slate-400 font-semibold italic text-left py-6">Boş sayfa. Yazmaya başlamak için Düzenle butonuna tıklayın...</p>;
+      return (
+        <p className="text-slate-400 text-sm italic text-left py-6">
+          Boş sayfa. Yazmaya başlamak için Düzenle butonuna tıklayın.
+        </p>
+      );
     }
 
     const lines = text.split('\n');
@@ -171,8 +183,8 @@ export default function DocPreview({
           elements.push(
             <pre
               key={`code-${i}`}
-              className="bg-slate-900 text-slate-100 p-4 rounded-2xl font-mono text-xs my-4 overflow-x-auto border border-slate-800 shadow-sm">
-              
+              className="bg-slate-950 text-slate-100 p-4 rounded-xl font-mono text-xs my-4 overflow-x-auto border border-slate-800"
+            >
               <code>{codeLines.join('\n')}</code>
             </pre>
           );
@@ -191,7 +203,7 @@ export default function DocPreview({
 
       if (line.startsWith('# ')) {
         elements.push(
-          <h1 key={i} className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mt-6 mb-3 border-b border-slate-100 dark:border-slate-800 pb-2 text-left tracking-tight">
+          <h1 key={i} className="text-2xl font-semibold text-slate-900 dark:text-white mt-5 mb-3 pb-2 border-b border-slate-100 dark:border-slate-800 tracking-tight">
             {renderInline(line.slice(2), i)}
           </h1>
         );
@@ -199,7 +211,7 @@ export default function DocPreview({
       }
       if (line.startsWith('## ')) {
         elements.push(
-          <h2 key={i} className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white mt-5 mb-2.5 text-left tracking-tight">
+          <h2 key={i} className="text-lg font-semibold text-slate-900 dark:text-white mt-5 mb-2 tracking-tight">
             {renderInline(line.slice(3), i)}
           </h2>
         );
@@ -207,7 +219,7 @@ export default function DocPreview({
       }
       if (line.startsWith('### ')) {
         elements.push(
-          <h3 key={i} className="text-base sm:text-lg font-extrabold text-slate-800 dark:text-slate-100 mt-4 mb-2 text-left">
+          <h3 key={i} className="text-base font-semibold text-slate-800 dark:text-slate-100 mt-4 mb-1.5">
             {renderInline(line.slice(4), i)}
           </h3>
         );
@@ -222,26 +234,33 @@ export default function DocPreview({
         elements.push(
           <div
             key={i}
-            className="flex items-start gap-2.5 my-1.5 group select-none"
-            style={{ paddingLeft: `${indent.length * 12}px` }}>
-            
+            className="flex items-start gap-2.5 my-1.5 select-none"
+            style={{ paddingLeft: `${indent.length * 12}px` }}
+          >
             <button
               type="button"
-              onClick={() => onToggleChecklist(i, isChecked)}
-              className="mt-0.5 text-slate-400 hover:text-indigo-600 transition-colors cursor-pointer bg-transparent border-none">
-              
-              {isChecked ?
-              <CheckSquare size={17} className="text-indigo-600 dark:text-indigo-400" /> :
-
-              <Square size={17} />
-              }
+              onClick={() => onToggleChecklist && onToggleChecklist(i, isChecked)}
+              className="mt-0.5 text-slate-400 hover:text-indigo-600 transition-colors cursor-pointer bg-transparent border-0 p-0"
+            >
+              {isChecked ? <CheckSquare size={15} className="text-indigo-600 dark:text-indigo-400" /> : <Square size={15} />}
             </button>
-            <span
-              className={`text-sm sm:text-base text-slate-800 dark:text-slate-200 leading-relaxed font-sans font-medium ${
-              isChecked ? 'line-through text-slate-400 dark:text-slate-500' : ''}`
-              }>
-              
+            <span className={`text-sm leading-relaxed ${isChecked ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-700 dark:text-slate-300'}`}>
               {renderInline(content, i)}
+            </span>
+          </div>
+        );
+        continue;
+      }
+
+      const orderedMatch = line.match(/^(\d+)\.\s+(.*)/);
+      if (orderedMatch) {
+        elements.push(
+          <div key={i} className="flex items-start gap-2.5 my-1.5 pl-1 text-left">
+            <span className="text-xs font-semibold text-slate-400 dark:text-slate-500 tabular-nums mt-0.5 w-4 shrink-0">
+              {orderedMatch[1]}.
+            </span>
+            <span className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+              {renderInline(orderedMatch[2], i)}
             </span>
           </div>
         );
@@ -251,8 +270,8 @@ export default function DocPreview({
       if (line.startsWith('- ')) {
         elements.push(
           <div key={i} className="flex items-start gap-2.5 my-1.5 pl-2 text-left">
-            <span className="text-indigo-500 font-bold mt-1">•</span>
-            <span className="text-sm sm:text-base text-slate-800 dark:text-slate-200 leading-relaxed font-sans font-medium">
+            <span className="text-indigo-500 mt-1.5 w-1.5 h-1.5 rounded-full bg-indigo-500 shrink-0" />
+            <span className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
               {renderInline(line.slice(2), i)}
             </span>
           </div>
@@ -261,111 +280,82 @@ export default function DocPreview({
       }
 
       if (line.trim() === '') {
-        elements.push(<div key={i} className="h-3"></div>);
+        elements.push(<div key={i} className="h-2.5" />);
         continue;
       }
 
       elements.push(
-        <p key={i} className="text-sm sm:text-base text-slate-800 dark:text-slate-200 leading-relaxed font-sans font-medium my-2 text-left">
+        <p key={i} className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed my-1.5 text-left">
           {renderInline(line, i)}
         </p>
       );
     }
 
-    return <div className="space-y-1 text-left">{elements}</div>;
+    return <div className="space-y-0.5 text-left max-w-3xl">{elements}</div>;
   };
 
   return (
-    <div className="flex-1 py-1 overflow-y-auto no-scrollbar relative min-h-0">
-      {parseMarkdown(activeDoc.content)}
+    <div className="flex-1 py-2 overflow-y-auto relative min-h-0">
+      {parseMarkdown(activeDoc?.content)}
 
-      {activeDoc.attachments && activeDoc.attachments.length > 0 &&
-      <div className="mt-8 border-t border-slate-100 pt-4 text-left">
-          <h5 className="text-[10px] font-bold text-brand-teal uppercase tracking-wider mb-3 flex items-center gap-1.5">
-            <Paperclip size={12} />
+      {activeDoc?.attachments && activeDoc.attachments.length > 0 && (
+        <div className="mt-8 border-t border-slate-200/80 dark:border-slate-800 pt-4 text-left max-w-3xl">
+          <h5 className="text-xs font-medium text-slate-500 dark:text-slate-400 mb-3 flex items-center gap-1.5">
+            <Paperclip size={13} />
             <span>Ekli Dosyalar ({activeDoc.attachments.length})</span>
           </h5>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {activeDoc.attachments.map((file) =>
-          <div key={file.id} className="flex items-center justify-between p-2.5 bg-slate-50 border border-slate-100 rounded-xl hover:shadow-2xs transition-all duration-200">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            {activeDoc.attachments.map((file) => (
+              <div
+                key={file.id}
+                className="flex items-center justify-between p-2.5 bg-slate-50 dark:bg-white/[0.03] border border-slate-200/80 dark:border-slate-800 rounded-lg"
+              >
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-8 h-8 bg-white border border-slate-100 rounded-lg flex items-center justify-center shrink-0">
+                  <div className="w-7 h-7 bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-md flex items-center justify-center shrink-0">
                     {getFileIcon(file.type)}
                   </div>
                   <div className="min-w-0">
-                    <span className="text-[11px] font-bold text-slate-700 block truncate max-w-[130px] md:max-w-[160px]" title={file.name}>
+                    <span className="text-xs font-medium text-slate-800 dark:text-slate-200 block truncate" title={file.name}>
                       {file.name}
                     </span>
-                    <span className="text-[9px] text-slate-400 block mt-0.5 font-semibold">
+                    <span className="text-[10px] text-slate-400 block">
                       {formatFileSize(file.size)}
                     </span>
                   </div>
                 </div>
                 <a
-              href={file.data}
-              download={file.name}
-              className="p-1.5 hover:bg-slate-200 text-brand-teal hover:text-brand-teal/80 rounded-lg transition-colors">
-              
+                  href={file.data}
+                  download={file.name}
+                  className="p-1.5 text-slate-400 hover:text-indigo-500 rounded transition-colors"
+                >
                   <Download size={13} />
                 </a>
               </div>
-          )}
+            ))}
           </div>
         </div>
-      }
+      )}
 
-      {hoveredTask &&
-      <div
-        className="absolute z-50 bg-white border border-slate-200/80 rounded-xl p-3 shadow-xl w-60 text-left pointer-events-none transition-all duration-150 animate-in fade-in zoom-in-95"
-        style={{ top: hoveredTask.y - 120, left: 10 }}>
-        
-          <div className="flex justify-between items-start mb-1.5">
-            <span className="text-[8px] font-bold text-slate-400 font-mono">#{hoveredTask.task.id}</span>
-            <span
-            className={`text-[7px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded ${hoveredTask.task.priority === 'HIGH' ?
-            'bg-rose-50 text-rose-600 border border-rose-100' :
-            hoveredTask.task.priority === 'MEDIUM' ?
-            'bg-amber-50 text-amber-600 border border-amber-100' :
-            'bg-slate-100 text-slate-600 border border-slate-200'}`
-            }>
-            
+      {hoveredTask && (
+        <div className="fixed z-50 bg-white dark:bg-[#141822] border border-slate-200 dark:border-slate-800 rounded-xl p-3 shadow-xl w-60 text-left pointer-events-none"
+          style={{ top: Math.max(16, hoveredTask.y - 110), left: Math.max(16, hoveredTask.x) }}
+        >
+          <div className="flex justify-between items-center mb-1">
+            <span className="text-[10px] text-slate-400 font-mono">#{hoveredTask.task.id}</span>
+            <span className="text-[10px] font-medium text-indigo-600 dark:text-indigo-400">
               {hoveredTask.task.priority}
             </span>
           </div>
-          <h4 className="text-xs font-bold text-brand-blue mb-1 line-clamp-1">
+          <h4 className="text-xs font-semibold text-slate-900 dark:text-white line-clamp-1">
             {hoveredTask.task.title}
           </h4>
-          <p className="text-[9px] text-slate-500 line-clamp-2 mb-2 leading-relaxed">
-            {hoveredTask.task.desc}
-          </p>
-          <div className="flex justify-between items-center border-t border-slate-100 pt-2">
-            <div className="flex items-center gap-1">
-              <div
-              className={`w-1.5 h-1.5 rounded-full ${hoveredTask.task.status === 'todo' ?
-              'bg-cyan-500' :
-              hoveredTask.task.status === 'in_progress' ?
-              'bg-amber-500' :
-              'bg-emerald-500'}`
-              } />
-            
-              <span className="text-[9px] font-medium text-slate-500 capitalize">
-                {hoveredTask.task.status === 'todo' ?
-              'Yapılacak' :
-              hoveredTask.task.status === 'in_progress' ?
-              'Devam Ediyor' :
-              'Tamamlandı'}
-              </span>
-            </div>
-            {hoveredTask.task.assigneeId &&
-          <img
-            src={people.find((p) => p.id === hoveredTask.task.assigneeId)?.avatar}
-            className="w-3.5 h-3.5 rounded-full object-cover"
-            alt="Assignee" />
-
-          }
-          </div>
+          {hoveredTask.task.desc && (
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2 mt-1">
+              {hoveredTask.task.desc}
+            </p>
+          )}
         </div>
-      }
-    </div>);
-
+      )}
+    </div>
+  );
 }

@@ -57,6 +57,43 @@ export default function WorkItemsView() {
   const editModal = useModal();
   const { confirmState, confirmAction, closeConfirm, handleConfirm } = useConfirmModal();
 
+  const emptyWorkItemForm = {
+    title: '',
+    desc: '',
+    projectId: projects[0]?.id || '',
+    assigneeId: '',
+    cycleId: '',
+    moduleId: '',
+    priority: 'MEDIUM',
+    status: 'todo',
+    dueDate: '',
+    tagsString: ''
+  };
+  const [createForm, setCreateForm] = useState(emptyWorkItemForm);
+  const [editForm, setEditForm] = useState(emptyWorkItemForm);
+
+  const openCreateModalWithDefaults = () => {
+    setCreateForm({ ...emptyWorkItemForm, projectId: projects[0]?.id || '' });
+    createModal.openModal();
+  };
+
+  const openEditModalWithItem = (item) => {
+    setEditForm({
+      id: item.id,
+      title: item.title || '',
+      desc: item.desc || '',
+      projectId: item.projectId || projects[0]?.id || '',
+      assigneeId: item.assigneeId || '',
+      cycleId: item.cycleId || '',
+      moduleId: item.moduleId || '',
+      priority: item.priority || 'MEDIUM',
+      status: item.status || 'todo',
+      dueDate: item.dueDate || '',
+      tagsString: Array.isArray(item.tags) ? item.tags.join(', ') : ''
+    });
+    editModal.openModal(item);
+  };
+
   const currentUser = useSelector((state) => state.auth.currentUser);
   const filters = useWorkItemFilters(roleWorkItems);
 
@@ -91,7 +128,7 @@ export default function WorkItemsView() {
     }
 
     if (createParam === 'true') {
-      createModal.openModal();
+      openCreateModalWithDefaults();
       setSearchParams((prev) => {
         const next = new URLSearchParams(prev);
         next.delete('create');
@@ -267,7 +304,7 @@ export default function WorkItemsView() {
 
           <button
             type="button"
-            onClick={() => createModal.openModal()}
+            onClick={openCreateModalWithDefaults}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-medium transition-colors cursor-pointer border-0"
           >
             <Plus size={14} />
@@ -404,7 +441,7 @@ export default function WorkItemsView() {
           onDragEnter={handleDragEnter}
           onDrop={handleDrop}
           onCardClick={(item) => detailModal.openModal(item.id)}
-          onEditClick={(item) => editModal.openModal(item)}
+          onEditClick={openEditModalWithItem}
           onDeleteItem={handleDeleteItem}
         />
       ) : (
@@ -417,7 +454,7 @@ export default function WorkItemsView() {
           onStatusChange={handleStatusChange}
           onAssigneeChange={handleAssigneeChange}
           onRowClick={(item) => detailModal.openModal(item.id)}
-          onEditClick={(item) => editModal.openModal(item)}
+          onEditClick={openEditModalWithItem}
           onDeleteItem={handleDeleteItem}
         />
       )}
@@ -426,9 +463,23 @@ export default function WorkItemsView() {
       {createModal.isOpen && (
         <WorkItemModal
           isOpen={createModal.isOpen}
+          mode="create"
+          workItemData={createForm}
+          setWorkItemData={setCreateForm}
           onClose={createModal.closeModal}
-          onSubmit={(data) => {
-            dispatch(createWorkItem(data));
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!createForm.title.trim()) return;
+            const tags = (createForm.tagsString || '').split(',').map((t) => t.trim()).filter(Boolean);
+            dispatch(createWorkItem({
+              ...createForm,
+              projectId: createForm.projectId || projects[0]?.id,
+              assigneeId: createForm.assigneeId || null,
+              cycleId: createForm.cycleId || null,
+              moduleId: createForm.moduleId || null,
+              dueDate: createForm.dueDate || null,
+              tags
+            }));
             createModal.closeModal();
           }}
         />
@@ -437,10 +488,22 @@ export default function WorkItemsView() {
       {editModal.isOpen && editModal.data && (
         <WorkItemModal
           isOpen={editModal.isOpen}
-          initialData={editModal.data}
+          mode="edit"
+          workItemData={editForm}
+          setWorkItemData={setEditForm}
           onClose={editModal.closeModal}
-          onSubmit={(data) => {
-            dispatch(updateWorkItem(data));
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!editForm.title.trim()) return;
+            const tags = (editForm.tagsString || '').split(',').map((t) => t.trim()).filter(Boolean);
+            dispatch(updateWorkItem({
+              ...editForm,
+              assigneeId: editForm.assigneeId || null,
+              cycleId: editForm.cycleId || null,
+              moduleId: editForm.moduleId || null,
+              dueDate: editForm.dueDate || null,
+              tags
+            }));
             editModal.closeModal();
           }}
         />
@@ -449,14 +512,16 @@ export default function WorkItemsView() {
       {detailModal.isOpen && detailItem && (
         <WorkItemDetailModal
           isOpen={detailModal.isOpen}
-          workItem={detailItem}
+          item={detailItem}
+          statuses={kanbanColumns}
           onClose={detailModal.closeModal}
-          onUpdate={(data) => dispatch(updateWorkItem(data))}
-          onDelete={(id) => {
-            dispatch(deleteWorkItem(id));
-            detailModal.closeModal();
-          }}
-          onAddComment={(comment) => dispatch(addComment({ workItemId: detailItem.id, comment }))}
+          onAddComment={(taskId, text) => dispatch(addComment({
+            taskId,
+            userId: currentUser?.id || 'u-unknown',
+            userName: currentUser?.name || 'Kullanıcı',
+            avatar: currentUser?.avatar || '',
+            text
+          }))}
         />
       )}
 
