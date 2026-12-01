@@ -5,11 +5,17 @@ namespace Domain.Entities;
 public class Project : Entity<Guid>
 {
     public Guid WorkspaceId { get; set; }
+    public string Key { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
+    public string Organization { get; set; } = string.Empty;
+    public string Color { get; set; } = "#6366f1";
     public string Status { get; set; } = "Active"; // Active, Planning, Completed, Archived
     public ProjectHealth Health { get; set; } = ProjectHealth.OnTrack;
+    public DateTime? StartDate { get; set; }
     public DateTime? DueDate { get; set; }
+    public bool IsArchived { get; set; } = false;
+    public bool IsStarred { get; set; } = false;
     public Guid OwnerId { get; set; }
 
     // Navigation Properties

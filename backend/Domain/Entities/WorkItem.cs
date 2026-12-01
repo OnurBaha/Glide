@@ -19,6 +19,8 @@ public class WorkItem : Entity<Guid>
     public int Points { get; set; } = 1; // Story Points (1, 2, 3, 5, 8...)
     public DateTime? DueDate { get; set; }
     public string? TagsJson { get; set; } // JSON formatında etiket dizisi: ["UI", "Backend"]
+    public string TimeSpent { get; set; } = "0dk";
+    public bool IsRunning { get; set; } = false;
 
     // Navigation Properties
     public virtual Project Project { get; set; } = null!;

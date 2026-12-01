@@ -6,6 +6,11 @@ public class WorkspaceSetting : Entity<Guid>
     public string? ApiKey { get; set; }
     public bool MockEnabled { get; set; } = false;
     public int MockDelay { get; set; } = 300;
+    public string? MockUrl { get; set; }
+    public string? MockWebhookUrl { get; set; }
+    public string Language { get; set; } = "tr";
+    public string Theme { get; set; } = "light";
+    public bool NotificationsEnabled { get; set; } = true;
     
     // Özelleştirilebilir iş akışı durumları ve etiketler (JSON)
     public string? WorkflowStatesJson { get; set; }

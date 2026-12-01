@@ -8,6 +8,7 @@ public class AutomationRule : Entity<Guid>
     public string Name { get; set; } = string.Empty;
     public string Trigger { get; set; } = string.Empty;   // item_status_changed, item_created
     public string Condition { get; set; } = string.Empty; // status_equals_done, is_overdue
+    public string? ConditionsJson { get; set; }
     public string Action { get; set; } = string.Empty;    // send_notification, assign_to_pm, generate_ai_report
     public string? ActionConfigJson { get; set; }         // JSON formatında ek parametreler
     public bool IsActive { get; set; } = true;

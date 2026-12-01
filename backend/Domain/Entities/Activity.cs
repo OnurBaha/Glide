@@ -6,12 +6,13 @@ public class Activity : Entity<Guid>
     public Guid? ProjectId { get; set; }
     public Guid UserId { get; set; }
 
-    public string ActionType { get; set; } = string.Empty; // CREATED, UPDATED, DELETED, STATUS_CHANGED, COMMENTED
-    public string EntityType { get; set; } = string.Empty; // WorkItem, Project, Cycle, Doc, Request
+    public string ActionType { get; set; } = string.Empty;
+    public string EntityType { get; set; } = string.Empty;
     public Guid EntityId { get; set; }
-    public string Details { get; set; } = string.Empty;    // Örn: "Görevin durumunu 'In Progress' yaptı."
+    public string TargetTitle { get; set; } = string.Empty;
+    public string Details { get; set; } = string.Empty;
 
-    // Navigation Properties
+
     public virtual Workspace Workspace { get; set; } = null!;
     public virtual Project? Project { get; set; }
     public virtual User User { get; set; } = null!;

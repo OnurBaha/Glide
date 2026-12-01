@@ -9,6 +9,10 @@ public class Doc : Entity<Guid>
     public string Title { get; set; } = string.Empty;
     public string Content { get; set; } = string.Empty; // Markdown içerik
     public string Status { get; set; } = "published"; // draft, published, archived
+    public bool IsFile { get; set; } = false;
+    public bool SharedWithGuest { get; set; } = false;
+    public string? LinkedWorkItemIdsJson { get; set; }
+    public string? AttachmentsJson { get; set; }
 
     // Navigation Properties
     public virtual Project? Project { get; set; }
