@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { TrendingUp } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 
 export default function DashboardStatsCards({
   activeProjectsCount = 0,
@@ -11,62 +11,64 @@ export default function DashboardStatsCards({
   const navigate = useNavigate();
 
   const metrics = [
-  {
-    label: 'PROJELER',
-    value: activeProjectsCount,
-    sub: 'Aktif',
-    path: '/projeler',
-    color: 'text-indigo-600 dark:text-indigo-400'
-  },
-  {
-    label: 'TOPLAM GÖREVLER',
-    value: openWorkItemsCount,
-    sub: 'Bekleyen',
-    path: '/is-ogeleri?filter=pending',
-    color: 'text-slate-900 dark:text-white'
-  },
-  {
-    label: 'KRİTİK GÖREVLER',
-    value: overdueCount,
-    sub: 'Acil Müdahale',
-    path: '/is-ogeleri?filter=overdue',
-    color: overdueCount > 0 ? 'text-purple-600 dark:text-purple-400' : 'text-slate-700 dark:text-slate-300'
-  },
-  {
-    label: 'BAŞARI ORANI',
-    value: `%${activeCycleCompletion}`,
-    sub: 'Sprint Verimi',
-    trend: true,
-    path: '/donguler',
-    color: 'text-slate-900 dark:text-white'
-  }];
+    {
+      label: 'Aktif Projeler',
+      value: activeProjectsCount,
+      hint: 'Çalışma alanında',
+      path: '/projeler',
+      accent: 'text-slate-900 dark:text-white'
+    },
+    {
+      label: 'Açık Görevler',
+      value: openWorkItemsCount,
+      hint: 'Devam & bekleyen',
+      path: '/is-ogeleri?filter=pending',
+      accent: 'text-slate-900 dark:text-white'
+    },
+    {
+      label: 'Geciken / Kritik',
+      value: overdueCount,
+      hint: overdueCount > 0 ? 'Öncelikli inceleme' : 'Tümü zamanında',
+      path: '/is-ogeleri?filter=overdue',
+      accent: overdueCount > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'
+    },
+    {
+      label: 'Sprint Tamamlanma',
+      value: `%${activeCycleCompletion}`,
+      hint: 'Aktif döngü',
+      path: '/donguler',
+      accent: 'text-indigo-600 dark:text-indigo-400'
+    }
+  ];
 
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 mb-8 text-left">
-      {metrics.map((item, idx) =>
-      <div
-        key={idx}
-        onClick={() => navigate(item.path)}
-        className="cursor-pointer group flex flex-col justify-between p-2 rounded-2xl transition-all">
-        
-          <span className="text-[10px] font-extrabold tracking-widest uppercase text-slate-400 dark:text-slate-500 mb-1">
-            {item.label}
-          </span>
-          <div className="flex items-baseline gap-2">
-            <span className={`text-4xl font-black tracking-tight ${item.color}`}>
+    <div className="grid grid-cols-2 lg:grid-cols-4 border-y border-slate-200/80 dark:border-slate-800/80 divide-y lg:divide-y-0 lg:divide-x divide-slate-200/80 dark:divide-slate-800/80">
+      {metrics.map((item, idx) => (
+        <button
+          key={idx}
+          type="button"
+          onClick={() => navigate(item.path)}
+          className="group text-left py-4 px-1 lg:px-5 first:lg:pl-0 last:lg:pr-0 hover:bg-slate-50/80 dark:hover:bg-white/[0.02] transition-colors cursor-pointer bg-transparent border-0"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              {item.label}
+            </span>
+            <ArrowUpRight
+              size={13}
+              className="text-slate-300 dark:text-slate-600 group-hover:text-indigo-500 transition-colors"
+            />
+          </div>
+          <div className="mt-1.5 flex items-baseline gap-2">
+            <span className={`text-2xl font-semibold tracking-tight tabular-nums ${item.accent}`}>
               {item.value}
             </span>
-            <span className="text-sm font-bold text-slate-500 dark:text-slate-400">
-              {item.sub}
+            <span className="text-[11px] text-slate-400 dark:text-slate-500 truncate">
+              {item.hint}
             </span>
-            {item.trend &&
-          <span className="flex items-center text-xs font-black text-emerald-500 ml-1">
-                <TrendingUp size={14} className="mr-0.5" /> +12%
-              </span>
-          }
           </div>
-        </div>
-      )}
-    </div>);
-
+        </button>
+      ))}
+    </div>
+  );
 }

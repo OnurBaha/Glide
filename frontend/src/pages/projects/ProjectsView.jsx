@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { useSearchParams } from 'react-router-dom';
-import { fetchProjects } from '../../store/slices/projectsSlice';
+import { fetchProjects, createProject, updateProject, deleteProject, addProjectMember, removeProjectMember } from '../../store/slices/projectsSlice';
 import { fetchPeople } from '../../store/slices/peopleSlice';
 import {
   Plus,
@@ -9,10 +9,8 @@ import {
   List,
   Search,
   ArrowLeft,
-  FolderKanban,
-  Sparkles } from
-'lucide-react';
-import { createProject, updateProject, deleteProject, addProjectMember, removeProjectMember } from '../../store/slices/projectsSlice';
+  FolderKanban
+} from 'lucide-react';
 
 import { getStatusBadge } from '../../utils/projectUtils';
 import ProjectCard from '../../components/projects/ProjectCard';
@@ -39,7 +37,8 @@ export default function ProjectsView() {
     return p.members?.includes(currentUser?.id);
   });
 
-  const [viewType, setViewType] = useState('grid');
+  // Default to clean table view so users aren't bombarded by cards; can toggle to grid anytime
+  const [viewType, setViewType] = useState('table');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedProjectId, setSelectedProjectId] = useState(null);
   const [activeTab, setActiveTab] = useState('overview');
@@ -61,7 +60,15 @@ export default function ProjectsView() {
       }, { replace: true });
     }
   }, [createParam, setSearchParams]);
-  const [confirmModal, setConfirmModal] = useState({ isOpen: false, title: '', message: '', onConfirm: null, type: 'danger', showCancel: true });
+
+  const [confirmModal, setConfirmModal] = useState({
+    isOpen: false,
+    title: '',
+    message: '',
+    onConfirm: null,
+    type: 'danger',
+    showCancel: true
+  });
 
   const [newProject, setNewProject] = useState({
     name: '',
@@ -70,7 +77,7 @@ export default function ProjectsView() {
     ownerId: '',
     startDate: '',
     dueDate: '',
-    color: '#0f4c5c'
+    color: '#4f46e5'
   });
 
   useEffect(() => {
@@ -86,12 +93,13 @@ export default function ProjectsView() {
   const activeProject = projects.find((p) => p.id === selectedProjectId);
 
   const colorOptions = [
-  { name: 'Teal', value: '#0f4c5c' },
-  { name: 'Blue', value: '#3b82f6' },
-  { name: 'Rose', value: '#ea4335' },
-  { name: 'Purple', value: '#7c3aed' },
-  { name: 'Amber', value: '#f59e0b' },
-  { name: 'Emerald', value: '#10b981' }];
+    { name: 'Indigo', value: '#4f46e5' },
+    { name: 'Teal', value: '#0f4c5c' },
+    { name: 'Blue', value: '#3b82f6' },
+    { name: 'Rose', value: '#ea4335' },
+    { name: 'Amber', value: '#f59e0b' },
+    { name: 'Emerald', value: '#10b981' }
+  ];
 
   const statusParam = searchParams.get('status');
   const filterParam = searchParams.get('filter');
@@ -137,7 +145,7 @@ export default function ProjectsView() {
       ownerId: newProject.ownerId || currentUser?.id || 'u-unknown',
       startDate: newProject.startDate || new Date().toISOString().split('T')[0],
       dueDate: newProject.dueDate || '',
-      color: newProject.color || '#0f4c5c',
+      color: newProject.color || '#4f46e5',
       status: 'On Track',
       members: [newProject.ownerId || currentUser?.id].filter(Boolean)
     }));
@@ -149,7 +157,7 @@ export default function ProjectsView() {
       ownerId: people[0]?.id || '',
       startDate: '',
       dueDate: '',
-      color: '#0f4c5c'
+      color: '#4f46e5'
     });
 
     setIsCreateModalOpen(false);
@@ -215,96 +223,89 @@ export default function ProjectsView() {
 
   if (selectedProjectId && activeProject) {
     return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 text-left space-y-6">
-        
-        <div className="world-card p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
+      <div className="text-left space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200/80 dark:border-slate-800/80">
+          <div className="flex items-center gap-3">
             <button
+              type="button"
               onClick={() => setSelectedProjectId(null)}
-              className="p-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 border border-slate-200 dark:border-slate-700 rounded-xl transition-all text-slate-700 dark:text-slate-200 cursor-pointer"
-              title="Projelere Dön">
-              
-              <ArrowLeft size={16} />
+              className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 rounded-lg transition-colors text-slate-600 dark:text-slate-300 cursor-pointer bg-transparent"
+              title="Projelere Dön"
+            >
+              <ArrowLeft size={15} />
             </button>
-            <div className="flex items-center gap-3">
-              <div
-                className="w-12 h-12 rounded-2xl text-white flex items-center justify-center font-black text-xl shadow-md"
-                style={{ backgroundColor: activeProject.color || '#0ea5e9' }}>
-                
-                {activeProject.icon || activeProject.name.charAt(0).toUpperCase()}
+            <div
+              className="w-9 h-9 rounded-lg text-white flex items-center justify-center font-semibold text-base shrink-0"
+              style={{ backgroundColor: activeProject.color || '#4f46e5' }}
+            >
+              {activeProject.icon || activeProject.name.charAt(0).toUpperCase()}
+            </div>
+            <div>
+              <div className="flex items-center gap-2.5">
+                <h2 className="text-lg font-semibold text-slate-900 dark:text-white leading-none">
+                  {activeProject.name}
+                </h2>
+                {getStatusBadge(activeProject.status)}
               </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <h2 className="text-2xl font-black text-slate-900 dark:text-white leading-none">{activeProject.name}</h2>
-                  {getStatusBadge(activeProject.status)}
-                </div>
-                <p className="text-xs font-semibold text-slate-400 mt-1">{activeProject.org || 'Kişisel'}</p>
-              </div>
+              <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">
+                {activeProject.org || 'Kişisel'}
+              </p>
             </div>
           </div>
         </div>
 
-        <div className="flex gap-2 border-b border-slate-200 dark:border-slate-800 pb-2">
-          <button
-            onClick={() => setActiveTab('overview')}
-            className={`px-4 py-2 text-xs font-black rounded-xl transition-all cursor-pointer border-none ${
-            activeTab === 'overview' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800'}`
-            }>
-            
-            Genel Bakış
-          </button>
-          <button
-            onClick={() => setActiveTab('members')}
-            className={`px-4 py-2 text-xs font-black rounded-xl transition-all cursor-pointer border-none ${
-            activeTab === 'members' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800'}`
-            }>
-            
-            Ekip Üyeleri ({activeProject.members?.length || 0})
-          </button>
-          {(activeRole === 'Admin' || activeRole === 'Project Manager') &&
-          <button
-            onClick={() => setActiveTab('settings')}
-            className={`px-4 py-2 text-xs font-black rounded-xl transition-all cursor-pointer border-none ${
-            activeTab === 'settings' ? 'bg-indigo-600 text-white shadow-md' : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800'}`
-            }>
-            
-              Proje Ayarları
+        <div className="flex gap-1 border-b border-slate-200/80 dark:border-slate-800/80">
+          {[
+            { id: 'overview', label: 'Genel Bakış' },
+            { id: 'members', label: `Ekip Üyeleri (${activeProject.members?.length || 0})` },
+            ...(activeRole === 'Admin' || activeRole === 'Project Manager'
+              ? [{ id: 'settings', label: 'Ayarlar' }]
+              : [])
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
+              className={`px-3.5 py-2 text-xs font-medium border-b-2 transition-colors cursor-pointer bg-transparent ${
+                activeTab === tab.id
+                  ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400'
+                  : 'border-transparent text-slate-500 hover:text-slate-900 dark:hover:text-slate-200'
+              }`}
+            >
+              {tab.label}
             </button>
-          }
+          ))}
         </div>
 
-        <div className="flex-1 min-h-[300px]">
-          {activeTab === 'overview' &&
-          <ProjectOverviewTab
-            activeProject={activeProject}
-            workItems={workItems}
-            people={people} />
+        <div className="min-h-[300px]">
+          {activeTab === 'overview' && (
+            <ProjectOverviewTab activeProject={activeProject} workItems={workItems} people={people} />
+          )}
 
-          }
+          {activeTab === 'members' && (
+            <ProjectMembersTab
+              activeProject={activeProject}
+              people={people}
+              activeRole={activeRole}
+              memberToAdd={memberToAdd}
+              setMemberToAdd={setMemberToAdd}
+              onAddMember={handleAddMember}
+              onRemoveMember={handleRemoveMember}
+            />
+          )}
 
-          {activeTab === 'members' &&
-          <ProjectMembersTab
-            activeProject={activeProject}
-            people={people}
-            activeRole={activeRole}
-            memberToAdd={memberToAdd}
-            setMemberToAdd={setMemberToAdd}
-            onAddMember={handleAddMember}
-            onRemoveMember={handleRemoveMember} />
-
-          }
-
-          {activeTab === 'settings' &&
-          <ProjectSettingsTab
-            editProject={editProject}
-            setEditProject={setEditProject}
-            people={people}
-            colorOptions={colorOptions}
-            onSubmit={handleEditSubmit}
-            onDeleteProject={handleDeleteProject} />
-
-          }
+          {activeTab === 'settings' && (
+            <ProjectSettingsTab
+              editProject={editProject}
+              setEditProject={setEditProject}
+              people={people}
+              colorOptions={colorOptions}
+              onSubmit={handleEditSubmit}
+              onDeleteProject={handleDeleteProject}
+            />
+          )}
         </div>
+
         <ConfirmModal
           isOpen={confirmModal.isOpen}
           title={confirmModal.title}
@@ -313,105 +314,112 @@ export default function ProjectsView() {
           type={confirmModal.type}
           showCancel={confirmModal.showCancel}
           onConfirm={confirmModal.onConfirm || (() => setConfirmModal((prev) => ({ ...prev, isOpen: false })))}
-          onCancel={() => setConfirmModal((prev) => ({ ...prev, isOpen: false }))} />
-        
-      </div>);
-
+          onCancel={() => setConfirmModal((prev) => ({ ...prev, isOpen: false }))}
+        />
+      </div>
+    );
   }
 
   return (
-    <div className="glide-projects-container">
-      
-      <div className="glide-projects-header">
+    <div className="space-y-5 text-left">
+      {/* Clean Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200/80 dark:border-slate-800/80">
         <div>
-          <h1 className="glide-title">
-            Projeler <Sparkles size={22} className="text-indigo-500" />
-          </h1>
-          <p className="text-xs font-semibold text-slate-400 mt-1">Çalışma alanı geliştirme projelerinizi yönetin ve izleyin.</p>
+          <div className="flex items-center gap-2.5">
+            <h1 className="text-xl font-semibold text-slate-900 dark:text-white tracking-tight">
+              Projeler
+            </h1>
+            <span className="text-xs font-medium text-slate-400 dark:text-slate-500 tabular-nums">
+              {filteredProjects.length}
+            </span>
+          </div>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            Çalışma alanındaki geliştirme projelerini ve ilerleme durumlarını izleyin.
+          </p>
         </div>
 
-        {(activeRole === 'Admin' || activeRole === 'Project Manager') &&
-        <button
-          type="button"
-          onClick={() => setIsCreateModalOpen(true)}
-          className="glide-create-btn">
-          
-            <Plus size={16} />
-            <span>Proje Oluştur</span>
-          </button>
-        }
-      </div>
-
-      <div className="world-card p-4 flex flex-col sm:flex-row justify-between items-center gap-4">
-        <div className="relative w-full sm:w-80">
-          <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input
-            type="text"
-            placeholder="Proje veya org ara..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-slate-50 dark:bg-slate-800 text-xs border border-slate-200 dark:border-slate-700 pl-10 pr-4 py-2.5 rounded-xl outline-none focus:border-indigo-500 transition-all text-slate-700 dark:text-slate-200 font-semibold" />
-          
-        </div>
-
-        <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-full border border-slate-200 dark:border-slate-700 shrink-0">
+        {(activeRole === 'Admin' || activeRole === 'Project Manager') && (
           <button
             type="button"
-            onClick={() => setViewType('grid')}
-            className={`px-3 py-1.5 rounded-full text-xs font-black transition-all cursor-pointer border-none flex items-center gap-1.5 ${
-            viewType === 'grid' ?
-            'bg-indigo-600 text-white shadow-md' :
-            'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}`
-            }
-            title="Kart Görünümü">
-            
-            <LayoutGrid size={14} />
-            <span>Kartlar</span>
+            onClick={() => setIsCreateModalOpen(true)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-medium transition-colors cursor-pointer border-0 self-start sm:self-auto"
+          >
+            <Plus size={14} />
+            <span>Proje Oluştur</span>
           </button>
+        )}
+      </div>
+
+      {/* Inline Search & View Toggle (no card box) */}
+      <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
+        <div className="relative w-full sm:w-72">
+          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <input
+            type="text"
+            placeholder="Proje veya organizasyon ara..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full bg-white dark:bg-[#11141c] text-xs border border-slate-200/80 dark:border-slate-800 pl-8 pr-3 py-1.5 rounded-lg outline-none focus:border-indigo-500 transition-colors text-slate-800 dark:text-slate-200 placeholder-slate-400"
+          />
+        </div>
+
+        <div className="inline-flex items-center bg-slate-100/90 dark:bg-slate-900 p-0.5 rounded-lg border border-slate-200/80 dark:border-slate-800 shrink-0 self-start sm:self-auto">
           <button
             type="button"
             onClick={() => setViewType('table')}
-            className={`px-3 py-1.5 rounded-full text-xs font-black transition-all cursor-pointer border-none flex items-center gap-1.5 ${
-            viewType === 'table' ?
-            'bg-indigo-600 text-white shadow-md' :
-            'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}`
-            }
-            title="Tablo Görünümü">
-            
-            <List size={14} />
-            <span>Tablo</span>
+            className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer border-0 flex items-center gap-1.5 ${
+              viewType === 'table'
+                ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-2xs'
+                : 'bg-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+            }`}
+          >
+            <List size={13} />
+            <span>Liste</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setViewType('grid')}
+            className={`px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer border-0 flex items-center gap-1.5 ${
+              viewType === 'grid'
+                ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-2xs'
+                : 'bg-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+            }`}
+          >
+            <LayoutGrid size={13} />
+            <span>Izgara</span>
           </button>
         </div>
       </div>
 
-      {filteredProjects.length === 0 ?
-      <div className="world-card flex flex-col items-center justify-center py-20 gap-3">
-          <FolderKanban size={48} className="text-slate-300 dark:text-slate-600" />
-          <h3 className="font-extrabold text-slate-700 dark:text-slate-300 text-base">Hiç Proje Bulunmadı</h3>
-          <p className="text-xs text-slate-400 font-medium max-w-xs text-center leading-relaxed">
-            Arama kriterlerinize eşleşen proje yok veya henüz hiç proje oluşturmadınız.
+      {/* Main Content */}
+      {filteredProjects.length === 0 ? (
+        <div className="flex flex-col items-center justify-center py-20 gap-2 text-center border border-dashed border-slate-200 dark:border-slate-800 rounded-xl">
+          <FolderKanban size={28} className="text-slate-300 dark:text-slate-600" />
+          <h3 className="font-semibold text-slate-700 dark:text-slate-300 text-sm">Proje Bulunamadı</h3>
+          <p className="text-xs text-slate-400 max-w-xs">
+            Arama kriterlerinize uygun proje yok veya henüz proje oluşturulmadı.
           </p>
-        </div> :
-      viewType === 'grid' ?
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
-          {filteredProjects.map((project) =>
-        <ProjectCard
-          key={project.id}
-          project={project}
+        </div>
+      ) : viewType === 'grid' ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
+          {filteredProjects.map((project) => (
+            <ProjectCard
+              key={project.id}
+              project={project}
+              people={people}
+              workItems={workItems}
+              onOpenDetails={handleOpenDetails}
+            />
+          ))}
+        </div>
+      ) : (
+        <ProjectTable
+          projects={filteredProjects}
           people={people}
           workItems={workItems}
-          onOpenDetails={handleOpenDetails} />
-
-        )}
-        </div> :
-
-      <ProjectTable
-        projects={filteredProjects}
-        people={people}
-        workItems={workItems}
-        onOpenDetails={handleOpenDetails} />
-
-      }
+          onOpenDetails={handleOpenDetails}
+        />
+      )}
 
       <CreateProjectModal
         isOpen={isCreateModalOpen}
@@ -420,7 +428,8 @@ export default function ProjectsView() {
         newProject={newProject}
         setNewProject={setNewProject}
         people={people}
-        colorOptions={colorOptions} />
+        colorOptions={colorOptions}
+      />
 
       <ConfirmModal
         isOpen={confirmModal.isOpen}
@@ -430,8 +439,8 @@ export default function ProjectsView() {
         type={confirmModal.type}
         showCancel={confirmModal.showCancel}
         onConfirm={confirmModal.onConfirm || (() => setConfirmModal((prev) => ({ ...prev, isOpen: false })))}
-        onCancel={() => setConfirmModal((prev) => ({ ...prev, isOpen: false }))} />
-      
-    </div>);
-
+        onCancel={() => setConfirmModal((prev) => ({ ...prev, isOpen: false }))}
+      />
+    </div>
+  );
 }

@@ -1,5 +1,7 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { useSelector, useDispatch } from 'react-redux';
+import React, { useMemo } from 'react';
+import { useSelector } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
+import { Plus } from 'lucide-react';
 import DashboardStatsCards from '../../components/dashboard/DashboardStatsCards';
 import DashboardAiAssistant from '../../components/dashboard/DashboardAiAssistant';
 import DashboardTaskList from '../../components/dashboard/DashboardTaskList';
@@ -8,22 +10,16 @@ import DashboardProjectHealth from '../../components/dashboard/DashboardProjectH
 import DashboardMemberWorkload from '../../components/dashboard/DashboardMemberWorkload';
 import DashboardRecentUpdates from '../../components/dashboard/DashboardRecentUpdates';
 
-import { fetchProjects } from '../../store/slices/projectsSlice';
-import { fetchWorkItems } from '../../store/slices/workItemsSlice';
-import { fetchCycles } from '../../store/slices/cyclesSlice';
-import { fetchPeople } from '../../store/slices/peopleSlice';
-import { fetchRequests } from '../../store/slices/requestsSlice';
-
 import {
   calculateKPIs,
   calculateProjectsHealth,
   calculateMemberWorkloads,
   buildRecentUpdates,
-  filterWorkItemsByRole } from
-'../../utils/dashboardUtils';
+  filterWorkItemsByRole
+} from '../../utils/dashboardUtils';
 
 export default function DashboardView() {
-  const dispatch = useDispatch();
+  const navigate = useNavigate();
   const activeRole = useSelector((state) => state.auth.activeRole);
   const currentUser = useSelector((state) => state.auth.currentUser);
 
@@ -31,12 +27,6 @@ export default function DashboardView() {
   const workItems = useSelector((state) => state.workItems?.list) || [];
   const cycles = useSelector((state) => state.cycles?.list) || [];
   const people = useSelector((state) => state.people?.list) || [];
-  const requests = useSelector((state) => state.requests?.list) || [];
-
-  const [showAiChat, setShowAiChat] = useState(false);
-  const [aiReportType, setAiReportType] = useState('full');
-
-
 
   const projectWorkItems = useMemo(() => {
     return filterWorkItemsByRole(workItems, activeRole, currentUser, projects);
@@ -67,39 +57,64 @@ export default function DashboardView() {
     return buildRecentUpdates(projectWorkItems, people, projects);
   }, [projectWorkItems, people, projects]);
 
-  const handleTriggerAiReport = (reportType = 'full') => {
-    setAiReportType(reportType);
-    setShowAiChat(true);
+  const handleTriggerAiReport = () => {
+    navigate('/yapay-zeka');
   };
 
+  const firstName = (currentUser?.name || 'Kullanıcı').split(' ')[0];
+
   return (
-    <div className="glide-dashboard-container">
-      <div>
-        <h1 className="glide-title">
-          Hoş Geldiniz, {currentUser?.name || 'Onur Baha Koç'} <span className="text-2xl animate-bounce">👋</span>
-        </h1>
-        <p className="glide-subtitle">
-          Çalışma alanınız sağlıklı. Tüm {activeProjectsCount} aktif proje yolunda ve ekibinizin sprint hızı bu hafta %12 arttı.
-        </p>
+    <div className="space-y-8 text-left">
+      {/* Clean Executive Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 className="text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
+            Tekrar hoş geldin, {firstName}
+          </h1>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            {activeProjectsCount} aktif proje, {openWorkItemsCount} açık görev
+            {overdueCount > 0 ? ` ve ${overdueCount} gecikmiş öğe bulunuyor.` : ' — tüm işler yolunda.'}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => navigate('/is-ogeleri?create=true')}
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-medium transition-colors cursor-pointer border-0 self-start sm:self-auto"
+        >
+          <Plus size={14} />
+          <span>Yeni Görev</span>
+        </button>
       </div>
 
+      {/* Horizontal KPI Strip */}
       <DashboardStatsCards
         activeProjectsCount={activeProjectsCount}
         openWorkItemsCount={openWorkItemsCount}
         overdueCount={overdueCount}
-        activeCycleCompletion={activeCycleCompletion} />
+        activeCycleCompletion={activeCycleCompletion}
+      />
 
-      <DashboardAiAssistant onTriggerAiReport={handleTriggerAiReport} />
+      {/* Subtle AI Assistant Strip */}
+      <DashboardAiAssistant
+        onTriggerAiReport={handleTriggerAiReport}
+        overdueCount={overdueCount}
+        activeCycleName={activeCycles[0]?.name}
+      />
 
-      <div className="glide-dashboard-grid">
-        <DashboardTaskList tasks={projectWorkItems} />
-        <DashboardActiveCycle activeCycles={activeCycles} workItems={projectWorkItems} />
-        <DashboardRecentUpdates recentUpdates={recentUpdates} />
+      {/* Main Breathable Two-Column Workspace */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+        <div className="lg:col-span-7 space-y-10 min-w-0">
+          <DashboardTaskList tasks={projectWorkItems} />
+          <DashboardProjectHealth projectsHealth={projectsHealth} people={people} />
+        </div>
+
+        <div className="lg:col-span-5 space-y-10 lg:pl-8 lg:border-l lg:border-slate-200/80 dark:lg:border-slate-800/80 min-w-0">
+          <DashboardActiveCycle activeCycles={activeCycles} workItems={projectWorkItems} />
+          <DashboardMemberWorkload memberWorkloads={memberWorkloads} />
+          <DashboardRecentUpdates recentUpdates={recentUpdates} />
+        </div>
       </div>
-
-      <DashboardProjectHealth projects={projects} projectsHealth={projectsHealth} people={people} />
-
-      <DashboardMemberWorkload memberWorkloads={memberWorkloads} />
-    </div>);
-
+    </div>
+  );
 }

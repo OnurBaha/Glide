@@ -1,19 +1,25 @@
 import React from 'react';
 import { Sparkles, ArrowRight } from 'lucide-react';
 
-export default function DashboardAiAssistant({ onTriggerAiReport }) {
+export default function DashboardAiAssistant({ onTriggerAiReport, overdueCount = 0, activeCycleName }) {
+  const summaryText = overdueCount > 0
+    ? `${overdueCount} gecikmiş görev tespit edildi. AI Asistan ile önceliklendirme ve sprint risk analizi çalıştırabilirsiniz.`
+    : activeCycleName
+      ? `"${activeCycleName}" döngüsü için darboğaz analizi, otomatik görev oluşturma ve sprint özeti hazır.`
+      : 'Çalışma alanı verileriniz üzerinden sprint özeti, risk analizi ve otomatik görev önerileri alın.';
+
   return (
-    <div className="w-full rounded-[2rem] bg-gradient-to-r from-purple-600 via-indigo-600 to-indigo-700 p-6 md:p-8 text-white shadow-xl shadow-indigo-500/10 flex flex-col md:flex-row items-center justify-between gap-6 text-left">
-      <div className="flex items-center gap-5">
-        <div className="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center shrink-0 shadow-inner">
-          <Sparkles size={28} className="text-white animate-pulse" />
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-4 py-3 rounded-xl border border-indigo-200/70 dark:border-indigo-500/20 bg-indigo-50/40 dark:bg-indigo-500/[0.06] text-left">
+      <div className="flex items-start sm:items-center gap-3 min-w-0">
+        <div className="w-8 h-8 rounded-lg bg-indigo-600/10 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+          <Sparkles size={15} />
         </div>
-        <div>
-          <h3 className="text-xl font-extrabold tracking-tight flex items-center gap-2">
-            Glide AI Çalışma Alanı Analizi
-          </h3>
-          <p className="text-xs md:text-sm text-indigo-100 font-medium mt-1 max-w-2xl leading-relaxed">
-            Yapay zeka "Sprint Alpha" döngüsünde 2 olası darboğaz tespit etti. Zaman çizelgesini korumak için 5 görevi yeniden dağıtmanızı öneriyor.
+        <div className="min-w-0">
+          <span className="text-xs font-semibold text-slate-900 dark:text-white">
+            Glide AI Asistan
+          </span>
+          <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 leading-relaxed">
+            {summaryText}
           </p>
         </div>
       </div>
@@ -21,10 +27,11 @@ export default function DashboardAiAssistant({ onTriggerAiReport }) {
       <button
         type="button"
         onClick={() => onTriggerAiReport && onTriggerAiReport('full')}
-        className="px-6 py-3 rounded-full bg-white text-indigo-700 hover:bg-slate-100 font-extrabold text-xs tracking-wider uppercase transition-all shadow-lg hover:scale-105 cursor-pointer shrink-0 border-none flex items-center gap-2">
-        
-        Önerileri İncele <ArrowRight size={14} />
+        className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-indigo-600 dark:text-indigo-400 border border-indigo-200/80 dark:border-indigo-500/30 text-xs font-medium transition-colors cursor-pointer shrink-0"
+      >
+        <span>Analizi Aç</span>
+        <ArrowRight size={13} />
       </button>
-    </div>);
-
+    </div>
+  );
 }

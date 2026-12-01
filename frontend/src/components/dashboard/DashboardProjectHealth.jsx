@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Download, FileText, CheckCircle2, MoreHorizontal } from 'lucide-react';
+import { Download, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { exportToCSV } from '../../utils/exportUtils';
 
-export default function DashboardProjectHealth({ projects = [], projectsHealth = [], people = [] }) {
+export default function DashboardProjectHealth({ projectsHealth = [], people = [] }) {
   const navigate = useNavigate();
   const [downloadNotification, setDownloadNotification] = useState(false);
 
@@ -23,43 +23,42 @@ export default function DashboardProjectHealth({ projects = [], projectsHealth =
     exportToCSV(headers, rows, `Proje_Sagligi_Raporu_${todayStr}.csv`);
 
     setDownloadNotification(true);
-    setTimeout(() => setDownloadNotification(false), 3500);
-  };
-
-  const handleFullReport = () => {
-    navigate('/raporlar');
+    setTimeout(() => setDownloadNotification(false), 3000);
   };
 
   return (
-    <div className="world-card w-full text-left relative">
-      {downloadNotification &&
-      <div className="fixed bottom-6 right-6 z-50 bg-emerald-600 text-white text-xs font-black px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 animate-bounce border border-emerald-400/40">
-          <CheckCircle2 size={18} />
-          <span>Proje sağlığı raporu CSV dosyası olarak indirildi!</span>
+    <section className="w-full text-left relative">
+      {downloadNotification && (
+        <div className="fixed bottom-5 right-5 z-50 bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-medium px-3.5 py-2.5 rounded-lg shadow-lg flex items-center gap-2">
+          <CheckCircle2 size={15} className="text-emerald-400 dark:text-emerald-600" />
+          <span>Proje sağlığı CSV olarak indirildi.</span>
         </div>
-      }
+      )}
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200/80 dark:border-slate-800/80">
         <div>
-          <h3 className="text-xl font-extrabold text-slate-900 dark:text-white">Proje Sağlığı</h3>
-          <p className="text-xs text-slate-400 font-medium mt-0.5">Aktif çalışma kollarında canlı performans analizi</p>
+          <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Proje Sağlığı</h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            Aktif projelerin ilerleme ve teslim durumu
+          </p>
         </div>
-        <div className="flex items-center gap-2.5">
+
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={handleExportCSV}
-            className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-extrabold text-xs cursor-pointer border border-slate-200/80 dark:border-slate-700 transition-all flex items-center gap-1.5 active:scale-95 shadow-2xs hover:scale-[1.02]">
-            
-            <Download size={14} className="text-indigo-600 dark:text-indigo-400" />
-            <span>Veriyi Dışa Aktar</span>
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 transition-colors cursor-pointer bg-transparent"
+          >
+            <Download size={13} />
+            <span>CSV</span>
           </button>
           <button
             type="button"
-            onClick={handleFullReport}
-            className="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 via-indigo-700 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-extrabold text-xs cursor-pointer border-none shadow-md hover:shadow-lg transition-all flex items-center gap-1.5 hover:scale-105 active:scale-95">
-            
-            <FileText size={14} />
-            <span>Tam Rapor</span>
+            onClick={() => navigate('/raporlar')}
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 transition-colors cursor-pointer border-0 bg-transparent"
+          >
+            <span>Raporlar</span>
+            <ArrowRight size={12} />
           </button>
         </div>
       </div>
@@ -67,93 +66,100 @@ export default function DashboardProjectHealth({ projects = [], projectsHealth =
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="text-[10px] font-extrabold tracking-widest text-slate-400 dark:text-slate-500 uppercase border-b border-slate-100 dark:border-slate-800">
-              <th className="pb-3 pr-4">PROJE ADI</th>
-              <th className="pb-3 px-4">LİDER / EKİP</th>
-              <th className="pb-3 px-4">SAĞLIK DURUMU</th>
-              <th className="pb-3 px-4">İLERLEME</th>
-              <th className="pb-3 px-4">SONRAKİ MİLESTONE</th>
-              <th className="pb-3 pl-4 text-right">EYLEMLER</th>
+            <tr className="text-[11px] font-medium text-slate-400 dark:text-slate-500 border-b border-slate-100 dark:border-slate-800/80">
+              <th className="py-2.5 pr-4 font-medium">Proje</th>
+              <th className="py-2.5 px-3 font-medium">Ekip</th>
+              <th className="py-2.5 px-3 font-medium">Durum</th>
+              <th className="py-2.5 px-3 font-medium">İlerleme</th>
+              <th className="py-2.5 pl-3 font-medium text-right">Hedef</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-            {list.map((proj) => {
-              const projectMembers = people.filter((p) => proj.members?.includes(p.id));
+          <tbody className="divide-y divide-slate-100 dark:divide-slate-800/70">
+            {list.length === 0 ? (
+              <tr>
+                <td colSpan={5} className="py-8 text-center text-xs text-slate-400 dark:text-slate-500">
+                  Henüz proje bulunmuyor.
+                </td>
+              </tr>
+            ) : (
+              list.map((proj) => {
+                const projectMembers = people.filter((p) => proj.members?.includes(p.id));
+                const isCritical = proj.health === 'Kritik' || proj.health === 'RİSKLİ';
+                const isWatch = proj.health === 'Riskli' || proj.health === 'İNCELEMEDE';
 
-              return (
-                <tr
-                  key={proj.id}
-                  className="group hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors cursor-pointer"
-                  onClick={() => navigate(`/projeler/${proj.id}`)}>
-                  
-                  <td className="py-4 pr-4">
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-xl flex items-center justify-center text-white font-extrabold text-xs shadow-sm shrink-0" style={{ backgroundColor: proj.color || '#6366f1' }}>
-                        {proj.name[0]}
+                return (
+                  <tr
+                    key={proj.id}
+                    onClick={() => navigate(`/projeler/${proj.id}`)}
+                    className="group hover:bg-slate-50/90 dark:hover:bg-white/[0.025] transition-colors cursor-pointer"
+                  >
+                    <td className="py-3 pr-4">
+                      <div className="flex items-center gap-2.5">
+                        <span
+                          className="w-2.5 h-2.5 rounded-sm shrink-0"
+                          style={{ backgroundColor: proj.color || '#6366f1' }}
+                        />
+                        <span className="text-[13px] font-medium text-slate-800 dark:text-slate-200 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors truncate max-w-[180px]">
+                          {proj.name}
+                        </span>
                       </div>
-                      <span className="font-extrabold text-sm text-slate-900 dark:text-white truncate max-w-[150px] group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
-                        {proj.name}
+                    </td>
+
+                    <td className="py-3 px-3">
+                      <div className="flex -space-x-1.5">
+                        {projectMembers.length > 0 ? (
+                          projectMembers.slice(0, 3).map((m) => (
+                            <img
+                              key={m.id}
+                              src={m.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80'}
+                              alt={m.name}
+                              title={m.name}
+                              className="w-6 h-6 rounded-full object-cover ring-2 ring-white dark:ring-[#0b0d12]"
+                            />
+                          ))
+                        ) : (
+                          <span className="text-[11px] text-slate-400">-</span>
+                        )}
+                      </div>
+                    </td>
+
+                    <td className="py-3 px-3">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-300">
+                        <span
+                          className={`w-1.5 h-1.5 rounded-full ${
+                            isCritical ? 'bg-rose-500' : isWatch ? 'bg-amber-500' : 'bg-emerald-500'
+                          }`}
+                        />
+                        {proj.health || 'Yolunda'}
                       </span>
-                    </div>
-                  </td>
+                    </td>
 
-                  <td className="py-4 px-4">
-                    <div className="flex -space-x-2">
-                      {projectMembers.length > 0 ?
-                      projectMembers.slice(0, 3).map((m) =>
-                      <img key={m.id} src={m.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80'} alt="" className="w-7 h-7 rounded-full object-cover ring-2 ring-white dark:ring-slate-900" />
-                      ) :
-
-                      <div className="w-7 h-7 rounded-full bg-slate-200 dark:bg-slate-700 ring-2 ring-white dark:ring-slate-900 flex items-center justify-center text-[9px] font-bold text-slate-600 dark:text-slate-300">
-                          EK
+                    <td className="py-3 px-3 min-w-[130px]">
+                      <div className="flex items-center gap-2.5">
+                        <div className="flex-1 bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                          <div
+                            className="bg-indigo-600 dark:bg-indigo-500 h-full rounded-full transition-all duration-500"
+                            style={{ width: `${proj.progress || 0}%` }}
+                          />
                         </div>
-                      }
-                    </div>
-                  </td>
-
-                  <td className="py-4 px-4">
-                    <span className={`text-[9px] font-black px-2.5 py-1 rounded-full border ${
-                    proj.health === 'Kritik' || proj.health === 'RİSKLİ' ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-900/50' :
-                    proj.health === 'Riskli' || proj.health === 'İNCELEMEDE' ? 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-200 dark:border-purple-900/50' :
-                    'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-900/50'}`
-                    }>
-                      {proj.health || 'YOLUNDA'}
-                    </span>
-                  </td>
-
-                  <td className="py-4 px-4 min-w-[140px]">
-                    <div className="flex items-center gap-3">
-                      <div className="flex-1 bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
-                        <div className="bg-indigo-600 h-full rounded-full transition-all duration-500" style={{ width: `${proj.progress || 0}%` }}></div>
+                        <span className="text-xs font-medium text-slate-600 dark:text-slate-400 tabular-nums w-8 text-right">
+                          %{proj.progress || 0}
+                        </span>
                       </div>
-                      <span className="text-xs font-bold text-slate-700 dark:text-slate-300">%{proj.progress || 0}</span>
-                    </div>
-                  </td>
+                    </td>
 
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="text-xs font-semibold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 inline-block px-3 py-1 rounded-md">
-                    {proj.milestone || '-'}
-                    </div>
-                  </td>
-
-                  <td className="py-4 pl-4 text-right">
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        navigate(`/projeler/${proj.id}`);
-                      }}
-                      className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 border-none bg-transparent cursor-pointer transition-colors">
-                      
-                      <MoreHorizontal size={16} />
-                    </button>
-                  </td>
-                </tr>);
-
-            })}
+                    <td className="py-3 pl-3 text-right whitespace-nowrap">
+                      <span className="text-xs text-slate-500 dark:text-slate-400">
+                        {proj.milestone || 'Belirtilmedi'}
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })
+            )}
           </tbody>
         </table>
       </div>
-    </div>);
-
+    </section>
+  );
 }
