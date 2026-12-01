@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import {
@@ -15,24 +15,42 @@ import {
   Users,
   Sun,
   Moon,
-  ChevronDown,
   LogOut,
   User,
   Plus,
-  Compass,
   Settings,
-  CheckCircle2,
-  AlertTriangle,
   Clock,
-  Briefcase,
-  Star,
   Menu,
-  X } from
-'lucide-react';
+  X,
+  Search,
+  PanelLeftClose,
+  PanelLeftOpen,
+  ChevronDown,
+  ArrowRight,
+  Command
+} from 'lucide-react';
 import { useTheme } from '../../hooks/useTheme';
 import { logout } from '../../store/slices/authSlice';
 
-export default function Navbar() {
+const ROUTE_TITLES = {
+  '/panel': 'Genel Bakış',
+  '/benim-islerim': 'Benim İşlerim',
+  '/aktiviteler': 'Aktiviteler',
+  '/talepler': 'Müşteri Talepleri',
+  '/projeler': 'Projeler',
+  '/is-ogeleri': 'İş Öğeleri',
+  '/donguler': 'Sprintler',
+  '/moduller': 'Modüller',
+  '/dokumanlar': 'Dokümanlar',
+  '/raporlar': 'Raporlar',
+  '/yapay-zeka': 'AI Asistanı',
+  '/otomasyonlar': 'Otomasyonlar',
+  '/ekip': 'Ekip & Roller',
+  '/ayarlar': 'Ayarlar',
+  '/profil': 'Profilim'
+};
+
+export default function Navbar({ children }) {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
@@ -41,424 +59,494 @@ export default function Navbar() {
   const activeRole = useSelector((state) => state.auth.activeRole);
   const currentUser = useSelector((state) => state.auth.currentUser);
   const projects = useSelector((state) => state.projects?.list || []);
+  const workItems = useSelector((state) => state.workItems?.list || []);
+  const workspaceName = useSelector((state) => state.settings?.workspaceName) || 'Marmara Tech Hub';
 
-  const [selectedProject, setSelectedProject] = useState({ name: 'Tüm Çalışma Alanı', id: 'all' });
-  const [isProjectDropdownOpen, setIsProjectDropdownOpen] = useState(false);
-  const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
-  const [isCreateDropdownOpen, setIsCreateDropdownOpen] = useState(false);
-  const [activeMegaMenu, setActiveMegaMenu] = useState(null);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [cmdOpen, setCmdOpen] = useState(false);
+  const [cmdQuery, setCmdQuery] = useState('');
 
-  const navbarRef = useRef(null);
+  const createRef = useRef(null);
+  const cmdInputRef = useRef(null);
+
+  const isAdminOrPm = activeRole === 'Admin' || activeRole === 'Project Manager';
+
+  // Global Ctrl+K / Cmd+K Command Palette shortcut
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCmdOpen((v) => !v);
+        setCmdQuery('');
+      } else if (e.key === 'Escape') {
+        setCmdOpen(false);
+        setCreateOpen(false);
+        setMobileOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   useEffect(() => {
-    function handleClickOutside(event) {
-      if (navbarRef.current && !navbarRef.current.contains(event.target)) {
-        setIsProjectDropdownOpen(false);
-        setIsProfileDropdownOpen(false);
-        setIsCreateDropdownOpen(false);
-        setActiveMegaMenu(null);
-        setIsMobileMenuOpen(false);
-      }
+    if (cmdOpen) {
+      setTimeout(() => cmdInputRef.current?.focus(), 30);
     }
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [cmdOpen]);
+
+  useEffect(() => {
+    const onClickOutside = (e) => {
+      if (createRef.current && !createRef.current.contains(e.target)) {
+        setCreateOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onClickOutside);
+    return () => document.removeEventListener('mousedown', onClickOutside);
   }, []);
+
+  // Close mobile drawer on route change
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [location.pathname, location.search]);
+
+  const navGroups = useMemo(() => {
+    const groups = [
+      {
+        label: 'Genel',
+        items: [
+          { label: 'Genel Bakış', path: '/panel', icon: LayoutDashboard },
+          { label: 'Benim İşlerim', path: '/benim-islerim', icon: CheckSquare },
+          { label: 'Aktiviteler', path: '/aktiviteler', icon: Clock },
+          { label: 'Talepler', path: '/talepler', icon: Inbox }
+        ]
+      },
+      {
+        label: 'Çalışma Alanı',
+        items: [
+          { label: 'Projeler', path: '/projeler', icon: FolderKanban },
+          { label: 'İş Öğeleri', path: '/is-ogeleri', icon: CheckSquare },
+          ...(activeRole !== 'Guest' ? [{ label: 'Sprintler', path: '/donguler', icon: Repeat }] : []),
+          { label: 'Modüller', path: '/moduller', icon: Layers },
+          { label: 'Dokümanlar', path: '/dokumanlar', icon: FileText },
+          { label: 'Raporlar', path: '/raporlar', icon: BarChart3 }
+        ]
+      },
+      {
+        label: 'Akıllı Araçlar',
+        items: [
+          { label: 'AI Asistanı', path: '/yapay-zeka', icon: Sparkles },
+          { label: 'Otomasyonlar', path: '/otomasyonlar', icon: Zap }
+        ]
+      },
+      {
+        label: 'Yönetim',
+        items: [
+          { label: 'Ekip & Roller', path: '/ekip', icon: Users },
+          ...(isAdminOrPm ? [{ label: 'Ayarlar', path: '/ayarlar', icon: Settings }] : [])
+        ]
+      }
+    ];
+    return groups;
+  }, [activeRole, isAdminOrPm]);
+
+  const allNavItems = useMemo(() => navGroups.flatMap((g) => g.items), [navGroups]);
+
+  const cmdResults = useMemo(() => {
+    const q = cmdQuery.trim().toLowerCase();
+    const pages = allNavItems.filter((i) => !q || i.label.toLowerCase().includes(q));
+    const matchedProjects = projects
+      .filter((p) => !p.archived && (!q || p.name?.toLowerCase().includes(q) || p.key?.toLowerCase().includes(q)))
+      .slice(0, 5);
+    const matchedTasks = q
+      ? workItems.filter((w) => w.title?.toLowerCase().includes(q)).slice(0, 6)
+      : workItems.slice(0, 4);
+    return { pages, matchedProjects, matchedTasks };
+  }, [cmdQuery, allNavItems, projects, workItems]);
+
+  const currentPageTitle = useMemo(() => {
+    if (location.pathname.startsWith('/projeler/')) {
+      const pid = location.pathname.split('/')[2];
+      const found = projects.find((p) => p.id === pid);
+      return found ? `Projeler / ${found.name}` : 'Proje Detayı';
+    }
+    return ROUTE_TITLES[location.pathname] || 'Glide';
+  }, [location.pathname, projects]);
 
   const handleLogout = () => {
     dispatch(logout());
     navigate('/giris');
   };
 
-  const megaMenuData = {
-    overview: {
-      title: 'Genel Bakış',
-      defaultPath: '/panel',
-      icon: LayoutDashboard,
-      links: [
-      { label: 'Dashboard', path: '/panel', icon: LayoutDashboard },
-      { label: 'Benim İşlerim', path: '/benim-islerim', icon: CheckSquare, badge: 'Özel' },
-      { label: 'Son Aktiviteler', path: '/aktiviteler', icon: Clock, badge: 'Canlı' },
-      { label: 'Müşteri Talepleri', path: '/talepler', icon: Inbox }]
-
-    },
-    projects: {
-      title: 'Projeler',
-      defaultPath: '/projeler',
-      icon: FolderKanban,
-      links: [
-      { label: 'Tüm Projeler', path: '/projeler', icon: FolderKanban },
-      { label: 'Aktif Projeler', path: '/projeler?status=active', icon: Briefcase },
-      { label: 'Favori Projeler', path: '/projeler?filter=starred', icon: Star },
-      { label: 'Yeni Proje Oluştur', path: '/projeler?create=true', icon: Plus, isAction: true }]
-
-    },
-    work: {
-      title: 'İşler',
-      defaultPath: '/is-ogeleri',
-      icon: CheckSquare,
-      links: [
-      { label: 'Tüm İş Öğeleri', path: '/is-ogeleri', icon: CheckSquare },
-      { label: 'Bana Atananlar', path: '/is-ogeleri?filter=mine', icon: User },
-      { label: 'Geciken İşler', path: '/is-ogeleri?filter=overdue', icon: AlertTriangle },
-      { label: 'Yüksek Öncelik', path: '/is-ogeleri?priority=HIGH', icon: Zap }]
-
-    },
-    planning: {
-      title: 'Planlama',
-      defaultPath: '/donguler',
-      icon: Compass,
-      links: [
-      { label: 'Sprintler (Döngüler)', path: '/donguler', icon: Repeat },
-      { label: 'Modüller (Epics)', path: '/moduller', icon: Layers },
-      { label: 'Dokümanlar (Wiki)', path: '/dokumanlar', icon: FileText }]
-
-    },
-    analytics: {
-      title: 'Analiz',
-      defaultPath: '/raporlar',
-      icon: BarChart3,
-      links: [
-      { label: 'Proje İlerlemesi', path: '/raporlar?tab=project-progress', icon: BarChart3 },
-      { label: 'Ekip İş Yükü', path: '/raporlar?tab=workload', icon: Users },
-      { label: 'Sprint Tamamlama', path: '/raporlar?tab=cycle-completion', icon: Repeat },
-      { label: 'Geciken İşler', path: '/raporlar?tab=overdue-report', icon: AlertTriangle }]
-
-    },
-    team: {
-      title: 'Ekip',
-      defaultPath: '/ekip',
-      icon: Users,
-      links: [
-      { label: 'Ekip Üyeleri', path: '/ekip', icon: Users },
-      { label: 'Roller & Yetkiler (RBAC)', path: '/ekip?tab=rbac', icon: Settings },
-      { label: 'Ekip İş Yükü Raporu', path: '/raporlar?tab=workload', icon: BarChart3 },
-      ...(activeRole === 'Admin' || activeRole === 'Project Manager'
-        ? [{ label: 'Çalışma Alanı Ayarları', path: '/ayarlar', icon: Settings, badge: 'Admin' }]
-        : [])]
-
-    },
-    ai: {
-      title: 'AI',
-      defaultPath: '/yapay-zeka',
-      icon: Sparkles,
-      links: [
-      { label: 'AI Asistanı', path: '/yapay-zeka', icon: Sparkles, badge: 'AI' },
-      { label: 'AI Çalışma Analizi', path: '/yapay-zeka?mode=analysis', icon: Zap },
-      { label: 'Otomasyon Kuralları', path: '/otomasyonlar', icon: Zap }]
-
-    }
-  };
-
-  const handleCategoryClick = (key, defaultPath) => {
-    navigate(defaultPath);
-    setActiveMegaMenu(key);
-  };
-
-  const handleLinkClick = (path) => {
-    setActiveMegaMenu(null);
-    navigate(path);
-  };
-
-  return (
-    <header className="glide-header" ref={navbarRef}>
-      <div className="glide-navbar px-4 sm:px-6 py-2">
-          
-          <div className="flex items-center gap-3 shrink-0">
-            <NavLink to="/panel" className="flex items-center gap-2.5 group text-decoration-none">
-              <div className="glide-logo-box">
-                <div className="w-full h-full bg-slate-950 rounded-full flex items-center justify-center">
-                  <Sparkles size={17} className="text-sky-400 animate-pulse" />
-                </div>
-              </div>
-              <span className="font-black text-base tracking-tight text-slate-900 dark:text-slate-100 hidden sm:inline">
-                Glide <span className="text-[9px] px-1.5 py-0.2 bg-sky-500/20 text-sky-400 border border-sky-500/30 rounded-full">v2.0</span>
-              </span>
-            </NavLink>
-
-            <div className="relative">
-              <button
-              type="button"
-              onClick={() => setIsProjectDropdownOpen(!isProjectDropdownOpen)}
-              className="glide-ws-selector">
-              
-                <div className="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></div>
-                <span className="truncate max-w-[100px] sm:max-w-[130px]">{selectedProject.name}</span>
-                <ChevronDown size={12} className="text-slate-400" />
-              </button>
-
-              {isProjectDropdownOpen &&
-            <div className="glide-dropdown">
-                  <div className="text-[10px] font-extrabold text-slate-400 px-3 py-1 uppercase tracking-wider">Çalışma Alanları</div>
-                  <button
-                type="button"
-                onClick={() => {setSelectedProject({ name: 'Tüm Çalışma Alanı', id: 'all' });setIsProjectDropdownOpen(false);navigate('/panel');}}
-                className="w-full text-left px-3 py-2 text-xs font-bold rounded-xl text-slate-800 dark:text-slate-200 hover:bg-sky-500/10 hover:text-sky-400 transition-all flex items-center justify-between">
-                
-                    <span>🌐 Tüm Çalışma Alanı</span>
-                    {selectedProject.id === 'all' && <CheckCircle2 size={14} className="text-sky-500" />}
-                  </button>
-                  <div className="text-[10px] font-extrabold text-slate-400 px-3 py-1 mt-2 uppercase tracking-wider border-t border-slate-100 dark:border-slate-800 pt-2">Projeler</div>
-                  {projects.map((p) =>
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => {setSelectedProject(p);setIsProjectDropdownOpen(false);navigate(`/projeler/${p.id}`);}}
-                className="glide-dropdown-item">
-                
-                      <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: p.color || '#0ea5e9' }}></span>
-                      <span className="truncate flex-1">{p.name}</span>
-                      {selectedProject.id === p.id && <CheckCircle2 size={14} className="text-indigo-500" />}
-                    </button>
-              )}
-                </div>
-            }
-            </div>
+  const renderSidebarContent = () => (
+    <div className="flex flex-col h-full select-none">
+      {/* Top Brand & Collapse */}
+      <div className="h-12 px-3 flex items-center justify-between border-b border-slate-200/80 dark:border-white/[0.07] shrink-0">
+        <button
+          type="button"
+          onClick={() => navigate('/panel')}
+          className="flex items-center gap-2.5 min-w-0 cursor-pointer border-none bg-transparent text-left px-1"
+        >
+          <div className="w-6 h-6 rounded-md bg-slate-900 dark:bg-[#5e6ad2] text-white flex items-center justify-center shrink-0">
+            <Sparkles size={13} />
           </div>
-
-          <nav className="hidden lg:flex items-center gap-0.5 shrink">
-            {Object.keys(megaMenuData).map((key) => {
-            const item = megaMenuData[key];
-            const Icon = item.icon;
-            const isOpen = activeMegaMenu === key;
-            const isActiveRoute = location.pathname === item.defaultPath;
-
-            return (
-              <button
-                key={key}
-                type="button"
-                onClick={() => handleCategoryClick(key, item.defaultPath)}
-                onMouseEnter={() => setActiveMegaMenu(key)}
-                className={`glide-nav-btn ${
-                isOpen || isActiveRoute ?
-                'bg-gradient-to-r from-sky-500 to-indigo-600 text-white shadow-md' :
-                'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'}`
-                }>
-                
-                  <Icon size={14} className="shrink-0" />
-                  <span className="whitespace-nowrap">{item.title}</span>
-                </button>);
-
-          })}
-          </nav>
-
-          <div className="flex items-center gap-2.5 shrink-0 pr-1">
-            {activeRole !== 'Guest' &&
-          <div className="relative">
-                <button
-              type="button"
-              onClick={() => {
-                setIsCreateDropdownOpen(!isCreateDropdownOpen);
-                setIsProjectDropdownOpen(false);
-                setIsProfileDropdownOpen(false);
-              }}
-              className="glide-create-btn">
-              
-                  <Plus size={14} />
-                  <span>Oluştur</span>
-                  <ChevronDown size={12} className="opacity-80" />
-                </button>
-
-                {isCreateDropdownOpen &&
-            <div className="absolute right-0 mt-2 w-56 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl p-2 z-[120] text-left animate-in fade-in duration-150">
-                    <div className="text-[10px] font-black text-slate-400 px-3 py-1 uppercase tracking-wider">Hızlı Oluştur</div>
-
-                    <button
-                type="button"
-                onClick={() => {setIsCreateDropdownOpen(false);navigate('/projeler?create=true');}}
-                className="w-full text-left px-3 py-2.5 text-xs font-bold rounded-xl text-slate-800 dark:text-slate-200 hover:bg-indigo-500/10 hover:text-indigo-600 dark:hover:text-indigo-400 transition-all flex items-center gap-2.5 group cursor-pointer border-none bg-transparent">
-                
-                      <div className="w-7 h-7 rounded-lg bg-indigo-500/15 flex items-center justify-center text-indigo-600 dark:text-indigo-400 group-hover:scale-110 transition-transform">
-                        <FolderKanban size={14} />
-                      </div>
-                      <div>
-                        <div className="font-extrabold">Proje Oluştur</div>
-                        <div className="text-[9px] text-slate-400 font-medium">Yeni bir proje başlat</div>
-                      </div>
-                    </button>
-
-                    <button
-                type="button"
-                onClick={() => {setIsCreateDropdownOpen(false);navigate('/moduller?create=true');}}
-                className="w-full text-left px-3 py-2.5 text-xs font-bold rounded-xl text-slate-800 dark:text-slate-200 hover:bg-emerald-500/10 hover:text-emerald-600 dark:hover:text-emerald-400 transition-all flex items-center gap-2.5 group cursor-pointer border-none bg-transparent">
-                
-                      <div className="w-7 h-7 rounded-lg bg-emerald-500/15 flex items-center justify-center text-emerald-600 dark:text-emerald-400 group-hover:scale-110 transition-transform">
-                        <Layers size={14} />
-                      </div>
-                      <div>
-                        <div className="font-extrabold">Modül / Epic Oluştur</div>
-                        <div className="text-[9px] text-slate-400 font-medium">Yeni modül veya epic ekle</div>
-                      </div>
-                    </button>
-
-                    <button
-                type="button"
-                onClick={() => {setIsCreateDropdownOpen(false);navigate('/donguler?create=true');}}
-                className="w-full text-left px-3 py-2.5 text-xs font-bold rounded-xl text-slate-800 dark:text-slate-200 hover:bg-sky-500/10 hover:text-sky-600 dark:hover:text-sky-400 transition-all flex items-center gap-2.5 group cursor-pointer border-none bg-transparent">
-                
-                      <div className="w-7 h-7 rounded-lg bg-sky-500/15 flex items-center justify-center text-sky-600 dark:text-sky-400 group-hover:scale-110 transition-transform">
-                        <Repeat size={14} />
-                      </div>
-                      <div>
-                        <div className="font-extrabold">Sprint / Döngü Oluştur</div>
-                        <div className="text-[9px] text-slate-400 font-medium">Yeni çalışma döngüsü başlat</div>
-                      </div>
-                    </button>
-
-                    <button
-                type="button"
-                onClick={() => {setIsCreateDropdownOpen(false);navigate('/is-ogeleri?create=true');}}
-                className="w-full text-left px-3 py-2.5 text-xs font-bold rounded-xl text-slate-800 dark:text-slate-200 hover:bg-purple-500/10 hover:text-purple-600 dark:hover:text-purple-400 transition-all flex items-center gap-2.5 group cursor-pointer border-none bg-transparent">
-                
-                      <div className="w-7 h-7 rounded-lg bg-purple-500/15 flex items-center justify-center text-purple-600 dark:text-purple-400 group-hover:scale-110 transition-transform">
-                        <CheckSquare size={14} />
-                      </div>
-                      <div>
-                        <div className="font-extrabold">İş Öğesi Oluştur</div>
-                        <div className="text-[9px] text-slate-400 font-medium">Yeni görev veya hata kaydı</div>
-                      </div>
-                    </button>
-                  </div>
-            }
+          {!collapsed && (
+            <div className="min-w-0">
+              <div className="text-[13px] font-semibold text-slate-900 dark:text-slate-100 leading-tight truncate">
+                Glide
               </div>
-          }
-
-            <button
-            type="button"
-            onClick={toggleTheme}
-            className="glide-theme-btn"
-            title="Tema Değiştir">
-            
-              {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
-            </button>
-
-            <div className="relative">
-              <button
-              type="button"
-              onClick={() => setIsProfileDropdownOpen(!isProfileDropdownOpen)}
-              className="glide-profile-btn">
-              
-                {currentUser?.avatar ?
-              <img src={currentUser.avatar} alt={currentUser.name} className="w-7 h-7 rounded-full object-cover border border-sky-400" /> :
-
-              <div className="w-7 h-7 rounded-full bg-sky-500 text-white flex items-center justify-center text-xs font-black">
-                    {currentUser?.name?.charAt(0) || 'U'}
-                  </div>
-              }
-                <span className="hidden sm:inline truncate max-w-[80px]">{currentUser?.name || 'Kullanıcı'}</span>
-                <ChevronDown size={12} className="text-slate-400" />
-              </button>
-
-              {isProfileDropdownOpen &&
-            <div className="absolute right-0 mt-2 w-56 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl p-2 z-[110] text-left">
-                  <div className="px-3 py-2 border-b border-slate-100 dark:border-slate-800 mb-1">
-                    <div className="text-xs font-bold text-slate-900 dark:text-slate-100">{currentUser?.name}</div>
-                    <div className="text-[10px] text-slate-400">{currentUser?.email}</div>
-                  </div>
-                  <button
-                type="button"
-                onClick={() => {setIsProfileDropdownOpen(false);navigate('/profil');}}
-                className="w-full flex items-center gap-2 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-sky-500/10 hover:text-sky-400 rounded-xl transition-all border-none bg-transparent cursor-pointer text-left">
-                
-                    <User size={14} /> Profilim
-                  </button>
-                  <button
-                type="button"
-                onClick={handleLogout}
-                className="w-full flex items-center gap-2 px-3 py-2 text-xs font-semibold text-rose-500 hover:bg-rose-500/10 rounded-xl transition-all cursor-pointer border-none text-left">
-                
-                    <LogOut size={14} /> Çıkış Yap
-                  </button>
-                </div>
-            }
+              <div className="text-[10px] text-slate-400 truncate leading-tight">
+                {workspaceName}
+              </div>
             </div>
+          )}
+        </button>
 
-            <button
-            type="button"
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="lg:hidden w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-indigo-500 transition-all cursor-pointer hover:scale-110"
-            aria-label="Menüyü Aç">
-            
-              {isMobileMenuOpen ? <X size={16} /> : <Menu size={16} />}
-            </button>
-          </div>
-
-          {activeMegaMenu &&
-        <div
-          className="absolute left-0 right-0 top-full mt-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-2xl z-[105] text-left grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-6 animate-fadeIn"
-          onMouseLeave={() => setActiveMegaMenu(null)}>
-          
-              {Object.keys(megaMenuData).map((key) => {
-            const col = megaMenuData[key];
-            const ColIcon = col.icon;
-            const isCurrentCategory = activeMegaMenu === key;
-
-            return (
-              <div key={key} className={`space-y-3 p-2 rounded-2xl transition-all ${isCurrentCategory ? 'bg-indigo-500/5 dark:bg-indigo-500/10 ring-1 ring-indigo-500/20' : ''}`}>
-                    <div className="flex items-center gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
-                      <ColIcon size={16} className={isCurrentCategory ? "text-indigo-500" : "text-slate-400"} />
-                      <span className="font-extrabold text-xs text-slate-900 dark:text-white uppercase tracking-wider">{col.title}</span>
-                    </div>
-
-                    <div className="space-y-1">
-                      {col.links.map((link, idx) => {
-                    const LinkIcon = link.icon;
-
-                    return (
-                      <button
-                        key={idx}
-                        type="button"
-                        onClick={() => handleLinkClick(link.path)}
-                        className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer border-none text-left ${
-                        link.isAction ?
-                        'text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/10' :
-                        'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'}`
-                        }>
-                        
-                            <div className="flex items-center gap-2">
-                              <LinkIcon size={14} className="text-slate-400" />
-                              <span>{link.label}</span>
-                            </div>
-                            {link.badge &&
-                        <span className="px-1.5 py-0.2 text-[8px] font-black bg-indigo-600 text-white rounded-full uppercase">
-                                {link.badge}
-                              </span>
-                        }
-                          </button>);
-
-                  })}
-                    </div>
-                  </div>);
-
-          })}
-            </div>
-        }
+        <button
+          type="button"
+          onClick={() => setCollapsed((v) => !v)}
+          className="hidden lg:flex w-6 h-6 items-center justify-center rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-white/[0.06] cursor-pointer border-none bg-transparent transition-colors"
+          title={collapsed ? 'Menüyü Genişlet' : 'Menüyü Daralt'}
+        >
+          {collapsed ? <PanelLeftOpen size={14} /> : <PanelLeftClose size={14} />}
+        </button>
       </div>
 
-      {isMobileMenuOpen &&
-      <div className="lg:hidden absolute left-4 right-4 top-full mt-2 bg-white/95 dark:bg-slate-900/95 backdrop-blur-2xl border border-slate-200 dark:border-slate-800 rounded-3xl p-4 shadow-2xl z-[150] flex flex-col gap-2.5 animate-in slide-in-from-top-3 duration-200 text-left">
-          <div className="text-[10px] font-black text-slate-400 px-1 uppercase tracking-wider">Menü</div>
-          {Object.keys(megaMenuData).map((key) => {
-          const item = megaMenuData[key];
-          const Icon = item.icon;
-          const isActive = location.pathname === item.defaultPath;
+      {/* Quick Command Search */}
+      <div className="px-2.5 pt-2.5 pb-1 shrink-0">
+        <button
+          type="button"
+          onClick={() => { setCmdOpen(true); setCmdQuery(''); }}
+          className={`w-full flex items-center ${collapsed ? 'justify-center px-0' : 'justify-between px-2.5'} py-1.5 rounded-lg bg-white dark:bg-white/[0.04] border border-slate-200/90 dark:border-white/[0.08] text-slate-500 dark:text-slate-400 hover:border-slate-300 dark:hover:border-white/15 transition-colors cursor-pointer text-xs`}
+          title="Hızlı Ara (Ctrl+K)"
+        >
+          <span className="flex items-center gap-2">
+            <Search size={13} />
+            {!collapsed && <span>Hızlı ara...</span>}
+          </span>
+          {!collapsed && (
+            <kbd className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/[0.07] text-slate-400">
+              ⌘K
+            </kbd>
+          )}
+        </button>
+      </div>
 
-          return (
+      {/* Navigation Sections */}
+      <nav className="flex-1 overflow-y-auto px-2 py-2 space-y-4">
+        {navGroups.map((group) => (
+          <div key={group.label}>
+            {!collapsed && (
+              <div className="px-2.5 mb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                {group.label}
+              </div>
+            )}
+            <div className="space-y-0.5">
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <NavLink
+                    key={item.path}
+                    to={item.path}
+                    title={collapsed ? item.label : undefined}
+                    className={({ isActive }) =>
+                      `flex items-center ${collapsed ? 'justify-center px-0' : 'gap-2.5 px-2.5'} py-1.5 rounded-lg text-[13px] font-medium transition-colors ${
+                        isActive
+                          ? 'bg-slate-200/75 dark:bg-white/[0.09] text-slate-900 dark:text-white font-semibold'
+                          : 'text-slate-600 dark:text-slate-400 hover:bg-slate-200/45 dark:hover:bg-white/[0.04] hover:text-slate-900 dark:hover:text-slate-200'
+                      }`
+                    }
+                  >
+                    <Icon size={15} className="shrink-0 opacity-85" />
+                    {!collapsed && <span className="truncate">{item.label}</span>}
+                  </NavLink>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+
+        {/* Active Projects Quick Jump */}
+        {!collapsed && projects.length > 0 && (
+          <div className="pt-1 border-t border-slate-200/70 dark:border-white/[0.06]">
+            <div className="px-2.5 mb-1 mt-2 flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+              <span>Projeler</span>
+              <button
+                type="button"
+                onClick={() => navigate('/projeler?create=true')}
+                className="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 border-none bg-transparent cursor-pointer p-0.5"
+                title="Yeni Proje"
+              >
+                <Plus size={12} />
+              </button>
+            </div>
+            <div className="space-y-0.5">
+              {projects.filter((p) => !p.archived).slice(0, 6).map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => navigate(`/projeler/${p.id}`)}
+                  className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[12.5px] font-medium text-left border-none cursor-pointer transition-colors ${
+                    location.pathname === `/projeler/${p.id}`
+                      ? 'bg-slate-200/75 dark:bg-white/[0.09] text-slate-900 dark:text-white'
+                      : 'bg-transparent text-slate-600 dark:text-slate-400 hover:bg-slate-200/45 dark:hover:bg-white/[0.04] hover:text-slate-900 dark:hover:text-slate-200'
+                  }`}
+                >
+                  <span
+                    className="w-2 h-2 rounded-full shrink-0"
+                    style={{ backgroundColor: p.color || '#5e6ad2' }}
+                  />
+                  <span className="truncate">{p.name}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </nav>
+
+      {/* Bottom User Footer */}
+      <div className="p-2 border-t border-slate-200/80 dark:border-white/[0.07] shrink-0">
+        <div className={`flex items-center ${collapsed ? 'justify-center' : 'justify-between gap-2'} px-1.5 py-1.5 rounded-lg`}>
+          <button
+            type="button"
+            onClick={() => navigate('/profil')}
+            className="flex items-center gap-2.5 min-w-0 flex-1 border-none bg-transparent cursor-pointer text-left p-0 group"
+            title="Profilim"
+          >
+            {currentUser?.avatar ? (
+              <img
+                src={currentUser.avatar}
+                alt={currentUser.name}
+                className="w-7 h-7 rounded-full object-cover border border-slate-200 dark:border-white/10 shrink-0"
+              />
+            ) : (
+              <div className="w-7 h-7 rounded-full bg-slate-800 dark:bg-[#5e6ad2] text-white flex items-center justify-center text-xs font-semibold shrink-0">
+                {currentUser?.name?.charAt(0) || 'U'}
+              </div>
+            )}
+            {!collapsed && (
+              <div className="min-w-0">
+                <div className="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate group-hover:text-[#5e6ad2]">
+                  {currentUser?.name || 'Kullanıcı'}
+                </div>
+                <div className="text-[10px] text-slate-400 truncate">{activeRole}</div>
+              </div>
+            )}
+          </button>
+
+          {!collapsed && (
             <button
-              key={key}
               type="button"
-              onClick={() => {setIsMobileMenuOpen(false);handleCategoryClick(key, item.defaultPath);}}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-xs font-bold transition-all border-none bg-transparent text-left cursor-pointer ${
-              isActive ? 'bg-indigo-500/10 text-indigo-500' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}`
-              }>
-              
-                <Icon size={16} className="text-slate-400 shrink-0" />
-                <span>{item.title}</span>
-              </button>);
-
-        })}
+              onClick={handleLogout}
+              className="p-1.5 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 border-none bg-transparent cursor-pointer transition-colors"
+              title="Çıkış Yap"
+            >
+              <LogOut size={14} />
+            </button>
+          )}
         </div>
-      }
-    </header>);
+      </div>
+    </div>
+  );
 
+  return (
+    <div className="min-h-screen w-full flex bg-white dark:bg-[#0b0d12] text-slate-900 dark:text-slate-100">
+      {/* Desktop Persistent Sidebar */}
+      <aside
+        className={`hidden lg:flex flex-col shrink-0 sticky top-0 h-screen bg-[#f8f9fb] dark:bg-[#0f1218] border-r border-slate-200/80 dark:border-white/[0.07] transition-all duration-200 z-30 ${
+          collapsed ? 'w-[60px]' : 'w-[240px]'
+        }`}
+      >
+        {renderSidebarContent()}
+      </aside>
+
+      {/* Mobile Drawer Overlay */}
+      {mobileOpen && (
+        <div className="lg:hidden fixed inset-0 z-50 flex">
+          <div className="fixed inset-0 bg-slate-950/50 backdrop-blur-[1px]" onClick={() => setMobileOpen(false)} />
+          <aside className="relative w-64 max-w-[82vw] h-full bg-[#f8f9fb] dark:bg-[#0f1218] border-r border-slate-200 dark:border-white/10 z-10">
+            <button
+              type="button"
+              onClick={() => setMobileOpen(false)}
+              className="absolute top-3 right-3 p-1 rounded-md text-slate-400 hover:text-slate-700 border-none bg-transparent cursor-pointer"
+            >
+              <X size={16} />
+            </button>
+            {renderSidebarContent()}
+          </aside>
+        </div>
+      )}
+
+      {/* Main Fluid Content Column */}
+      <div className="flex-1 flex flex-col min-w-0 min-h-screen">
+        {/* Razor-Thin 48px Sticky Top Utility Bar */}
+        <header className="h-12 sticky top-0 z-20 bg-white/90 dark:bg-[#0b0d12]/90 backdrop-blur-md border-b border-slate-200/80 dark:border-white/[0.07] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => setMobileOpen(true)}
+              className="lg:hidden p-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.06] border-none bg-transparent cursor-pointer"
+              aria-label="Menüyü Aç"
+            >
+              <Menu size={18} />
+            </button>
+            <span className="text-[13px] font-semibold text-slate-800 dark:text-slate-200 truncate">
+              {currentPageTitle}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            {activeRole !== 'Guest' && (
+              <div className="relative" ref={createRef}>
+                <button
+                  type="button"
+                  onClick={() => setCreateOpen((v) => !v)}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 dark:bg-[#5e6ad2] text-white hover:bg-slate-800 dark:hover:bg-[#6c77e0] transition-colors cursor-pointer border-none"
+                >
+                  <Plus size={13} />
+                  <span>Yeni</span>
+                  <ChevronDown size={11} className="opacity-75" />
+                </button>
+
+                {createOpen && (
+                  <div className="absolute right-0 mt-1.5 w-52 bg-white dark:bg-[#141822] border border-slate-200 dark:border-white/10 rounded-xl shadow-xl p-1.5 z-50 text-left">
+                    {[
+                      { label: 'İş Öğesi Oluştur', path: '/is-ogeleri?create=true', icon: CheckSquare },
+                      { label: 'Proje Oluştur', path: '/projeler?create=true', icon: FolderKanban },
+                      { label: 'Sprint Oluştur', path: '/donguler?create=true', icon: Repeat },
+                      { label: 'Modül Oluştur', path: '/moduller?create=true', icon: Layers }
+                    ].map((act) => {
+                      const ActIcon = act.icon;
+                      return (
+                        <button
+                          key={act.path}
+                          type="button"
+                          onClick={() => { setCreateOpen(false); navigate(act.path); }}
+                          className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/[0.06] border-none bg-transparent cursor-pointer text-left"
+                        >
+                          <ActIcon size={14} className="text-slate-400" />
+                          <span>{act.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="w-8 h-8 rounded-lg border border-slate-200/90 dark:border-white/10 bg-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.06] flex items-center justify-center transition-colors cursor-pointer"
+              title="Tema Değiştir"
+            >
+              {theme === 'dark' ? <Sun size={14} /> : <Moon size={14} />}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => navigate('/profil')}
+              className="w-8 h-8 rounded-lg border border-slate-200/90 dark:border-white/10 bg-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/[0.06] flex items-center justify-center transition-colors cursor-pointer"
+              title="Profilim"
+            >
+              <User size={14} />
+            </button>
+          </div>
+        </header>
+
+        {/* Spacious, Breathable Main Workspace Canvas */}
+        <main className="flex-1 w-full px-4 sm:px-6 lg:px-10 py-6 pb-16">
+          {children}
+        </main>
+      </div>
+
+      {/* Global Ctrl+K Command Palette */}
+      {cmdOpen && (
+        <div
+          className="fixed inset-0 z-[1000] bg-slate-950/50 backdrop-blur-[2px] flex items-start justify-center pt-[14vh] px-4"
+          onClick={() => setCmdOpen(false)}
+        >
+          <div
+            className="w-full max-w-lg bg-white dark:bg-[#131722] border border-slate-200 dark:border-white/10 rounded-xl shadow-2xl overflow-hidden text-left"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center gap-2.5 px-4 py-3 border-b border-slate-200/80 dark:border-white/[0.08]">
+              <Command size={15} className="text-slate-400 shrink-0" />
+              <input
+                ref={cmdInputRef}
+                type="text"
+                value={cmdQuery}
+                onChange={(e) => setCmdQuery(e.target.value)}
+                placeholder="Sayfa, proje veya görev ara..."
+                className="flex-1 bg-transparent border-none outline-none text-sm text-slate-900 dark:text-white placeholder-slate-400"
+              />
+              <kbd className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/[0.08] text-slate-400">ESC</kbd>
+            </div>
+
+            <div className="max-h-80 overflow-y-auto p-2 space-y-3">
+              {cmdResults.pages.length > 0 && (
+                <div>
+                  <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Sayfalar</div>
+                  {cmdResults.pages.slice(0, 6).map((p) => {
+                    const PIcon = p.icon;
+                    return (
+                      <button
+                        key={p.path}
+                        type="button"
+                        onClick={() => { setCmdOpen(false); navigate(p.path); }}
+                        className="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/[0.06] border-none bg-transparent cursor-pointer"
+                      >
+                        <span className="flex items-center gap-2.5">
+                          <PIcon size={14} className="text-slate-400" /> {p.label}
+                        </span>
+                        <ArrowRight size={12} className="text-slate-400" />
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              {cmdResults.matchedProjects.length > 0 && (
+                <div>
+                  <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Projeler</div>
+                  {cmdResults.matchedProjects.map((pr) => (
+                    <button
+                      key={pr.id}
+                      type="button"
+                      onClick={() => { setCmdOpen(false); navigate(`/projeler/${pr.id}`); }}
+                      className="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/[0.06] border-none bg-transparent cursor-pointer"
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <span className="w-2 h-2 rounded-full" style={{ backgroundColor: pr.color || '#5e6ad2' }} />
+                        {pr.name}
+                      </span>
+                      <span className="text-[10px] text-slate-400">{pr.key}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {cmdResults.matchedTasks.length > 0 && (
+                <div>
+                  <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">İş Öğeleri</div>
+                  {cmdResults.matchedTasks.map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => { setCmdOpen(false); navigate(`/is-ogeleri?id=${t.id}`); }}
+                      className="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/[0.06] border-none bg-transparent cursor-pointer"
+                    >
+                      <span className="truncate">{t.title}</span>
+                      <span className="text-[10px] text-slate-400 shrink-0 ml-2">{t.priority}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }

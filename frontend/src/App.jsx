@@ -31,12 +31,9 @@ export default function App() {
           path="/*"
           element={
             <ProtectedRoute>
-              <div className="w-full min-h-screen flex flex-col bg-slate-50 dark:bg-[#060911] transition-colors duration-400">
-                <Navbar />
-                <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8 pb-16">
-                  <AppRoutes />
-                </main>
-              </div>
+              <Navbar>
+                <AppRoutes />
+              </Navbar>
             </ProtectedRoute>
           }
         />
