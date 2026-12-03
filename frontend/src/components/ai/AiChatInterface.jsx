@@ -1,11 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Send, History, Sparkles, User, Trash } from 'lucide-react';
-import { safeParseTask, safeParseProjectPlan } from '../../utils/aiParsers';
+import { Send, History, Sparkles, User, Trash2, Bot, Zap } from 'lucide-react';
+import { parseAgentAction, stripJsonBlocks } from '../../utils/aiParsers';
 import { renderMarkdownText } from '../../utils/markdownRenderer';
 import { SUGGESTION_CHIPS } from '../../constants/aiSuggestions';
-import TaskSuggestionCard from './TaskSuggestionCard';
-import ProjectPlanCard from './ProjectPlanCard';
-import { useAiChatUI } from '../../hooks/useAiChatUI';
+import AgentActionCard from './AgentActionCard';
 
 export default function AiChatInterface({
   messages = [],
@@ -13,23 +11,29 @@ export default function AiChatInterface({
   loading,
   promptHistory = [],
   projects = [],
+  people = [],
   selectedProjId,
   onSelectProjId,
+  autonomousMode,
+  onToggleAutonomousMode,
+  actionStates = {},
+  onExecuteAction,
   onClearHistory,
-  onLoadHistory
+  onLoadHistory,
+  initialPrompt = ''
 }) {
   const [inputText, setInputText] = useState('');
   const [showHistory, setShowHistory] = useState(false);
   const messagesEndRef = useRef(null);
 
-  const { actedMessages, toast, handleApproveTask, handleApprovePlan } = useAiChatUI();
-
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
+  useEffect(() => {
+    if (initialPrompt) {
+      setInputText(initialPrompt);
+    }
+  }, [initialPrompt]);
 
   useEffect(() => {
-    scrollToBottom();
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, loading]);
 
   const handleSubmit = (e) => {
@@ -44,150 +48,170 @@ export default function AiChatInterface({
     onSend(chip.prompt);
   };
 
-  return (
-    <div className="flex flex-col h-[700px] bg-white dark:bg-[#080c17] rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-xl overflow-hidden relative">
-      
-      {/* Toast Notification */}
-      {toast.message && (
-        <div className={`absolute top-4 right-4 z-50 px-4 py-2 rounded-xl text-xs font-semibold shadow-lg transition-all ${
-          toast.type === 'error'
-            ? 'bg-rose-500 text-white'
-            : 'bg-emerald-600 text-white'
-        }`}>
-          {toast.message}
-        </div>
-      )}
+  const visibleMessages = messages.filter((m) => !m.isInitial);
 
-      {/* Header */}
-      <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-900/50 backdrop-blur-md">
-        <div className="flex items-center gap-3">
-          <div className="p-2 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl text-white shadow-md shadow-indigo-500/20">
-            <Sparkles className="w-5 h-5" />
+  return (
+    <div className="flex flex-col h-[calc(100vh-140px)] min-h-[560px] rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#0e1118] overflow-hidden text-left">
+      {/* Slim Top Controls Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 border-b border-slate-200/80 dark:border-slate-800 bg-slate-50/50 dark:bg-white/[0.015]">
+        <div className="flex items-center gap-2.5">
+          <div className="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0">
+            <Bot size={15} />
           </div>
           <div>
-            <h3 className="font-bold text-slate-900 dark:text-white text-base">
-              Glide AI Proje Asistanı
-            </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Gerçek zamanlı çalışma alanı analitiği ve otonom proje kurgulama
+            <div className="flex items-center gap-2">
+              <h2 className="text-sm font-semibold text-slate-900 dark:text-white leading-tight">
+                Glide AI Agent
+              </h2>
+              <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
+                Ücretsiz OpenRouter
+              </span>
+            </div>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              Proje kurgular, görevleri iş yüküne göre ekibe dağıtır ve doğrudan veritabanına yazar.
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          {/* Project Focus Filter */}
+        <div className="flex items-center gap-2 flex-wrap">
+          {/* Autonomous Auto-Execute Toggle */}
+          <button
+            type="button"
+            onClick={onToggleAutonomousMode}
+            title="Açıkken Agent ürettiği planı onay beklemeden otomatik olarak PostgreSQL'e uygular"
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
+              autonomousMode
+                ? 'bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-300 dark:border-indigo-500/40'
+                : 'bg-white dark:bg-[#11141c] text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-800 hover:text-slate-900 dark:hover:text-slate-200'
+            }`}
+          >
+            <Zap size={12} className={autonomousMode ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-400'} />
+            <span>Otonom Mod: {autonomousMode ? 'Açık' : 'Önizleme'}</span>
+          </button>
+
+          {/* Project Context Scope */}
           <select
             value={selectedProjId || 'all'}
             onChange={(e) => onSelectProjId && onSelectProjId(e.target.value)}
-            className="text-xs font-medium bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+            className="text-xs font-medium bg-white dark:bg-[#11141c] text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1.5 outline-none focus:border-indigo-500 cursor-pointer"
           >
-            <option value="all">🌐 Tüm Çalışma Alanı</option>
+            <option value="all" className="dark:bg-slate-900">Tüm Workspace</option>
             {projects.map((p) => (
-              <option key={p.id} value={p.id}>📁 {p.name}</option>
+              <option key={p.id} value={p.id} className="dark:bg-slate-900">
+                {p.name}
+              </option>
             ))}
           </select>
 
           <button
-            onClick={() => setShowHistory(!showHistory)}
+            type="button"
+            onClick={() => setShowHistory((v) => !v)}
             title="Sohbet Geçmişi"
-            className="p-2 text-slate-500 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
+            className={`p-1.5 rounded-lg border transition-colors cursor-pointer ${
+              showHistory
+                ? 'bg-indigo-50 dark:bg-indigo-500/15 border-indigo-200 dark:border-indigo-500/30 text-indigo-600 dark:text-indigo-400'
+                : 'bg-transparent border-slate-200 dark:border-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white'
+            }`}
           >
-            <History className="w-4 h-4" />
+            <History size={14} />
           </button>
 
           {onClearHistory && (
             <button
+              type="button"
               onClick={onClearHistory}
-              title="Temizle"
-              className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg transition-colors"
+              title="Sohbeti Temizle"
+              className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-transparent text-slate-400 hover:text-rose-600 hover:border-rose-200 dark:hover:border-rose-500/30 transition-colors cursor-pointer"
             >
-              <Trash className="w-4 h-4" />
+              <Trash2 size={14} />
             </button>
           )}
         </div>
       </div>
 
-      {/* Main Chat Body & History Drawer */}
+      {/* Body + Optional History Drawer */}
       <div className="flex-1 flex overflow-hidden relative">
-        
-        {/* Messages List */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-5 custom-scrollbar">
-          {messages.length === 0 ? (
-            <div className="h-full flex flex-col items-center justify-center text-center max-w-md mx-auto">
-              <div className="p-4 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 rounded-2xl mb-4">
-                <Sparkles className="w-8 h-8" />
+        <div className="flex-1 overflow-y-auto px-5 sm:px-8 py-6 space-y-6">
+          {visibleMessages.length === 0 ? (
+            <div className="h-full flex flex-col items-center justify-center max-w-2xl mx-auto text-center">
+              <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-3">
+                <Sparkles size={20} />
               </div>
-              <h4 className="text-lg font-bold text-slate-800 dark:text-slate-100 mb-1">
-                Size nasıl yardımcı olabilirim?
-              </h4>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mb-6">
-                Çalışma alanınızdaki görevleri analiz edebilir, sıfırdan proje mimarisi kurgulayabilir veya sprint performans raporları oluşturabilirim.
+              <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+                Ne planlayalım veya kime görev dağıtalım?
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-lg leading-relaxed">
+                Komut verin; ekip üyelerinin mevcut iş yükünü okuyup proje, sprint, doküman veya görevleri doğrudan ekibe dağıtayım.
               </p>
 
-              {/* Suggestion Chips */}
-              <div className="grid grid-cols-1 gap-2 w-full">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full mt-6 text-left">
                 {SUGGESTION_CHIPS.map((chip) => (
                   <button
                     key={chip.id}
+                    type="button"
                     onClick={() => handleChipClick(chip)}
-                    className="p-3 text-left bg-slate-50 hover:bg-indigo-50/70 dark:bg-slate-900/60 dark:hover:bg-indigo-950/40 border border-slate-200/80 dark:border-slate-800 rounded-xl transition-all group"
+                    className="p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#11141c] hover:border-indigo-300 dark:hover:border-indigo-500/40 hover:bg-slate-50/70 dark:hover:bg-white/[0.02] transition-colors cursor-pointer text-left"
                   >
-                    <span className="text-xs font-semibold text-slate-800 dark:text-slate-200 group-hover:text-indigo-600 dark:group-hover:text-indigo-400">
-                      {chip.label}
-                    </span>
+                    <div className="text-xs font-semibold text-slate-800 dark:text-slate-100">
+                      {chip.title}
+                    </div>
+                    <div className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">
+                      {chip.subtitle}
+                    </div>
                   </button>
                 ))}
               </div>
             </div>
           ) : (
-            messages.map((msg, idx) => {
+            visibleMessages.map((msg, idx) => {
+              const msgKey = msg.id || `msg-${idx}`;
               const isUser = msg.sender === 'user' || msg.role === 'user';
-              const textContent = msg.text || msg.content || '';
-              const taskSuggestion = !isUser ? safeParseTask(textContent) : null;
-              const planSuggestion = !isUser ? safeParseProjectPlan(textContent) : null;
-              const isActed = actedMessages[msg.id || idx];
+              const rawText = msg.text || msg.content || '';
+              const agentAction = !isUser ? parseAgentAction(rawText) : null;
+              const displayText = !isUser && agentAction ? stripJsonBlocks(rawText) : rawText;
+              const actState = actionStates[msgKey] || { status: 'idle', summary: null };
 
               return (
                 <div
-                  key={msg.id || idx}
-                  className={`flex items-start gap-3 ${isUser ? 'flex-row-reverse' : ''}`}
+                  key={msgKey}
+                  className={`flex items-start gap-3 max-w-4xl ${isUser ? 'ml-auto flex-row-reverse' : ''}`}
                 >
-                  <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 text-white shadow-sm ${
-                    isUser
-                      ? 'bg-slate-700 dark:bg-slate-600'
-                      : 'bg-gradient-to-br from-indigo-500 to-purple-600'
-                  }`}>
-                    {isUser ? <User className="w-4 h-4" /> : <Sparkles className="w-4 h-4" />}
+                  <div
+                    className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                      isUser
+                        ? 'bg-slate-900 dark:bg-slate-700 text-white'
+                        : 'bg-indigo-600 text-white'
+                    }`}
+                  >
+                    {isUser ? <User size={14} /> : <Bot size={14} />}
                   </div>
 
-                  <div className={`max-w-[82%] rounded-2xl p-4 text-sm shadow-sm ${
-                    isUser
-                      ? 'bg-indigo-600 text-white rounded-tr-none'
-                      : 'bg-slate-50 dark:bg-slate-900/80 text-slate-800 dark:text-slate-200 border border-slate-200/60 dark:border-slate-800 rounded-tl-none'
-                  }`}>
+                  <div
+                    className={`min-w-0 flex-1 ${
+                      isUser
+                        ? 'max-w-xl bg-slate-900 dark:bg-indigo-600 text-white rounded-xl px-4 py-2.5 text-[13px]'
+                        : 'text-[13px] text-slate-800 dark:text-slate-200'
+                    }`}
+                  >
                     {isUser ? (
-                      <p className="whitespace-pre-wrap">{textContent}</p>
+                      <p className="whitespace-pre-wrap leading-relaxed">{rawText}</p>
                     ) : (
-                      <>
-                        {renderMarkdownText(textContent)}
-                        
-                        {/* Strategy Card Renderers */}
-                        {taskSuggestion && (
-                          <TaskSuggestionCard
-                            task={taskSuggestion}
-                            isActed={isActed}
-                            onApprove={(t) => handleApproveTask(t, msg.id || idx, selectedProjId)}
-                          />
-                        )}
+                      <div>
+                        <div className="prose-sm space-y-1">
+                          {renderMarkdownText(displayText || (loading ? 'Düşünüyor...' : ''))}
+                        </div>
 
-                        {planSuggestion && (
-                          <ProjectPlanCard
-                            plan={planSuggestion}
-                            isActed={isActed}
-                            onApprove={(p) => handleApprovePlan(p, msg.id || idx)}
+                        {agentAction && (
+                          <AgentActionCard
+                            action={agentAction}
+                            people={people}
+                            projects={projects}
+                            status={actState.status}
+                            resultSummary={actState.summary}
+                            onExecute={() => onExecuteAction && onExecuteAction(agentAction, msgKey)}
                           />
                         )}
-                      </>
+                      </div>
                     )}
                   </div>
                 </div>
@@ -196,12 +220,12 @@ export default function AiChatInterface({
           )}
 
           {loading && (
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center">
-                <Sparkles className="w-4 h-4 animate-spin" />
+            <div className="flex items-center gap-3 max-w-4xl">
+              <div className="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0">
+                <Sparkles size={14} className="animate-pulse" />
               </div>
-              <div className="bg-slate-100 dark:bg-slate-900 px-4 py-2.5 rounded-2xl rounded-tl-none border border-slate-200/60 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 flex items-center gap-2">
-                <span>AI yanıt üretiyor...</span>
+              <div className="text-xs text-slate-500 dark:text-slate-400">
+                Agent çalışma alanı verilerini analiz ediyor ve aksiyon planı hazırlıyor...
               </div>
             </div>
           )}
@@ -209,21 +233,22 @@ export default function AiChatInterface({
           <div ref={messagesEndRef} />
         </div>
 
-        {/* History Drawer */}
+        {/* History Side Drawer */}
         {showHistory && (
-          <div className="w-64 border-l border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/95 p-4 overflow-y-auto">
-            <h4 className="font-bold text-xs text-slate-500 uppercase tracking-wider mb-3">
-              Geçmiş Sorular
+          <div className="w-64 border-l border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-[#0b0e14] p-4 overflow-y-auto shrink-0">
+            <h4 className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-3">
+              Geçmiş Komutlar
             </h4>
             {promptHistory.length === 0 ? (
-              <p className="text-xs text-slate-400 italic">Geçmiş bulunmuyor.</p>
+              <p className="text-xs text-slate-400">Henüz kayıtlı komut yok.</p>
             ) : (
-              <div className="space-y-2">
+              <div className="space-y-1">
                 {promptHistory.map((item, idx) => (
                   <button
-                    key={idx}
+                    key={item.id || idx}
+                    type="button"
                     onClick={() => onLoadHistory && onLoadHistory(item)}
-                    className="w-full text-left p-2 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 hover:text-indigo-600 truncate transition-colors"
+                    className="w-full text-left px-2.5 py-2 rounded-lg text-xs text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-white/[0.05] truncate transition-colors bg-transparent border-0 cursor-pointer"
                   >
                     {item.prompt || item}
                   </button>
@@ -234,27 +259,30 @@ export default function AiChatInterface({
         )}
       </div>
 
-      {/* Input Form */}
-      <form onSubmit={handleSubmit} className="p-4 bg-white dark:bg-[#080c17] border-t border-slate-100 dark:border-slate-800/80">
-        <div className="flex items-center gap-2">
+      {/* Clean Bottom Command Input */}
+      <form
+        onSubmit={handleSubmit}
+        className="px-5 py-3.5 border-t border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#0e1118]"
+      >
+        <div className="flex items-center gap-2 max-w-4xl mx-auto">
           <input
             type="text"
             value={inputText}
             onChange={(e) => setInputText(e.target.value)}
-            placeholder="Bir soru sorun veya 'Yeni e-ticaret projesi kurgula' yazın..."
+            placeholder="Komut yazın: örn. 'Ödeme projesi için 5 görev oluştur ve ekibe adil dağıt'..."
             disabled={loading}
-            className="flex-1 bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+            className="flex-1 bg-slate-50 dark:bg-[#11141c] border border-slate-200/90 dark:border-slate-800 focus:border-indigo-500 rounded-lg px-3.5 py-2.5 text-xs text-slate-900 dark:text-white placeholder-slate-400 outline-none transition-colors"
           />
           <button
             type="submit"
             disabled={!inputText.trim() || loading}
-            className="p-3 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white rounded-xl shadow-md transition-all active:scale-95 shrink-0"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white rounded-lg text-xs font-medium transition-colors cursor-pointer border-0 shrink-0"
           >
-            <Send className="w-4 h-4" />
+            <Send size={13} />
+            <span className="hidden sm:inline">Gönder</span>
           </button>
         </div>
       </form>
-
     </div>
   );
 }

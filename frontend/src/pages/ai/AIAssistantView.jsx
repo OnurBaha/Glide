@@ -1,61 +1,75 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useSearchParams } from 'react-router-dom';
-import { fetchAiInteractions, addAiInteractionAsync, addLocalUserMessage, startAiStreamMessage, updateCurrentAiMessageText, clearChatHistory, loadHistoryInteraction } from '../../store/slices/aiSlice';
+import {
+  fetchAiInteractions,
+  addAiInteractionAsync,
+  addLocalUserMessage,
+  startAiStreamMessage,
+  updateCurrentAiMessageText,
+  clearChatHistory,
+  loadHistoryInteraction
+} from '../../store/slices/aiSlice';
 import { fetchCycles, createCycle } from '../../store/slices/cyclesSlice';
 import { fetchModules, createModule } from '../../store/slices/modulesSlice';
-import { createWorkItem, fetchWorkItems } from '../../store/slices/workItemsSlice';
-import { fetchProjects, createProject } from '../../store/slices/projectsSlice';
+import { createWorkItem, updateWorkItem, fetchWorkItems } from '../../store/slices/workItemsSlice';
+import { fetchProjects, createProject, addProjectMember } from '../../store/slices/projectsSlice';
 import { fetchPeople } from '../../store/slices/peopleSlice';
-import { Sparkles } from 'lucide-react';
+import { createDocAsync, fetchDocs } from '../../store/slices/docsSlice';
 import AiChatInterface from '../../components/ai/AiChatInterface';
 import { streamChatCompletion } from '../../services/aiService';
-import { buildProjectFocusPrompt, buildGlobalFocusPrompt } from '../../utils/aiPromptUtils';
-
+import { buildAgentSystemPrompt } from '../../utils/aiPromptUtils';
+import { parseAgentAction } from '../../utils/aiParsers';
 
 export default function AIAssistantView() {
-
   const dispatch = useDispatch();
   const [searchParams] = useSearchParams();
 
   const [selectedProjId, setSelectedProjId] = useState('all');
-  const [promptInput, setPromptInput] = useState('');
-
-  useEffect(() => {
-    if (searchParams.get('mode') === 'analysis') {
-      setPromptInput('Tüm çalışma alanındaki projelerin güncel durumunu, geciken görevleri ve darboğazları özetle.');
-    }
-  }, [searchParams]);
+  const [initialPrompt, setInitialPrompt] = useState('');
   const [loading, setLoading] = useState(false);
+  const [autonomousMode, setAutonomousMode] = useState(false);
+  const [actionStates, setActionStates] = useState({});
   const [toast, setToast] = useState({ message: '', type: '' });
-  const [savedOutputs, setSavedOutputs] = useState(() => {
-    const saved = localStorage.getItem('plane_ai_saved_outputs');
-    return saved ? JSON.parse(saved) : [];
-  });
 
   const activeRole = useSelector((state) => state.auth.activeRole);
   const currentUser = useSelector((state) => state.auth.currentUser);
-  const apiKey = useSelector((state) => state.settings?.apiKey);
   const rawProjects = useSelector((state) => state.projects?.list) || [];
-
-  const projects = rawProjects.filter((p) => {
-    if (activeRole === 'Admin') return true;
-    return p.members?.includes(currentUser?.id) || p.ownerId === currentUser?.id;
-  });
-
   const rawWorkItems = useSelector((state) => state.workItems?.list) || [];
-  const workItems = rawWorkItems.filter((t) => {
-    if (activeRole === 'Admin') return true;
-    if (activeRole === 'Project Manager') return projects.some((p) => p.id === t.projectId);
-    if (activeRole === 'Member') return t.assigneeId === currentUser?.id;
-    return projects.some((p) => p.id === t.projectId);
-  });
-
   const people = useSelector((state) => state.people?.list) || [];
   const rawCycles = useSelector((state) => state.cycles?.list) || [];
   const rawModules = useSelector((state) => state.modules?.list) || [];
   const chatMessages = useSelector((state) => state.ai?.chatMessages) || [];
   const promptHistory = useSelector((state) => state.ai?.promptHistory) || [];
+
+  const projects = useMemo(() => {
+    return rawProjects.filter((p) => {
+      if (activeRole === 'Admin') return true;
+      return p.members?.includes(currentUser?.id) || p.ownerId === currentUser?.id;
+    });
+  }, [rawProjects, activeRole, currentUser]);
+
+  const workItems = useMemo(() => {
+    return rawWorkItems.filter((t) => {
+      if (activeRole === 'Admin') return true;
+      if (activeRole === 'Project Manager') return projects.some((p) => p.id === t.projectId);
+      if (activeRole === 'Member') return t.assigneeId === currentUser?.id;
+      return projects.some((p) => p.id === t.projectId);
+    });
+  }, [rawWorkItems, activeRole, projects, currentUser]);
+
+  const assignableMembers = useMemo(() => {
+    return people.filter((p) => {
+      const r = (p.role || '').toLowerCase();
+      return r !== 'guest' && r !== 'misafir';
+    });
+  }, [people]);
+
+  useEffect(() => {
+    if (searchParams.get('mode') === 'analysis') {
+      setInitialPrompt('Tüm çalışma alanındaki projelerin güncel durumunu, geciken görevleri ve darboğazları özetle.');
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     dispatch(fetchAiInteractions());
@@ -64,326 +78,350 @@ export default function AIAssistantView() {
     dispatch(fetchWorkItems());
     dispatch(fetchProjects());
     dispatch(fetchPeople());
-
-    return () => {
-      dispatch(clearChatHistory());
-    };
   }, [dispatch]);
 
   useEffect(() => {
-    dispatch(clearChatHistory());
-  }, [selectedProjId, dispatch]);
-
-  useEffect(() => {
-    localStorage.setItem('plane_ai_saved_outputs', JSON.stringify(savedOutputs));
-  }, [savedOutputs]);
-
-  useEffect(() => {
     if (toast.message) {
-      const timer = setTimeout(() => setToast({ message: '', type: '' }), 3000);
+      const timer = setTimeout(() => setToast({ message: '', type: '' }), 3500);
       return () => clearTimeout(timer);
     }
   }, [toast]);
 
-  const handleSendPrompt = (e) => {
-    e.preventDefault();
-    if (!promptInput.trim() || loading) return;
-
-    const promptValue = promptInput.trim();
-    dispatch(addLocalUserMessage({ text: promptValue }));
-    dispatch(startAiStreamMessage());
-    setPromptInput('');
-    setLoading(true);
-
-    const selectedProj = projects.find((p) => p.id === selectedProjId);
-    let focusInstructions = "";
-    let dataContext = "";
-
-    if (selectedProjId && selectedProjId !== 'all') {
-      const projectTasks = workItems.filter((t) => t.projectId === selectedProjId);
-      const projectCycles = rawCycles.filter((c) => c.projectId === selectedProjId);
-      const projectModules = rawModules.filter((m) => m.projectId === selectedProjId);
-
-      dataContext = buildProjectFocusPrompt(selectedProj, projectCycles, projectModules, projectTasks, people);
-      focusInstructions = "Seçili proje özeti.";
-    } else {
-      dataContext = buildGlobalFocusPrompt(workItems, projects);
-      focusInstructions = "Tüm workspace özeti.";
+  // Workload-aware smart assignee resolver (never dumps everything onto one person)
+  const buildAssigneePicker = useCallback(() => {
+    const loadMap = new Map();
+    for (const m of assignableMembers) {
+      const activeCount = rawWorkItems.filter((w) => w.assigneeId === m.id && w.status !== 'done').length;
+      loadMap.set(m.id, activeCount);
     }
 
-    const systemPrompt = `Sen Glide Proje Yönetim Asistanısın.
-Yalnızca şu konularda yardımcı olabilirsin: Projects, Work Items, Modules, Cycles, Intake, Wiki, Sprint, Scrum, Agile, Kanban, Haftalık rapor, Proje özeti, Görev kırılımı, Toplantı notlarını analiz etme, Action Item üretme, Yazılım proje yönetimi, Yol haritası (Roadmap), İş yükü (Workload), Proje Sağlığı (Project Health), Risk Analizi.
-Bu konular dışındaki her soruya yalnızca şu cevabı ver:
-"Ben yalnızca proje yönetimi ile ilgili yardımcı olabilirim."
+    return (requestedId, requestedName) => {
+      if (assignableMembers.length === 0) return currentUser?.id || null;
 
-ÖZEL KURAL (GÖREV OLUŞTURMA): Kullanıcı senden yeni bir görev (work item) oluşturmanı veya eklemeni isterse, SADECE JSON KODU VERME! Önce normal bir insan, bir proje yöneticisi gibi açıklayıcı, sohbet havasında (ChatGPT gibi) bir metin yaz. Neden bu görevleri önerdiğini, ne işe yarayacaklarını açıkla. DAHA SONRA cevabının EN ALTINA aşağıdaki formatta bir JSON ekle. Kullanıcı arayüzü bu JSON'u otomatik yakalayacaktır:
-\`\`\`json
-{
-  "type": "CREATE_TASK",
-  "title": "Görev başlığı",
-  "description": "Görev detayı",
-  "priority": "HIGH"
-}
-\`\`\`
-(Birden fazla görev önereceksen bu objeleri bir dizi (array) içine koyabilirsin: [ { "type": "CREATE_TASK"... }, ... ])
+      let chosen = null;
+      if (requestedId) {
+        chosen = assignableMembers.find((m) => m.id === requestedId);
+      }
+      if (!chosen && requestedName) {
+        const lower = requestedName.toLowerCase();
+        chosen = assignableMembers.find((m) => m.name?.toLowerCase().includes(lower));
+      }
+      if (!chosen) {
+        // Pick the least-loaded active team member
+        chosen = [...assignableMembers].sort((a, b) => (loadMap.get(a.id) || 0) - (loadMap.get(b.id) || 0))[0];
+      }
 
-ÖZEL KURAL (SIFIRDAN PROJE KURGULAMA): Kullanıcı senden yeni bir proje planı, yol haritası vb. isterse SADECE JSON KODU VERME! Önce projenin çok güzel, motive edici ve detaylı bir özetini, ne gibi değerler katacağını anlatan normal bir sohbet metni yaz. DAHA SONRA cevabının EN ALTINA aşağıdaki formatta bir JSON ekle:
-\`\`\`json
-{
-  "type": "CREATE_PROJECT_PLAN",
-  "project": {
-    "name": "Önerilen Proje Adı",
-    "description": "Projenin detaylı hedefi ve açıklaması",
-    "modules": [
-      { "name": "Modül 1", "description": "Modül açıklaması" }
-    ],
-    "cycles": [
-      { "name": "Sprint 1", "durationDays": 14 }
-    ],
-    "workItems": [
-      { "title": "Görev 1", "description": "Görev açıklaması", "priority": "HIGH", "moduleIndex": 0, "cycleIndex": 0 }
-    ]
-  }
-}
-\`\`\`
+      if (chosen) {
+        loadMap.set(chosen.id, (loadMap.get(chosen.id) || 0) + 1);
+        return chosen.id;
+      }
+      return currentUser?.id || null;
+    };
+  }, [assignableMembers, rawWorkItems, currentUser]);
 
-Kapsam: ${focusInstructions}
-Veriler: ${dataContext}
-Cevabını KESİNLİKLE Türkçe olarak ver. Asla İngilizce veya başka bir dilde yanıt yazma. İç düşünme sürecin (reasoning/think) dahi tamamen TÜRKÇE olmalıdır. 
-Cevabın sonuna ekle: "*Bu cevap hatalı olabilir, kaydetmeden önce kontrol edin.*"`;
+  const executeAgentAction = useCallback(async (action, msgKey) => {
+    if (!action) return;
 
-    const messageHistory = chatMessages.slice(-6).map((msg) => ({
-      role: msg.sender === 'user' ? 'user' : 'assistant',
-      content: msg.text
+    setActionStates((prev) => ({
+      ...prev,
+      [msgKey]: { status: 'running', summary: null }
     }));
 
-    const messages = [
-      { role: "system", content: systemPrompt },
-      ...messageHistory,
-      { role: "user", content: promptValue }];
+    const pickAssignee = buildAssigneePicker();
+    const assignedCounts = {};
+    const recordAssignment = (uid) => {
+      const person = assignableMembers.find((m) => m.id === uid);
+      const name = person?.name || 'Ekip Üyesi';
+      assignedCounts[name] = (assignedCounts[name] || 0) + 1;
+    };
 
-    let accumulatedResponse = "";
+    try {
+      let summary = '';
+
+      if (action.type === 'CREATE_PROJECT_PLAN') {
+        const p = action.project;
+        const cleanKey = (p.name || 'PRJ').replace(/[^a-zA-Z0-9]/g, '').slice(0, 4).toUpperCase() || 'PRJ';
+        const projRes = await dispatch(createProject({
+          name: p.name,
+          desc: p.description || '',
+          key: cleanKey,
+          color: p.color || '#4f46e5',
+          ownerId: currentUser?.id,
+          status: 'On Track'
+        })).unwrap();
+
+        const targetProjectId = projRes.id;
+
+        // Add active team members to the new project
+        for (const member of assignableMembers) {
+          if (member.id !== currentUser?.id) {
+            try {
+              await dispatch(addProjectMember({ projectId: targetProjectId, userId: member.id, role: 'developer' })).unwrap();
+            } catch {
+              // ignore if already member
+            }
+          }
+        }
+
+        const moduleMap = {};
+        for (const [idx, m] of (p.modules || []).entries()) {
+          const modRes = await dispatch(createModule({
+            name: m.name,
+            desc: m.description || '',
+            projectId: targetProjectId,
+            status: 'planned'
+          })).unwrap();
+          moduleMap[idx] = modRes.id;
+        }
+
+        const cycleMap = {};
+        for (const [idx, c] of (p.cycles || []).entries()) {
+          const duration = Number(c.durationDays) || 14;
+          const startDate = new Date(Date.now() + idx * duration * 86400000);
+          const endDate = new Date(startDate.getTime() + duration * 86400000);
+          const cycRes = await dispatch(createCycle({
+            name: c.name,
+            projectId: targetProjectId,
+            startDate: startDate.toISOString(),
+            endDate: endDate.toISOString()
+          })).unwrap();
+          cycleMap[idx] = cycRes.id;
+        }
+
+        let createdTaskCount = 0;
+        for (const t of p.workItems || []) {
+          const assigneeId = pickAssignee(t.assigneeId, t.assigneeName);
+          await dispatch(createWorkItem({
+            title: t.title,
+            desc: t.description || '',
+            projectId: targetProjectId,
+            priority: t.priority || 'MEDIUM',
+            moduleId: t.moduleIndex !== undefined ? moduleMap[t.moduleIndex] : null,
+            cycleId: t.cycleIndex !== undefined ? cycleMap[t.cycleIndex] : (cycleMap[0] || null),
+            status: 'todo',
+            assigneeId,
+            dueDate: t.dueDate || null,
+            tags: t.tags || []
+          })).unwrap();
+          createdTaskCount++;
+          recordAssignment(assigneeId);
+        }
+
+        const distText = Object.entries(assignedCounts)
+          .map(([name, count]) => `${name} (${count})`)
+          .join(', ');
+
+        summary = `"${p.name}" projesi, ${Object.keys(moduleMap).length} modül, ${Object.keys(cycleMap).length} sprint ve ${createdTaskCount} görev oluşturuldu. Dağıtım: ${distText}.`;
+      } else if (action.type === 'CREATE_TASKS') {
+        const targetProjectId =
+          (action.projectId && projects.some((p) => p.id === action.projectId) ? action.projectId : null) ||
+          (selectedProjId !== 'all' ? selectedProjId : null) ||
+          projects[0]?.id;
+
+        if (!targetProjectId) {
+          throw new Error('Görev oluşturmak için geçerli bir proje bulunamadı.');
+        }
+
+        const activeCycle = rawCycles.find((c) => c.projectId === targetProjectId && c.status === 'active');
+
+        let count = 0;
+        for (const t of action.tasks || []) {
+          const assigneeId = pickAssignee(t.assigneeId, t.assigneeName);
+          await dispatch(createWorkItem({
+            title: t.title,
+            desc: t.description || '',
+            projectId: targetProjectId,
+            cycleId: t.cycleId || action.cycleId || activeCycle?.id || null,
+            priority: t.priority || 'MEDIUM',
+            status: 'todo',
+            assigneeId,
+            dueDate: t.dueDate || null,
+            tags: t.tags || []
+          })).unwrap();
+          count++;
+          recordAssignment(assigneeId);
+        }
+
+        const distText = Object.entries(assignedCounts)
+          .map(([name, c]) => `${name} (${c})`)
+          .join(', ');
+
+        summary = `${count} görev oluşturuldu ve ekibe dağıtıldı: ${distText}.`;
+      } else if (action.type === 'REASSIGN_TASKS') {
+        let updatedCount = 0;
+        for (const u of action.updates || []) {
+          const existing =
+            rawWorkItems.find((w) => w.id === u.taskId) ||
+            rawWorkItems.find((w) => u.taskTitle && w.title?.toLowerCase().includes(u.taskTitle.toLowerCase()));
+          if (!existing) continue;
+
+          const newAssigneeId = u.assigneeId || u.assigneeName ? pickAssignee(u.assigneeId, u.assigneeName) : existing.assigneeId;
+          await dispatch(updateWorkItem({
+            ...existing,
+            assigneeId: newAssigneeId,
+            priority: u.priority || existing.priority,
+            status: u.status || existing.status
+          })).unwrap();
+          updatedCount++;
+          recordAssignment(newAssigneeId);
+        }
+
+        if (updatedCount === 0) {
+          throw new Error('Eşleşen açık görev bulunamadı.');
+        }
+
+        const distText = Object.entries(assignedCounts)
+          .map(([name, c]) => `${name} (${c})`)
+          .join(', ');
+        summary = `${updatedCount} görev yeniden dağıtıldı: ${distText}.`;
+      } else if (action.type === 'CREATE_DOC') {
+        const targetProjectId =
+          (action.projectId && projects.some((p) => p.id === action.projectId) ? action.projectId : null) ||
+          (selectedProjId !== 'all' ? selectedProjId : null) ||
+          projects[0]?.id ||
+          null;
+
+        await dispatch(createDocAsync({
+          title: action.title || 'Teknik Doküman',
+          content: action.content || '',
+          projectId: targetProjectId
+        })).unwrap();
+        summary = `"${action.title}" dokümanı Bilgi Bankası'na kaydedildi.`;
+      }
+
+      // Refresh workspace slices so every page reflects changes immediately
+      dispatch(fetchProjects());
+      dispatch(fetchWorkItems());
+      dispatch(fetchCycles());
+      dispatch(fetchModules());
+      dispatch(fetchDocs());
+
+      setActionStates((prev) => ({
+        ...prev,
+        [msgKey]: { status: 'done', summary }
+      }));
+      setToast({ message: summary, type: 'success' });
+    } catch (err) {
+      const errMsg = err?.message || 'Aksiyon uygulanırken hata oluştu.';
+      setActionStates((prev) => ({
+        ...prev,
+        [msgKey]: { status: 'error', summary: errMsg }
+      }));
+      setToast({ message: errMsg, type: 'error' });
+    }
+  }, [dispatch, buildAssigneePicker, assignableMembers, currentUser, projects, selectedProjId, rawCycles, rawWorkItems]);
+
+  const handleSendPrompt = (promptValue) => {
+    if (!promptValue.trim() || loading) return;
+
+    // Predict the index/key of the AI response message for autonomous execution
+    const visibleCountBefore = chatMessages.filter((m) => !m.isInitial).length;
+    const expectedAiMsgKey = `msg-${visibleCountBefore + 1}`;
+
+    dispatch(addLocalUserMessage({ text: promptValue }));
+    dispatch(startAiStreamMessage());
+    setLoading(true);
+
+    const systemPrompt = buildAgentSystemPrompt({
+      selectedProjId,
+      projects,
+      workItems,
+      cycles: rawCycles,
+      modules: rawModules,
+      people
+    });
+
+    const messageHistory = chatMessages
+      .filter((m) => !m.isInitial)
+      .slice(-6)
+      .map((msg) => ({
+        role: msg.sender === 'user' ? 'user' : 'assistant',
+        content: msg.text
+      }));
+
+    const messages = [
+      { role: 'system', content: systemPrompt },
+      ...messageHistory,
+      { role: 'user', content: promptValue }
+    ];
+
+    let accumulatedResponse = '';
 
     streamChatCompletion({
       messages,
-      apiKey,
       onChunk: (chunk) => {
         accumulatedResponse += chunk;
-
-        let cleanText = accumulatedResponse.
-          replace(/User Safety: safe\n*/gi, '').
-          replace(/Response Safety: safe\n*/gi, '');
-
-        dispatch(updateCurrentAiMessageText(cleanText.trimStart() || "..."));
+        const cleanText = accumulatedResponse
+          .replace(/User Safety: safe\n*/gi, '')
+          .replace(/Response Safety: safe\n*/gi, '');
+        dispatch(updateCurrentAiMessageText(cleanText.trimStart() || '...'));
       },
-      onDone: () => {
+      onDone: (finalRaw) => {
         setLoading(false);
-        const finalCleanText = accumulatedResponse.replace(/User Safety: safe\n*/gi, '').replace(/Response Safety: safe\n*/gi, '').trimStart();
+        const finalCleanText = (finalRaw || accumulatedResponse)
+          .replace(/User Safety: safe\n*/gi, '')
+          .replace(/Response Safety: safe\n*/gi, '')
+          .trimStart();
+
+        const parsedAction = parseAgentAction(finalCleanText);
+
         dispatch(addAiInteractionAsync({
-          userId: currentUser?.id || 'u-1',
-          projectId: selectedProjId || projects[0]?.id || 'p-1',
+          userId: currentUser?.id,
+          projectId: selectedProjId !== 'all' ? selectedProjId : projects[0]?.id || null,
           prompt: promptValue,
           response: finalCleanText,
-          actionType: 'chat',
+          actionType: parsedAction?.type || 'chat',
           accepted: true,
           isStreaming: true
         }));
+
+        if (autonomousMode && parsedAction) {
+          executeAgentAction(parsedAction, expectedAiMsgKey);
+        }
       },
       onError: (friendlyError) => {
         setLoading(false);
-        dispatch(updateCurrentAiMessageText(friendlyError));
-        dispatch(addAiInteractionAsync({
-          userId: currentUser?.id || 'u-1',
-          projectId: selectedProjId || projects[0]?.id || 'p-1',
-          prompt: promptValue,
-          response: friendlyError,
-          actionType: 'chat',
-          accepted: false,
-          isStreaming: true
-        }));
+        dispatch(updateCurrentAiMessageText(`⚠️ ${friendlyError}`));
+        setToast({ message: friendlyError, type: 'error' });
       }
     });
   };
 
-  const handleLoadHistoryItem = (item) => {
-    dispatch(loadHistoryInteraction(item));
-  };
-
-  const handleSaveOutput = (text) => {
-    let type = "AI Çıktısı";
-    let title = "Sohbet Raporu";
-    if (text.toLowerCase().includes("rapor")) type = "AI Rapor";
-    if (text.toLowerCase().includes("özet")) type = "AI Özet";
-
-    const newSave = {
-      id: `save-${Date.now()}`,
-      type,
-      savedAt: new Date().toLocaleString('tr-TR'),
-      title: `${projects.find((p) => p.id === selectedProjId)?.name || 'Genel'} - ${title}`,
-      content: text
-    };
-
-    setSavedOutputs((prev) => [newSave, ...prev]);
-    setToast({ message: 'Çıktı arşive kaydedildi!', type: 'success' });
-  };
-
-  const handleDeleteSavedOutput = (id) => {
-    setSavedOutputs((prev) => prev.filter((item) => item.id !== id));
-    setToast({ message: 'AI çıktısı silindi.', type: 'info' });
-  };
-
-  const handleApproveTask = (taskData) => {
-    dispatch(createWorkItem({
-      title: taskData.title,
-      desc: taskData.description,
-      priority: taskData.priority || 'MEDIUM',
-      projectId: selectedProjId === 'all' ? projects[0]?.id || 'p-1' : selectedProjId,
-      assigneeId: currentUser?.id,
-      status: 'todo'
-    }));
-
-    setToast({ message: 'Görev başarıyla eklendi!', type: 'success' });
-    dispatch(updateCurrentAiMessageText("Görev başarıyla eklendi ve projeye dâhil edildi. Başka nasıl yardımcı olabilirim?"));
-  };
-
-  const handleApproveProjectPlan = async (planData) => {
-    setLoading(true);
-    try {
-      let targetProjectId = selectedProjId;
-      const p = planData.project;
-      
-      if (selectedProjId === 'all') {
-        const projRes = await dispatch(createProject({
-          name: p.name,
-          desc: p.description,
-          key: p.name.substring(0, 3).toUpperCase(),
-          ownerId: currentUser?.id,
-        })).unwrap();
-        targetProjectId = projRes.id;
-      }
-
-      const moduleMap = {};
-      if (p.modules) {
-        for (const [idx, m] of p.modules.entries()) {
-          const res = await dispatch(createModule({
-            name: m.name,
-            desc: m.description,
-            projectId: targetProjectId,
-            status: 'planned'
-          })).unwrap();
-          moduleMap[idx] = res.id;
-        }
-      }
-
-      const cycleMap = {};
-      if (p.cycles) {
-        for (const [idx, c] of p.cycles.entries()) {
-          const res = await dispatch(createCycle({
-            name: c.name,
-            projectId: targetProjectId,
-            startDate: new Date().toISOString(),
-            endDate: new Date(Date.now() + (c.durationDays * 86400000)).toISOString()
-          })).unwrap();
-          cycleMap[idx] = res.id;
-        }
-      }
-
-      if (p.workItems) {
-        for (const t of p.workItems) {
-          await dispatch(createWorkItem({
-            title: t.title,
-            desc: t.description,
-            projectId: targetProjectId,
-            priority: t.priority || 'MEDIUM',
-            moduleId: t.moduleIndex !== undefined ? moduleMap[t.moduleIndex] : undefined,
-            cycleId: t.cycleIndex !== undefined ? cycleMap[t.cycleIndex] : undefined,
-            status: 'todo',
-            assigneeId: currentUser?.id
-          }));
-        }
-      }
-
-      setToast({ message: 'Proje, modüller, döngüler ve iş ögeleri başarıyla oluşturuldu!', type: 'success' });
-      dispatch(updateCurrentAiMessageText("Sihirli kurgulama tamamlandı! Tüm modüller, sprintler ve görevler ilgili yerlerde oluşturuldu. Başka ne yapalım?"));
-    } catch (err) {
-      setToast({ message: 'Proje oluşturulurken bir hata oluştu.', type: 'error' });
-    } finally {
-      setLoading(false);
-    }
-  };
-
   return (
-    <div className="view-container font-sans text-left pb-10">
-      {toast.message &&
-        <div className={`fixed bottom-6 right-6 z-50 px-4 py-3 rounded-xl shadow-xl flex items-center gap-2.5 text-xs text-white transition-all ${toast.type === 'success' ? 'bg-emerald-500' : 'bg-slate-700'}`
-        }>
-          <span>✨</span>
-          <span className="font-bold">{toast.message}</span>
+    <div className="space-y-4 text-left">
+      {toast.message && (
+        <div
+          className={`fixed bottom-5 right-5 z-50 max-w-md px-4 py-2.5 rounded-lg shadow-lg text-xs font-medium text-white ${
+            toast.type === 'error' ? 'bg-rose-600' : 'bg-slate-900 dark:bg-emerald-600'
+          }`}
+        >
+          {toast.message}
         </div>
-      }
+      )}
 
-      <div className="flex justify-between items-center mb-6">
-        <div>
-          <h2 className="text-xl font-bold text-brand-blue flex items-center gap-2">
-            <Sparkles size={20} className="text-brand-teal animate-pulse" />
-            <span>AI Asistan & Canlı Üretken Panel</span>
-          </h2>
-          <p className="text-xs text-slate-400">Seçili projenizin veritabanı kayıtlarını analiz edin, raporlar derleyin ve görev kırılımları yapın.</p>
-        </div>
-      </div>
-
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 bg-white p-4 rounded-2xl border border-slate-100 shadow-sm text-left">
-        <div>
-          <label htmlFor="project-select" className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
-            Analiz Edilecek Proje Seçimi
-          </label>
-          <select
-            id="project-select"
-            value={selectedProjId}
-            onChange={(e) => setSelectedProjId(e.target.value)}
-            className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 outline-none focus:ring-2 focus:ring-brand-teal/20 focus:border-brand-teal transition-all min-w-[240px] cursor-pointer">
-
-            <option value="all">🌐 Tüm Workspace (Genel Analiz)</option>
-            {projects.map((p) =>
-              <option key={p.id} value={p.id}>
-                💼 {p.name}
-              </option>
-            )}
-          </select>
-        </div>
-        <div className="text-right hidden md:block">
-          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Seçili Kapsam</span>
-          <span className="text-xs font-semibold text-slate-600">
-            {selectedProjId === 'all' ?
-
-              `${workItems.length} Görev • ${rawCycles.length} Döngü • ${rawModules.length} Modül` :
-
-              `${workItems.filter((t) => t.projectId === selectedProjId).length} Görev • ${rawCycles.filter((c) => c.projectId === selectedProjId).length} Döngü • ${rawModules.filter((m) => m.projectId === selectedProjId).length} Modül`
-            }
-          </span>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-12">
-          <AiChatInterface
-            chatMessages={chatMessages}
-            isLoading={loading}
-            promptInput={promptInput}
-            setPromptInput={setPromptInput}
-            promptHistory={promptHistory}
-            onSendPrompt={handleSendPrompt}
-            savedOutputs={savedOutputs}
-            onDeleteSavedOutput={handleDeleteSavedOutput}
-            onSaveOutput={handleSaveOutput}
-            selectedProjName={selectedProjId === 'all' ? 'Tüm Workspace' : projects.find((p) => p.id === selectedProjId)?.name}
-            onLoadHistoryItem={handleLoadHistoryItem}
-            onApproveTask={handleApproveTask}
-            onApproveProjectPlan={handleApproveProjectPlan}
-            onClearChat={() => dispatch(clearChatHistory())} />
-
-        </div>
-      </div>
-    </div>);
-
+      <AiChatInterface
+        messages={chatMessages}
+        onSend={handleSendPrompt}
+        loading={loading}
+        promptHistory={promptHistory}
+        projects={projects}
+        people={people}
+        selectedProjId={selectedProjId}
+        onSelectProjId={setSelectedProjId}
+        autonomousMode={autonomousMode}
+        onToggleAutonomousMode={() => setAutonomousMode((v) => !v)}
+        actionStates={actionStates}
+        onExecuteAction={executeAgentAction}
+        onClearHistory={() => {
+          dispatch(clearChatHistory());
+          setActionStates({});
+        }}
+        onLoadHistory={(item) => {
+          dispatch(loadHistoryInteraction(item));
+          setActionStates({});
+        }}
+        initialPrompt={initialPrompt}
+      />
+    </div>
+  );
 }

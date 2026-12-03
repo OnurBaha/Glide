@@ -27,18 +27,24 @@ async function executeServerProxy({ messages, max_tokens, temperature }) {
     method: 'POST',
     body: JSON.stringify({
       messages: messages.map((m) => ({ role: m.role, content: m.content })),
-      maxTokens: max_tokens || 2048,
-      temperature: temperature !== undefined ? temperature : 0.5
+      maxTokens: max_tokens || 3072,
+      temperature: temperature !== undefined ? temperature : 0.4
     })
   });
   return res?.content || '';
 }
 
-export async function streamChatCompletion({ messages, onChunk, onDone, max_tokens, temperature }) {
-  const content = await executeServerProxy({ messages, max_tokens, temperature });
-  if (onChunk) onChunk(content);
-  if (onDone) onDone();
-  return content;
+export async function streamChatCompletion({ messages, onChunk, onDone, onError, max_tokens, temperature }) {
+  try {
+    const content = await executeServerProxy({ messages, max_tokens, temperature });
+    if (onChunk) onChunk(content);
+    if (onDone) onDone(content);
+    return content;
+  } catch (err) {
+    const friendly = err?.message || 'AI servisiyle iletişim kurulamadı. API anahtarınızı ve bağlantınızı kontrol edin.';
+    if (onError) onError(friendly);
+    return null;
+  }
 }
 
 export async function generateTaskBreakdown({ prompt, projects, people }) {

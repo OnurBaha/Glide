@@ -1,22 +1,26 @@
 export const SUGGESTION_CHIPS = [
   {
-    id: 'sprint-summary',
-    label: '📊 Aktif Sprint Özeti & Performans',
-    prompt: 'Mevcut aktif sprint durumunu, tamamlanan iş puanlarını ve ekip performansını analiz et.'
+    id: 'create-project-distribute',
+    title: 'Sıfırdan Proje Kur & Ekibe Dağıt',
+    subtitle: 'Proje + modüller + sprint + adil görev dağıtımı',
+    prompt: '"AI Destekli Müşteri Destek Portalı" adında sıfırdan bir proje kurgula; 3 modül, 2 haftalık ilk sprint ve 6 gerçekçi görev oluşturup görevleri rol ve iş yüküne göre ekibe adil dağıt.'
   },
   {
-    id: 'bottlenecks',
-    label: '⚠️ Darboğaz & Risk Tespiti',
-    prompt: 'Projelerde veya ekip üyeleri üzerinde tıkanan işleri, yüksek öncelikli bekleyen görevleri tespit et.'
+    id: 'generate-sprint-tasks',
+    title: 'Görev Üret & Otomatik Ata',
+    subtitle: 'Mevcut projeye 5 görev açıp en müsait üyelere dağıt',
+    prompt: 'Mevcut proje için 5 somut teknik görev oluştur, önceliklerini ve bitiş tarihlerini belirle, güncel iş yükü en az olan ekip üyelerine dengeli şekilde dağıt.'
   },
   {
-    id: 'create-project',
-    label: '✨ Sıfırdan Proje Mimarisi Oluştur',
-    prompt: 'Benim için "Mikro-Yatırım Mobil Uygulaması" adında yeni bir proje planı (epics, modules, tasks, story points) kurgula.'
+    id: 'rebalance-workload',
+    title: 'Ekip İş Yükünü Dengele',
+    subtitle: 'Yoğun üyeden müsait üyelere görev aktar',
+    prompt: 'Ekip üyelerinin güncel açık görev yükünü analiz et; en yoğun üyedeki uygun açık görevleri daha müsait ekip üyelerine yeniden dağıt.'
   },
   {
-    id: 'meeting-notes',
-    label: '📝 Toplantı Notlarından Görev Çıkar',
-    prompt: 'Son sprint değerlendirme toplantı notlarını göreve dönüştür ve ekibe atamaları gerçekleştir.'
+    id: 'create-prd-doc',
+    title: 'Teknik PRD Dokümanı Oluştur',
+    subtitle: 'Mimari & güvenlik standartlarını Bilgi Bankasına yaz',
+    prompt: 'Mevcut proje için mimari kararlar, API güvenlik kontrolleri ve teslim checklisti içeren kapsamlı bir Teknik PRD dokümanı hazırlayıp Dokümanlar bölümüne ekle.'
   }
 ];

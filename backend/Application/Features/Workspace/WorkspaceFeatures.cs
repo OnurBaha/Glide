@@ -466,6 +466,14 @@ public class ProxyAiChatCommandHandler(
     IConfiguration configuration,
     IWorkspaceSettingRepository settingRepository) : IRequestHandler<ProxyAiChatCommand, string>
 {
+    private static readonly string[] FreeFallbackModels =
+    [
+        "openrouter/free",
+        "meta-llama/llama-3.3-70b-instruct:free",
+        "qwen/qwen3-coder:free",
+        "google/gemma-3-27b-it:free"
+    ];
+
     public async Task<string> Handle(ProxyAiChatCommand request, CancellationToken ct)
     {
         var settingsKey = (await settingRepository.Query().AsNoTracking().FirstOrDefaultAsync(ct))?.ApiKey;
@@ -474,29 +482,88 @@ public class ProxyAiChatCommandHandler(
             throw new BusinessException("AI API anahtarı yapılandırılmamış. Ayarlar > API sekmesinden veya appsettings.Development.json üzerinden ekleyin.");
 
         var apiUrl = configuration["AiOptions:ApiUrl"] ?? "https://openrouter.ai/api/v1/chat/completions";
-        var model = configuration["AiOptions:DefaultModel"] ?? "google/gemini-2.0-flash-exp:free";
+        var configuredModel = configuration["AiOptions:DefaultModel"]?.Trim();
+
+        // Only allow strictly free models unless user explicitly configures openrouter/free or a :free model
+        var modelsToTry = new List<string>();
+        if (!string.IsNullOrWhiteSpace(configuredModel) &&
+            (configuredModel.Equals("openrouter/free", StringComparison.OrdinalIgnoreCase) ||
+             configuredModel.EndsWith(":free", StringComparison.OrdinalIgnoreCase)) &&
+            !configuredModel.Equals("google/gemini-2.0-flash-exp:free", StringComparison.OrdinalIgnoreCase))
+        {
+            modelsToTry.Add(configuredModel);
+        }
+
+        foreach (var fallback in FreeFallbackModels)
+        {
+            if (!modelsToTry.Contains(fallback, StringComparer.OrdinalIgnoreCase))
+                modelsToTry.Add(fallback);
+        }
 
         var client = httpClientFactory.CreateClient("AiProxy");
-        using var req = new HttpRequestMessage(HttpMethod.Post, apiUrl);
-        req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", apiKey.Trim());
-        req.Headers.TryAddWithoutValidation("X-Title", "Glide Project Management");
+        string? lastError = null;
+        int lastStatus = 500;
 
-        var payload = new
+        foreach (var model in modelsToTry)
         {
-            model,
-            messages = request.Messages.Select(m => new { role = m.Role, content = m.Content }),
-            max_tokens = request.MaxTokens ?? 2048,
-            temperature = request.Temperature ?? 0.5
-        };
+            using var req = new HttpRequestMessage(HttpMethod.Post, apiUrl);
+            req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", apiKey.Trim());
+            req.Headers.TryAddWithoutValidation("HTTP-Referer", "http://localhost:5173");
+            req.Headers.TryAddWithoutValidation("X-Title", "Glide Project Management");
 
-        req.Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
-        using var resp = await client.SendAsync(req, ct);
-        var body = await resp.Content.ReadAsStringAsync(ct);
+            var payload = new
+            {
+                model,
+                messages = request.Messages.Select(m => new { role = m.Role, content = m.Content }),
+                max_tokens = request.MaxTokens ?? 3072,
+                temperature = request.Temperature ?? 0.4
+            };
 
-        if (!resp.IsSuccessStatusCode)
-            throw new BusinessException($"AI servisi yanıt veremedi (HTTP {(int)resp.StatusCode}).");
+            req.Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
+            using var resp = await client.SendAsync(req, ct);
+            var body = await resp.Content.ReadAsStringAsync(ct);
 
-        using var doc = JsonDocument.Parse(body);
-        return doc.RootElement.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString() ?? string.Empty;
+            if (resp.IsSuccessStatusCode)
+            {
+                using var doc = JsonDocument.Parse(body);
+                if (doc.RootElement.TryGetProperty("choices", out var choices) && choices.GetArrayLength() > 0)
+                {
+                    var content = choices[0].GetProperty("message").GetProperty("content").GetString();
+                    if (!string.IsNullOrWhiteSpace(content))
+                        return content;
+                }
+            }
+
+            lastStatus = (int)resp.StatusCode;
+            lastError = ExtractProviderError(body);
+
+            // Auth/credit errors won't be fixed by switching models; fail fast with a clear message
+            if (lastStatus == 401)
+                throw new BusinessException("OpenRouter API anahtarı geçersiz (HTTP 401). Anahtarınızı kontrol edin.");
+            if (lastStatus == 402)
+                throw new BusinessException("OpenRouter kredi limiti aşıldı (HTTP 402). Sadece ücretsiz modeller kullanılıyor; key limitinizi kontrol edin.");
+        }
+
+        throw new BusinessException(string.IsNullOrWhiteSpace(lastError)
+            ? $"AI servisi yanıt veremedi (HTTP {lastStatus}). Lütfen biraz sonra tekrar deneyin."
+            : $"AI servisi yanıt veremedi (HTTP {lastStatus}): {lastError}");
+    }
+
+    private static string? ExtractProviderError(string body)
+    {
+        if (string.IsNullOrWhiteSpace(body)) return null;
+        try
+        {
+            using var doc = JsonDocument.Parse(body);
+            if (doc.RootElement.TryGetProperty("error", out var err))
+            {
+                if (err.ValueKind == JsonValueKind.Object && err.TryGetProperty("message", out var msg))
+                    return msg.GetString();
+                if (err.ValueKind == JsonValueKind.String)
+                    return err.GetString();
+            }
+        }
+        catch { }
+        return null;
     }
 }
