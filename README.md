@@ -4,7 +4,7 @@
 
 **A full-stack Agile project management platform engineered with .NET 10 Clean Architecture, CQRS/MediatR, PostgreSQL 16, React 19, and an Autonomous AI Project Manager Agent.**
 
-[![CI](https://github.com/OnurBaha/project-management-system-continue/actions/workflows/ci.yml/badge.svg)](https://github.com/OnurBaha/project-management-system-continue/actions/workflows/ci.yml)
+[![CI](https://github.com/OnurBaha/Glide/actions/workflows/ci.yml/badge.svg)](https://github.com/OnurBaha/Glide/actions/workflows/ci.yml)
 [![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4?style=flat-square&logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
 [![React 19](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
 [![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL-16-4169E1?style=flat-square&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
@@ -200,8 +200,8 @@ All entities inherit from `Entity<Guid>` with audit timestamps (`CreatedDate`, `
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com/OnurBaha/project-management-system-continue.git
-   cd project-management-system-continue
+   git clone https://github.com/OnurBaha/Glide.git
+   cd Glide
    ```
 
 2. **Create your local backend configuration (git-ignored):**
